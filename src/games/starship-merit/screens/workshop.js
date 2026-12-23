@@ -26,7 +26,7 @@ export function workshopScreen(env) {
     cv = h('canvas', { width: Math.round(w * env.dpr), height: Math.round(hh * env.dpr), style: { position: 'absolute', left: 0, top: 0, width: `${w}px`, height: `${hh}px`, touchAction: 'none' }, 'data-rect': 'sky', 'aria-label': 'The sky. Drop a world on a lane.', role: 'img' }); el.append(cv);
     cv.addEventListener('pointerdown', skyDown);
     // star picker
-    STARS.forEach((s, i) => { const k = key({ name: `star:${i}`, size: 72, label: ['YELLOW', 'ORANGE', 'RED', 'BLUE'][i], icon: 'facts', aria: s.name, cls: sketch.star === i ? 'on' : '', onPress: () => { sketch.star = i; env.sounds.play('place'); save(); build(); } }); k.style.left = `${14 + inset.left + i * (w < 520 ? 90 : 98)}px`; k.style.top = `${by + 2}px`; k.querySelector('.lens').style.background = `radial-gradient(circle at 50% 38%, ${s.c[0]}, ${s.c[1]} 55%, ${s.c[2]})`; if (sketch.star === i) k.style.outline = '4px solid var(--orange)'; el.append(k); });
+    STARS.forEach((s, i) => { const k = key({ name: `star:${i}`, size: 72, label: ['YELLOW', 'ORANGE', 'RED', 'BLUE'][i], icon: 'facts', aria: s.name, cls: sketch.star === i ? 'on' : '', onPress: () => { sketch.star = i; env.sounds.play('place'); save(); build(); } }); k.style.left = `${26 + inset.left + i * (w < 520 ? 88 : 98)}px`; k.style.top = `${by + 2}px`; k.querySelector('.lens').style.background = `radial-gradient(circle at 50% 38%, ${s.c[0]}, ${s.c[1]} 55%, ${s.c[2]})`; if (sketch.star === i) k.style.outline = '4px solid var(--orange)'; el.append(k); });
     // the tray
     const tray = h('div', { class: 'wstray', style: land ? { left: px(w - trayW - 8 - inset.right), top: px(by), width: px(trayW), height: px(hh - by - 8 - inset.bottom), flexDirection: 'column' } : { left: px(8 + inset.left), top: px(hh - trayH - 8 - inset.bottom), width: px(w - 16 - inset.left - inset.right), height: px(trayH), flexDirection: 'row' } });
     const pd = (kd) => (planetFrame(PLANET[kd]) > 1 ? 30 : 52);
@@ -41,11 +41,16 @@ export function workshopScreen(env) {
   function renderPanel() {
     el.querySelector('.wpanel')?.remove(); if (sel < 0 || !sketch.worlds[sel]) return; const wd = sketch.worlds[sel]; const { w } = env.size();
     const p = h('div', { class: 'wpanel', style: { left: px(Math.max(120, w * 0.5 - 220)), top: '212px' } }, h('p', {}, textOf(WORLDS.find((x) => x.id === wd.kind))));
-    const row = h('div', { class: 'wkeys' }); ['SMALL', 'MEDIUM', 'LARGE'].forEach((l, i) => row.append(key({ name: `size:${i}`, label: l, icon: ['small', 'medium', 'large'][i], size: 64, aria: `${l[0] + l.slice(1).toLowerCase()} world`, onPress: () => { wd.size = i; env.sounds.play('place'); save(); renderPanel(); } }))); row.append(key({ name: 'bin', label: 'BIN', icon: 'bin', size: 64, aria: 'Take this world away', onPress: () => { sketch.worlds.splice(sel, 1); sel = -1; env.sounds.play('back'); save(); renderPanel(); } }));
+    const row = h('div', { class: 'wkeys' }); ['SMALL', 'MEDIUM', 'LARGE'].forEach((l, i) => row.append(key({ name: `size:${i}`, label: l, icon: ['small', 'medium', 'large'][i], size: 64, aria: `${l[0] + l.slice(1).toLowerCase()} world`, onPress: () => { wd.size = i; env.sounds.play('place'); save(); renderPanel(); } }))); row.append(key({ name: 'bin', label: 'BIN', icon: 'bin', size: 64, aria: 'Take this world away', onPress: () => { sketch.worlds.splice(sel, 1); for (const o of sketch.worlds) { if (o.parent === sel) o.parent = -1; else if (o.parent > sel) o.parent--; } sel = -1; env.sounds.play('back'); save(); renderPanel(); } }));
     for (const k of row.children) k.style.position = 'relative'; p.append(row); el.append(p); env.say(WORLDS.find((x) => x.id === wd.kind));
   }
   // ---- sky drawing
-  const pos = (wd, t) => { const r = LANES[wd.lane] * G.hb / 0.78 * 0.95; const a = (wd.phase + (env.reduced ? 0 : t / PERIOD(wd.lane))) * Math.PI * 2; return [G.cx + Math.cos(a) * r, G.cy + Math.sin(a) * r * 0.9, r]; };
+  const pos = (wd, t) => {
+    const par = wd.parent >= 0 ? sketch.worlds[wd.parent] : null;
+    if (par && par !== wd && !(par.parent >= 0)) { const [qx, qy] = pos(par, t); const r = 46 * SIZE[par.size] * 0.8 + 14; const a = (wd.phase + (env.reduced ? 0 : t / 2.6)) * Math.PI * 2; return [qx + Math.cos(a) * r, qy + Math.sin(a) * r * 0.9, r]; }
+    return pos0(wd, t);
+  };
+  const pos0 = (wd, t) => { const r = LANES[wd.lane] * G.hb / 0.78 * 0.95; const a = (wd.phase + (env.reduced ? 0 : t / PERIOD(wd.lane))) * Math.PI * 2; return [G.cx + Math.cos(a) * r, G.cy + Math.sin(a) * r * 0.9, r]; };
   function frame() {
     if (dead) return; const g = cv.getContext('2d'); const dpr = env.dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, G.w, G.h); const t = (performance.now() - t0) / 1000; const star = STARS[sketch.star];
     for (let i = 0; i < 5; i++) { const r = LANES[i] * G.hb / 0.78 * 0.95; g.strokeStyle = 'rgba(244,233,206,.2)'; g.setLineDash([4, 12]); g.lineWidth = 2.4; g.beginPath(); g.ellipse(G.cx, G.cy, r, r * 0.9, 0, 0, 7); g.stroke(); }
@@ -63,7 +68,7 @@ export function workshopScreen(env) {
     let hit = -1; sketch.worlds.forEach((wd, i) => { const [wx, wy] = pos(wd, t); if (Math.hypot(wx - x, wy - y) < 62 * SIZE[wd.size] * 0.7 + 14) hit = i; });
     if (hit < 0) { sel = -1; renderPanel(); return; } e.preventDefault(); const wd = sketch.worlds[hit]; drag = { index: hit, kind: wd.kind, x, y, sx: x, sy: y, live: false, id: e.pointerId };
     const mv = (ev) => { drag.x = ev.clientX - b.left; drag.y = ev.clientY - b.top; if (!drag.live && Math.hypot(drag.x - drag.sx, drag.y - drag.sy) > 10) drag.live = true; };
-    const up = (ev) => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); const d = drag; drag = null; if (!d.live) { sel = sel === d.index ? -1 : d.index; env.sounds.play('lift'); renderPanel(); return; } const ux = ev.clientX - b.left; const uy = ev.clientY - b.top; const lane = laneAt(ux, uy); wd.lane = lane; wd.phase = phaseAt(ux, uy, lane, (performance.now() - t0) / 1000); env.sounds.play('world', lane); save(); };
+    const up = (ev) => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); const d = drag; drag = null; if (!d.live) { sel = sel === d.index ? -1 : d.index; env.sounds.play('lift'); renderPanel(); return; } const ux = ev.clientX - b.left; const uy = ev.clientY - b.top; const lane = laneAt(ux, uy); wd.lane = lane; wd.parent = -1; for (const o of sketch.worlds) if (o.parent === d.index) o.parent = -1; wd.phase = phaseAt(ux, uy, lane, (performance.now() - t0) / 1000); env.sounds.play('world', lane); save(); };
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   }
   function trayDown(e, kind) {
@@ -71,7 +76,10 @@ export function workshopScreen(env) {
     const mv = (ev) => { drag.x = ev.clientX - b.left; drag.y = ev.clientY - b.top; if (!drag.live && Math.hypot(drag.x - drag.sx, drag.y - drag.sy) > 10) drag.live = true; };
     const up = (ev) => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); const d = drag; drag = null; const ux = ev.clientX - b.left; const uy = ev.clientY - b.top; const inSky = Math.hypot(ux - G.cx, uy - G.cy) < G.hb * 1.15;
       if (!d.live || !inSky) { if (!d.live && sketch.worlds.length < 8) { /* a tap puts the world on the next free lane */ const lane = sketch.worlds.length % 5; sketch.worlds.push({ kind, lane, phase: (sketch.worlds.length * 0.37) % 1, size: 1 }); env.sounds.play('world', lane); save(); } else if (d.live) env.sounds.play('back'); return; }
-      if (sketch.worlds.length >= 8) { ringTray(); return; } const lane = laneAt(ux, uy); sketch.worlds.push({ kind, lane, phase: phaseAt(ux, uy, lane, (performance.now() - t0) / 1000), size: 1 }); env.sounds.play('world', lane); save(); };
+      if (sketch.worlds.length >= 8) { ringTray(); return; } const lane = laneAt(ux, uy); const tNow = (performance.now() - t0) / 1000; let parent = -1;
+      if (kind === 'moon') { let bd = 74; sketch.worlds.forEach((o, i) => { if (o.kind === 'moon' || o.parent >= 0) return; const [qx, qy] = pos(o, tNow); const dd = Math.hypot(qx - ux, qy - uy); if (dd < bd) { bd = dd; parent = i; } }); }
+      if (parent >= 0) { const [qx, qy] = pos(sketch.worlds[parent], tNow); const a0 = Math.atan2((uy - qy) / 0.9, ux - qx) / (Math.PI * 2) - (env.reduced ? 0 : tNow / 2.6); sketch.worlds.push({ kind, lane: sketch.worlds[parent].lane, phase: ((a0 % 1) + 1) % 1, size: 0, parent }); } else
+      sketch.worlds.push({ kind, lane, phase: phaseAt(ux, uy, lane, tNow), size: 1, parent: -1 }); env.sounds.play('world', lane); save(); };
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   }
   function ringTray() { const t = el.querySelector('.wstray'); t?.classList.add('ringed'); setTimeout(() => t?.classList.remove('ringed'), 1200); }

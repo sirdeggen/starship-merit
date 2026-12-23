@@ -51,7 +51,7 @@ function cleanMade(m) {
 }
 
 function cleanWorlds(ws) {
-  return list(ws, 8).filter(plain).map((w) => ({ kind: ['rocky', 'ocean', 'desert', 'ice', 'gas', 'ringed', 'moon'].includes(w.kind) ? w.kind : 'rocky', lane: int(w.lane, 0, 4, 0), phase: num(w.phase, 0, 1, 0), size: int(w.size, 0, 2, 1) }));
+  const all = list(ws, 8).filter(plain); return all.map((w, i) => ({ parent: Number.isInteger(w.parent) && w.parent >= 0 && w.parent < all.length && w.parent !== i && all[w.parent].kind !== 'moon' ? w.parent : -1, kind: ['rocky', 'ocean', 'desert', 'ice', 'gas', 'ringed', 'moon'].includes(w.kind) ? w.kind : 'rocky', lane: int(w.lane, 0, 4, 0), phase: num(w.phase, 0, 1, 0), size: int(w.size, 0, 2, 1) }));
 }
 
 /** Family-specific mid-puzzle state, clamped. A null result means "start that puzzle fresh". */
