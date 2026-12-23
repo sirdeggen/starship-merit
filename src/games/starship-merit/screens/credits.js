@@ -1,6 +1,7 @@
 // S21: the credit page. Crewmates who helped have a blank stamp; one press inks it. Nothing is mandatory.
 import { h, key, bezel, place, px } from '../ui.js';
 import { hud } from '../hud.js';
+import { roomScene } from '../art/rooms.js';
 import { bust } from '../art/figure.js';
 import { CAST } from '../../../cast.js';
 import { chapterRow, storyOf, chapterStory, CHAPTER_NAMES } from '../data.js';
@@ -14,7 +15,7 @@ export function creditsScreen(env, { chapter }) {
   const el = h('div', { class: 'screen credits' }); let sel = null;
   const build = () => {
     const { w, h: hh, inset } = env.size(); el.replaceChildren(); const land = w > hh; const rows = helpedIn(env.S, chapter);
-    el.append(h('div', { class: 'layer gbg' }));
+    el.append(roomScene({ chapter, w, h: hh, mode: 'lit', calm: true, dim: 0.45, dpr: env.dpr, seed: 12 }).el);
     const bw = Math.min(w - 40 - inset.left - inset.right, 760); const bx = (w - bw) / 2; const rowH = land ? 104 : 112; const top = 128;
     const book = h('div', { class: 'creditbook', style: { left: px(bx), top: px(top), width: px(bw), height: px(Math.min(hh - top - 120 - inset.bottom, rows.length * rowH + 80)) } }, h('h2', {}, `${CHAPTER_NAMES[chapter]}: whose name goes on it?`));
     rows.forEach(({ p, c }) => {

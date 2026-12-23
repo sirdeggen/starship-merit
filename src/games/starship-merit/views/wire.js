@@ -30,8 +30,8 @@ export function createView(ctx) {
   const partAt = (c, r) => board.parts.find((p) => p.c === c && p.r === r);
   const left = (type) => board.tray[type] - placed.filter((t) => t.type === type).length;
 
-  function layout(w, hh) {
-    W = w; H = hh; const land = w > hh; const m = 14; const trayW = land ? 132 : 0; const trayH = land ? 0 : 118;
+  function layout(w, hh, portrait) {
+    W = w; H = hh; const land = !portrait; const m = 14; const trayW = land ? 132 : 0; const trayH = land ? 0 : 118;
     const gw = w - trayW - m * 2; const gh = hh - trayH - m * 2; const cs = Math.max(40, Math.min(128, Math.floor(Math.min(gw / board.w, gh / board.h))));
     const ox = m + (gw - cs * board.w) / 2; const oy = m + (gh - cs * board.h) / 2;
     const tray = land ? [w - trayW - 2, m, trayW, hh - m * 2] : [m, hh - trayH - 2, w - m * 2, trayH];
@@ -268,5 +268,5 @@ export function createView(ctx) {
   function undo() { const s = undoStack.pop(); if (!s) return; placed = s.placed; sw = s.sw; hintRing = null; ctx.sfx('back'); ctx.moveMade(); draw(); note(); save(); }
   function restart() { undoStack.length = 0; placed = []; for (const k of Object.keys(sw)) sw[k] = false; hintRing = null; selected = null; draw(); note(); save(); }
   const counted = () => placed.length;
-  return { el, resize(r) { layout(r.w, r.h); draw(); }, restore, state, undo, restart, nextStep, hint, testPlan, counted, destroy() { ghost?.remove(); }, needH: (portrait) => (portrait ? board.h * 64 + 118 + 40 : board.h * 64 + 40) };
+  return { el, resize(r) { layout(r.w, r.h, r.portrait); draw(); }, restore, state, undo, restart, nextStep, hint, testPlan, counted, destroy() { ghost?.remove(); }, needH: (portrait) => (portrait ? board.h * 64 + 118 + 40 : board.h * 64 + 40) };
 }

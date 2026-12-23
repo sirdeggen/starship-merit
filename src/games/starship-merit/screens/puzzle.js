@@ -99,7 +99,7 @@ export function puzzleScreen(env, { id }) {
     for (const [name, r] of Object.entries(L.keys)) place(keys[name] || { style: {} }, r);
     if (keys.primary) place(keys.primary, L.keys.primary);
     plateEl.style.height = `${L.plate[3]}px`; plateEl.style.fontSize = '26px';
-    view?.resize({ w: L.board[2], h: L.board[3] });
+    view?.resize({ w: L.board[2], h: L.board[3], portrait: !land });
     renderPlate();
     positionPip();
   }

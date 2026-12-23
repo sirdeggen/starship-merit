@@ -24,6 +24,7 @@ export function boardScreen(env, { chapter }) {
     tab.append(lamps);
     const visit = wideKey({ name: 'visit', label: 'LOOK AROUND', icon: 'look', w: 280, h: 72, aria: 'Look around the room', onPress: () => env.go('room', { chapter }) }); visit.style.position = 'relative';
     tab.append(h('div', { class: 'bvisit' }, visit));
+    const hallKey = key({ name: 'hall', label: 'HALL', icon: 'shipKey', size: 64, aria: 'The ship', onPress: () => env.go('hall') }); hallKey.style.left = px(cw - 64 - 14); hallKey.style.top = px(ch - 64 - 40); hallKey.style.position = 'absolute'; tab.append(hallKey);
     el.append(tab, ...hud(env, { hear: false }));
     env.say(story.title ? `${CHAPTER_NAMES[chapter]}.` : '');
   };

@@ -21,7 +21,7 @@ function sky(chapter, x, y, w, hh, id) {
   const cx = x + w / 2; const cy = y + hh / 2; const m = Math.min(w, hh);
   const img = (kind, d, ix, iy, opts) => { const f = planetFrame(kind); const s = d * f; return `<image href="${planetUrl(kind, Math.round(d), opts)}" x="${ix - s / 2}" y="${iy - s / 2}" width="${s}" height="${s}"/>`; };
   switch (chapter) {
-    case 'deck-four': return `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="url(#${id}sk)"/>${img('earth', w * 1.15, cx + w * 0.05, y + hh * 0.95 + w * 0.5, { sun: [-0.95, 0.12, 0.3], tilt: 8, spin: 0.36 })}
+    case 'deck-four': return `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="url(#${id}sk)"/>${img('earth', w * 1.5, cx + w * 0.1, y + hh * 0.5 + w * 0.75, { sun: [-0.7, 0.55, 0.55], tilt: 8, spin: 0.36 })}
       <ellipse cx="${x + w * 0.04}" cy="${y + hh * 0.92}" rx="${w * 0.3}" ry="${hh * 0.22}" fill="url(#${id}sun)"/><circle cx="${x + w * 0.04}" cy="${y + hh * 0.92}" r="${m * 0.13}" fill="#FFE9BC"/><circle cx="${x + w * 0.04}" cy="${y + hh * 0.92}" r="${m * 0.09}" fill="#FFC93C"/>`;
     case 'moonlight': return `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="url(#${id}sk)"/>${img('earth', m * 0.42, x + w * 0.74, y + hh * 0.3, { sun: [0.7, 0.2, 0.7], tilt: 10, spin: 0.55 })}${img('moon', m * 2.6, cx - w * 0.1, y + hh * 1.32, { sun: [0.5, 0.6, 0.6], tilt: 0 })}`;
     case 'red-dust': return `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="url(#${id}sk)"/>${img('mars', m * 1.9, x + w * 0.62, y + hh * 0.42, { sun: [-0.5, 0.3, 0.8], tilt: 6, spin: 0.2 })}${img('phobos', m * 0.34, x + w * 0.16, y + hh * 0.82, { sun: [0.6, 0.5, 0.6], tilt: 0 })}`;
@@ -47,6 +47,25 @@ const bolts = (x, y, w, n, col = '#FF6A1F') => Array.from({ length: n }, (_, i) 
 const pipe = (x1, y1, x2, y2, r, col = '#F4E9CE') => `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${INK}" stroke-width="${r * 2 + 6}" stroke-linecap="round"/><path d="M${x1} ${y1} L${x2} ${y2}" stroke="${col}" stroke-width="${r * 2}" stroke-linecap="round"/><path d="M${x1} ${y1 - r * 0.45} L${x2} ${y2 - r * 0.45}" stroke="#fff" stroke-opacity=".6" stroke-width="${r * 0.4}" stroke-linecap="round"/>`;
 const glow = (cx, cy, r, col, o = 0.5) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#gw${col.slice(1)})" opacity="${Math.min(1, o * 2.2)}"/>`;
 const lampDisc = (cx, cy, r, on, col = '#FFC93C') => `${on ? glow(cx, cy, r * 2.6, col, 0.28) : ''}<circle cx="${cx}" cy="${cy}" r="${r}" fill="${on ? col : '#26325F'}" stroke="${INK}" stroke-width="3"/><circle cx="${cx - r * 0.3}" cy="${cy - r * 0.35}" r="${r * 0.28}" fill="#fff" opacity="${on ? 0.85 : 0.3}"/>`;
+
+
+/** Wall panels, ceiling light strips, a floor pool of light and per-room details: what makes a room a place and not a box. */
+function decor(chapter, w, h, floorY, land, id, L, night) {
+  const wallH = floorY; const pw = land ? w / 6 : w / 4; const n = Math.ceil(w / pw) + 1;
+  let o = '';
+  for (let i = 0; i < n; i++) { const x = i * pw; o += `<rect x="${x + 6}" y="${h * 0.17}" width="${pw - 12}" height="${wallH - h * 0.17 - h * 0.11}" rx="14" fill="rgba(255,255,255,.035)" stroke="rgba(10,16,48,.55)" stroke-width="3"/><rect x="${x + 12}" y="${h * 0.17 + 6}" width="${pw - 24}" height="3" fill="rgba(255,255,255,.12)"/>${bolts(x + 22, h * 0.17 + 20, pw - 44, 2, '#B9A77C')}`; }
+  o += `<rect x="0" y="${wallH - h * 0.1}" width="${w}" height="${h * 0.1}" fill="#26356F" stroke="${INK}" stroke-width="4"/><rect x="0" y="${wallH - h * 0.1}" width="${w}" height="9" fill="#F4E9CE" stroke="${INK}" stroke-width="3"/><rect x="0" y="${wallH - h * 0.04}" width="${w}" height="7" fill="#FF6A1F" stroke="${INK}" stroke-width="2.4"/>`;
+  // ceiling strips that throw light down the wall
+  for (const x of [w * 0.12, w * 0.5, w * 0.88]) o += `<path d="M${x - 70} ${h * 0.075} L${x + 70} ${h * 0.075} L${x + 170} ${h * 0.5} L${x - 170} ${h * 0.5}Z" fill="url(#${id}beam)" opacity="${night ? 0.25 : 0.55}"/><rect x="${x - 70}" y="${h * 0.062}" width="140" height="12" rx="6" fill="${night ? '#6A7AB0' : '#FFF6DD'}" stroke="${INK}" stroke-width="3"/>`;
+  // the pool of window light on the floor
+  o += `<ellipse cx="${land ? w * 0.32 : w * 0.5}" cy="${floorY + (h - floorY) * 0.5}" rx="${w * 0.3}" ry="${(h - floorY) * 0.28}" fill="url(#${id}pool)" opacity="${night ? 0.25 : 0.8}"/>`;
+  if (chapter === 'deck-four') o += `${pipe(w * 0.82, h * 0.15, w * 0.82, floorY - 6, h * 0.016, '#F4E9CE')}${[0.3, 0.5, 0.7].map((k) => `<circle cx="${w * 0.82}" cy="${h * (0.15 + (floorY / h - 0.15) * k)}" r="${h * 0.022}" fill="#FF6A1F" stroke="${INK}" stroke-width="3"/>`).join('')}<rect x="${w * (land ? 0.66 : 0.1)}" y="${h * (land ? 0.17 : 0.45)}" width="${w * 0.17}" height="${h * 0.15}" rx="10" fill="#0F1A3E" stroke="${INK}" stroke-width="4"/>${[0.2, 0.5, 0.8].map((k) => `<path d="M${w * (land ? 0.67 : 0.11)} ${h * (land ? 0.17 : 0.45) + h * 0.15 * k} h${w * 0.15 * (0.4 + 0.5 * k)}" stroke="#2FD3E6" stroke-width="4" opacity=".7" stroke-linecap="round"/>`).join('')}`;
+  if (chapter === 'moonlight') o += `${Array.from({ length: 9 }, (_, i) => `<path d="M${w * 0.5} ${-h * 0.2} L${w * (0.02 + i * 0.12)} ${h * 0.09}" stroke="${INK}" stroke-width="5" opacity=".5"/>`).join('')}<rect x="${w * (land ? 0.68 : 0.08)}" y="${h * (land ? 0.2 : 0.46)}" width="${w * 0.2}" height="${h * 0.16}" rx="10" fill="#0F1A3E" stroke="${INK}" stroke-width="4"/>${Array.from({ length: 14 }, (_, i) => `<circle cx="${w * (land ? 0.7 : 0.1) + ((i * 53) % 100) / 100 * w * 0.16}" cy="${h * (land ? 0.22 : 0.48) + ((i * 37) % 100) / 100 * h * 0.12}" r="2" fill="#F4E9CE"/>`).join('')}<path d="M${w * (land ? 0.71 : 0.11)} ${h * (land ? 0.3 : 0.55)} L${w * (land ? 0.75 : 0.15)} ${h * (land ? 0.25 : 0.5)} L${w * (land ? 0.8 : 0.2)} ${h * (land ? 0.29 : 0.54)} L${w * (land ? 0.84 : 0.24)} ${h * (land ? 0.23 : 0.49)}" fill="none" stroke="#FFC93C" stroke-width="2.4"/>`;
+  if (chapter === 'red-dust') o += `${[0.05, 0.14].map((k) => `<g transform="translate(${w * (land ? 0.1 + k : 0.55 + k)} ${h * 0.2})"><path d="M0 0 V18" stroke="${INK}" stroke-width="5"/><rect x="-26" y="18" width="52" height="${h * 0.22}" rx="18" fill="#E4D3A8" stroke="${INK}" stroke-width="4"/><circle cy="${h * 0.07}" r="20" fill="rgba(180,230,255,.3)" stroke="#fff" stroke-width="3"/></g>`).join('')}<rect x="${w * (land ? 0.4 : 0.06)}" y="${h * (land ? 0.17 : 0.45)}" width="${w * 0.15}" height="${h * 0.15}" rx="8" fill="#E4D3A8" stroke="${INK}" stroke-width="4"/>${[0, 1, 2].map((i) => `<rect x="${w * (land ? 0.41 : 0.07) + i * w * 0.045}" y="${h * (land ? 0.19 : 0.47)}" width="${w * 0.036}" height="${h * 0.05}" fill="#F4E9CE" stroke="${INK}" stroke-width="2"/>`).join('')}`;
+  if (chapter === 'giants') o += `<rect x="${w * (land ? 0.66 : 0.08)}" y="${h * (land ? 0.17 : 0.45)}" width="${w * 0.24}" height="${h * 0.17}" rx="10" fill="#0F1A3E" stroke="${INK}" stroke-width="4"/><path d="M${w * (land ? 0.68 : 0.1)} ${h * (land ? 0.3 : 0.58)} L${w * (land ? 0.73 : 0.15)} ${h * (land ? 0.22 : 0.5)} L${w * (land ? 0.79 : 0.22)} ${h * (land ? 0.29 : 0.57)} L${w * (land ? 0.84 : 0.28)} ${h * (land ? 0.21 : 0.49)} L${w * (land ? 0.88 : 0.32)} ${h * (land ? 0.27 : 0.55)}" fill="none" stroke="#FFC93C" stroke-width="3" stroke-linejoin="round"/>`;
+  if (chapter === 'rings') o += `${Array.from({ length: 3 }, (_, i) => `<rect x="${w * (land ? 0.04 : 0.05)}" y="${h * (land ? 0.52 : 0.62) + i * h * 0.05}" width="${w * 0.34}" height="8" fill="#E4D3A8" stroke="${INK}" stroke-width="3"/>`).join('')}`;
+  return o;
+}
 
 /** One piece of furniture per kind, drawn about (0,0) = bottom centre, unit u. Returns [svg, tapBox [x,y,w,h] relative]. */
 const ITEMS = {
@@ -80,15 +99,15 @@ const ITEMS = {
 /**
  * The scene. opts: { chapter, w, h, mode: 'lit' | 'night' | 'dust', done: Set of solved puzzle ids, flags: { drip, dew, ... }, dim: 0..1, who: { crew: state, audrey: state }, pip: state | false }
  */
-export function roomScene({ chapter, w, h, crewWho, calm = false, mode = 'lit', done = new Set(), flags = {}, dim = 0, who = {}, pipState = false, dpr = 1, seed = 5 }) {
+export function roomScene({ chapter, w, h, crewWho, lift = 0, calm = false, mode = 'lit', done = new Set(), flags = {}, dim = 0, who = {}, pipState = false, dpr = 1, seed = 5 }) {
   const L = LIGHT[chapter]; const land = w > h; const id = `r${uid++}`; const night = mode === 'night'; const dust = mode === 'dust';
   const el = dom('div', { class: `room ${mode}`, style: { position: 'absolute', inset: 0, overflow: 'hidden' } });
   const bg = dom('div', { style: { position: 'absolute', inset: 0 } }); el.append(bg);
   spaceBackdrop(bg, { seed, w, h, sky: L.wall, dpr, density: 0.2, drift: false });
-  const win = land ? [w * 0.1, h * 0.12, w * 0.5, h * 0.4] : [w * 0.1, h * 0.06, w * 0.8, h * 0.3];
+  const win = chapter === 'rings' ? (land ? [w * 0.07, h * 0.1, w * 0.6, h * 0.46] : [w * 0.07, h * 0.05, w * 0.86, h * 0.34]) : land ? [w * 0.1, h * 0.12, w * 0.5, h * 0.4] : [w * 0.1, h * 0.06, w * 0.8, h * 0.3];
   const floorY = land ? h * 0.76 : h * 0.72; const bandY = floorY - 4; const u = Math.min(w, h) * (land ? 0.1 : 0.095);
   const spots = {}; let items = '';
-  const put = (kind, x, y, o = {}, name = null, sc = 1) => { const [svg, box] = ITEMS[kind](u * sc, o); items += `<g transform="translate(${x} ${y})" class="item item-${kind}">${svg}</g>`; if (name) spots[name] = [x + box[0], y + box[1], box[2], box[3]]; };
+  const put = (kind, x, y, o = {}, name = null, sc = 1) => { const [svg, box] = ITEMS[kind](u * sc, o); items += `<ellipse cx="${x}" cy="${y + 4}" rx="${box[2] * 0.5}" ry="${u * 0.14}" fill="rgba(0,0,0,.35)"/><g transform="translate(${x} ${y})" class="item item-${kind}">${svg}</g>`; if (name) spots[name] = [x + box[0], y + box[1], box[2], box[3]]; };
   const R = (a, b) => [w * a, h * b];
   // composition per room: where the furniture stands
   const P = (la, lb, pa, pb) => (land ? R(la, lb) : R(pa, pb));
@@ -96,11 +115,11 @@ export function roomScene({ chapter, w, h, crewWho, calm = false, mode = 'lit', 
   switch (chapter) {
     case 'deck-four': {
       let [x, y] = P(0.44, 1, 0.34, 1); y = floorY + 4 + (land ? 0 : 0);
-      [x, y] = land ? [w * 0.64, floorY + 6] : [w * 0.42, floorY - 8];
+      [x, y] = land ? [w * 0.58, floorY + 6] : [w * 0.4, floorY - 8];
       put('console', x, y, { lampOn: dn('lamp-on'), twoOn: dn('two-lamps'), twoDim: flags.twoDim, brightOn: dn('bright-lamps') }, 'object:console');
       put('wheel', land ? w * 0.4 : w * 0.78, land ? floorY + 4 : floorY - 6, { drip: flags.drip }, 'tab:wheel', 1.05);
-      put('cell', land ? w * 0.9 : w * 0.18, land ? floorY + 4 : floorY - 6, { cellLow: false }, 'tab:cell', 1.05);
-      put('lamp', land ? w * 0.82 : w * 0.62, land ? floorY - u * 0.2 : floorY - u * 0.2, {}, 'tab:lamp', 0.9);
+      put('cell', land ? w * 0.9 : w * 0.16, land ? floorY + 4 : floorY - 6, { cellLow: false }, 'tab:cell', 1.05);
+      put('lamp', land ? w * 0.77 : w * 0.64, floorY - u * 0.2, {}, 'tab:lamp', 0.9);
       break;
     }
     case 'moonlight': {
@@ -126,19 +145,20 @@ export function roomScene({ chapter, w, h, crewWho, calm = false, mode = 'lit', 
       break;
     }
     default: {
-      put('jars', w * (land ? 0.2 : 0.22), floorY - u * 0.2, { ice: dn('ring-samples'), rock: dn('ring-samples'), iron: dn('ring-samples') }, 'object:jars', 0.95);
-      put('chair', w * (land ? 0.56 : 0.5), floorY + 8, {}, 'object:chair', 1.15);
-      put('latch', w * (land ? 0.9 : 0.12), land ? h * 0.2 : h * 0.43, {}, 'tab:latch', 0.9);
-      put('logLock', w * (land ? 0.76 : 0.88), floorY - u * 0.3, {}, 'tab:log', 0.9);
-      put('bowLamp', w * (land ? 0.68 : 0.7), land ? h * 0.1 : h * 0.43, { on: Boolean(flags.bowOn) }, 'tab:bow', 1.0);
+      put('jars', w * (land ? 0.36 : 0.24), floorY - u * 0.2, { ice: dn('ring-samples'), rock: dn('ring-samples'), iron: dn('ring-samples') }, 'object:jars', 0.95);
+      put('chair', w * (land ? 0.6 : 0.5), floorY + 8, {}, 'object:chair', 1.15);
+      put('latch', w * (land ? 0.9 : 0.12), land ? h * 0.3 : h * 0.43, {}, 'tab:latch', 0.9);
+      put('logLock', w * (land ? 0.72 : 0.88), floorY - u * 0.3, {}, 'tab:log', 0.9);
+      put('bowLamp', w * (land ? 0.8 : 0.7), land ? h * 0.26 : h * 0.43, { on: Boolean(flags.bowOn) }, 'tab:bow', 1.0);
     }
   }
   const [wx, wy, ww, wh] = win;
   const tint = night ? 'rgba(6,10,40,.5)' : dust ? 'rgba(20,30,70,.55)' : 'transparent';
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" class="roomsvg" aria-hidden="true"><defs>${['#FFC93C', '#2FD3E6'].map((c) => `<radialGradient id="gw${c.slice(1)}"><stop offset="0" stop-color="${c}" stop-opacity=".9"/><stop offset=".5" stop-color="${c}" stop-opacity=".3"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('')}<linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A3A78"/><stop offset="1" stop-color="#101A44"/></linearGradient>
-    <linearGradient id="${id}c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4E9CE"/><stop offset="1" stop-color="#C9B98C"/></linearGradient></defs>
+    <linearGradient id="${id}c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4E9CE"/><stop offset="1" stop-color="#C9B98C"/></linearGradient><linearGradient id="${id}beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${L.fill}" stop-opacity=".22"/><stop offset="1" stop-color="${L.fill}" stop-opacity="0"/></linearGradient><radialGradient id="${id}pool"><stop offset="0" stop-color="${L.key}" stop-opacity=".4"/><stop offset="1" stop-color="${L.key}" stop-opacity="0"/></radialGradient></defs>
     <rect x="0" y="0" width="${w}" height="${h * 0.075}" fill="url(#${id}c)" stroke="${INK}" stroke-width="4"/>${pipe(-10, h * 0.105, w + 10, h * 0.105, h * 0.012, '#F4E9CE')}${pipe(-10, h * 0.14, w + 10, h * 0.14, h * 0.008, '#FF6A1F')}
     ${Array.from({ length: Math.round(w / 170) }, (_, i) => `<path d="M${(i + 0.5) * 170} ${h * 0.15} V${floorY}" stroke="${INK}" stroke-width="3" opacity=".28"/>`).join('')}
+    ${decor(chapter, w, h, floorY, land, id, L, night)}
     ${windowSvg(chapter, wx, wy, ww, wh, 26, id)}
     ${bolts(wx, wy + wh + 30, ww, 9)}
     <path d="M0 ${floorY} H${w} V${h} H0Z" fill="url(#${id}f)" stroke="${INK}" stroke-width="4"/>${Array.from({ length: 12 }, (_, i) => `<path d="M${w * (i / 11)} ${floorY} L${w * 0.5 + (w * (i / 11) - w * 0.5) * 2.6} ${h}" stroke="#3A4C94" stroke-width="2" opacity=".55"/>`).join('')}
@@ -155,10 +175,10 @@ export function roomScene({ chapter, w, h, crewWho, calm = false, mode = 'lit', 
   const crew = crewWho || ({ 'deck-four': 'daddy', moonlight: 'mia', 'red-dust': 'luke', giants: 'mommy', rings: 'mia' })[chapter];
   const placeFig = (who2, state, hh, x, y, opts) => { const wd = hh * (isAdult(who2) ? FIG_RATIO.adult : FIG_RATIO.child); el.append(dom('div', { class: `person ${who2}`, style: { position: 'absolute', left: px(x), top: px(y), width: px(wd), height: px(hh), filter: `drop-shadow(0 10px 12px rgba(0,0,0,.45))${night ? ' brightness(.78) saturate(.85)' : ''}`, pointerEvents: 'none' }, html: figure(who2, state, opts).replace('<svg ', '<svg style="width:100%;height:100%" ') })); return wd; };
   if (who.audrey) {
-    const ah = h * (land ? 0.44 : 0.3); const aw = placeFig('audrey', who.audrey, ah, w * 0.04, floorY + (h - floorY) * 0.55 - ah);
-    if (pipState) el.append(dom('div', { class: 'pipbox', style: { position: 'absolute', left: px(w * 0.04 + aw * 0.82), top: px(floorY + (h - floorY) * 0.55 - ah - ah * 0.02), width: px(ah * 0.26), height: px(ah * 0.26), pointerEvents: 'none' }, html: pip(pipState).replace('<svg ', '<svg style="width:100%;height:100%" ') }));
-    spots.audrey = [w * 0.04, floorY + (h - floorY) * 0.55 - ah, aw, ah];
+    const ah = h * (land ? 0.44 : 0.3); const ay = floorY + (h - floorY) * 0.55 - ah - h * lift; const aw = placeFig('audrey', who.audrey, ah, w * 0.04, ay);
+    if (pipState) el.append(dom('div', { class: 'pipbox', style: { position: 'absolute', left: px(w * 0.04 + aw * 0.82), top: px(ay - ah * 0.02), width: px(ah * 0.26), height: px(ah * 0.26), pointerEvents: 'none' }, html: pip(pipState).replace('<svg ', '<svg style="width:100%;height:100%" ') }));
+    spots.audrey = [w * 0.04, ay, aw, ah];
   }
-  if (who.crew) { const ch = h * (land ? 0.46 : 0.31) * (isAdult(crew) ? 1.1 : 1); const cwid = ch * (isAdult(crew) ? FIG_RATIO.adult : FIG_RATIO.child); const cx = w - cwid - w * (land ? 0.03 : 0.05); const cy = floorY + (h - floorY) * 0.6 - ch; placeFig(crew, who.crew, ch, cx, cy); spots.crew = [cx, cy, cwid, ch]; }
+  if (who.crew) { const ch = h * (land ? 0.46 : 0.31) * (isAdult(crew) ? 1.1 : 1); const cwid = ch * (isAdult(crew) ? FIG_RATIO.adult : FIG_RATIO.child); const cx = w - cwid - w * (land ? 0.03 : 0.05); const cy = floorY + (h - floorY) * 0.6 - ch - h * lift; placeFig(crew, who.crew, ch, cx, cy); spots.crew = [cx, cy, cwid, ch]; }
   return { el, spots, crew };
 }

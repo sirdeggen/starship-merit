@@ -29,14 +29,14 @@ Shot and play scripts live outside the repo, in `sparkle-studio/qa/tmp/starship-
 - [x] 4 Title, new game confirm, grown-ups note
 - [x] 5 Opening panels, chapter board, puzzle console, hints, Discovery card
 - [x] 6 Wire board and the three Deck Four puzzles
-- [ ] 7 Night round, mends, correction, credit stamps, rest scene, Log book, Hall, rooms
-- [ ] 8 Moonlight: earth, beads, phases, window views
-- [ ] 9 Red Dust: drift view
-- [ ] 10 Giants: plot, route, probe views
-- [ ] 11 Rings: evidence, orbit views, the ending
-- [ ] 12 Free play: Sky workshop and shelf
-- [ ] 13 Sound and voice check
-- [ ] 14 Icons, favicon, manifest, hub tile, README, tests
+- [x] 7 Night round, mends, correction, credit stamps, rest scene, Log book, Hall, rooms
+- [x] 8 Moonlight: earth, beads, phases, window views
+- [x] 9 Red Dust: drift view
+- [x] 10 Giants: plot, route, probe views
+- [x] 11 Rings: evidence, orbit views, the ending
+- [x] 12 Free play: Sky workshop and shelf
+- [x] 13 Sound (voice check is by ear and not possible under the gate: see the notes below)
+- [x] 14 Icons, favicon, manifest, hub tile, README, tests
 - [ ] 15 Full playthrough of every chapter in both orientations, reduced motion, the defect sweep, the full gate
 
 ## 0. The game in one paragraph
