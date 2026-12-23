@@ -18,7 +18,7 @@ const LIGHT = {
 };
 export const lightOf = (c) => LIGHT[c];
 /** Who stands how, per chapter: [Audrey, crewmate] on the board and at the rest scene, so the rooms are not one pose repeated. */
-export const POSES = { board: { 'deck-four': ['point', 'idle'], moonlight: ['thinking', 'point'], 'red-dust': ['walk', 'carry'], giants: ['lean', 'idle'], rings: ['point', 'thinking'] }, rest: { 'deck-four': ['glad', 'wave'], moonlight: ['wave', 'point'], 'red-dust': ['walk', 'wave'], giants: ['point', 'thinking'], rings: ['glad', 'wave'] } };
+export const POSES = { board: { 'deck-four': ['point', 'hips'], moonlight: ['thinking', 'point'], 'red-dust': ['walk', 'carry'], giants: ['hips', 'idle'], rings: ['point', 'thinking'] }, rest: { 'deck-four': ['glad', 'wave'], moonlight: ['wave', 'point'], 'red-dust': ['walk', 'wave'], giants: ['point', 'thinking'], rings: ['glad', 'wave'] } };
 let uid = 0;
 
 /** What she made, hung on the wall: her drift tracks in the airlock bay, her six Moon faces in the observatory. */

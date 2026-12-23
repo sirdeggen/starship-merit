@@ -18,14 +18,14 @@ export function consoleLayout(w, h, { lines = 2, needH = 0, inset = { top: 0, ri
   } else {
     const plateTop = B - P; const narrow = w < 520; const keysTop = plateTop - GAP - KEY; const stripBottom = narrow ? keysTop - GAP : plateTop - GAP;
     const avail = stripBottom - (T + TOP + GAP) - GAP; // board plus strip
-    const ah = Math.max(120, Math.min(0.29 * h, avail - needH - GAP)); const strip = Math.max(narrow ? 148 : CREW_H, ah + 6);
+    const ah = narrow ? 96 : Math.max(120, Math.min(0.29 * h, avail - needH - GAP)); const strip = Math.max(narrow ? 102 : CREW_H, ah + 6);
     const stripTop = stripBottom - strip;
     out.plate = [L, plateTop, R - L, P];
     out.crew = [L, stripTop, R - L, strip];
     if (narrow) { const gap = (R - L - 4 * KEY) / 3; out.keys = { pip: [L, keysTop, KEY, KEY], undo: [L + KEY + gap, keysTop, KEY, KEY], again: [L + 2 * (KEY + gap), keysTop, KEY, KEY], primary: [R - KEY, keysTop, KEY, KEY] }; }
     else { const kb = stripBottom; out.keys = { pip: [R - 4 * KEY - 3 * KEY_GAP, kb - KEY, KEY, KEY], undo: [R - 3 * KEY - 2 * KEY_GAP, kb - KEY, KEY, KEY], again: [R - 2 * KEY - KEY_GAP, kb - KEY, KEY, KEY], primary: [R - KEY, kb - KEY, KEY, KEY] }; }
     out.board = [L, T + TOP + GAP, R - L, stripTop - GAP - (T + TOP + GAP)];
-    out.bust = [L + ah * 0.556 + 16, stripBottom - 112 - 20, 112, 112];
+    out.bust = narrow ? [L + 108, stripBottom - 84 - 8, 84, 84] : [L + ah * 0.556 + 16, stripBottom - 112 - 20, 112, 112];
     out.audrey = [L + 4, stripBottom - ah, ah * 0.556, ah];
   }
   out.charsPerLine = Math.floor(out.plate[2] / CHAR);

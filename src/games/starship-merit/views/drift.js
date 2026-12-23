@@ -21,7 +21,7 @@ export function createView(ctx) {
   function draw(live) {
     svg.replaceChildren(); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     instrumentPanel(S, svg, { ox, oy, cs, cols: g.w, rows: g.h, id: 'd', limb: 'mars', seed: 7 });
-    for (let i = 0; i < 2; i++) if (trails[i].length > 1) svg.append(S('path', { d: `M${trails[i].map((p) => cell(...p).join(' ')).join(' L')}`, fill: 'none', stroke: i === 0 ? '#FFA35C' : '#8CF3FF', 'stroke-width': 4, 'stroke-dasharray': '2 10', 'stroke-linecap': 'round', opacity: 0.9 }));
+    for (let i = 0; i < 2; i++) if (trails[i].length > 1) svg.append(S('path', { d: `M${trails[i].map((p) => cell(...p).join(' ')).join(' L')}`, fill: 'none', stroke: i === 0 ? '#FFA35C' : '#8CF3FF', 'stroke-width': 7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.5 }));
     for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) {
       const ch = g.rows[y][x]; const [cx, cy] = cell(x, y); const r = cs * 0.42;
       if (ch === '#') svg.append(rockShape(S, cx, cy, r));

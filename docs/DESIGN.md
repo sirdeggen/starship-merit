@@ -51,7 +51,7 @@ Reproduced and fixed, in order of weight:
 - **Art.** Keys are navy enamel with a cream bezel and a lit lens (no cream pills). The chapter board is a navy console plate below the window; windows fill with their planet (Mars and a Phobos ground, Jupiter's limb and the belt). The Discovery card is a navy strip along the bottom, after a 1.6 s warm bloom, with a real picture per puzzle (`art/pics.js` draws all 17). Drift boards are a lit Phobos surface under Mars; chart boards sit before Jupiter's limb. Moon puzzles lose the empty porthole. The grown-ups note is an enamel panel. Free play shows ghost slots and a comet, and worlds drop at their kind's size. The log shows ghost entries when empty. Children's heads are 10% larger; adults wear a mission patch.
 - **Hall** answers a tap on a dark room (Pip hops to the glowing one) and offers the Ring Report again.
 
-Not done, and why: full-bleed bespoke scenes for every chapter board beyond the window and plate (the rooms share one furniture generator); the portrait wire board is still limited by the 25% Audrey rule in the layout test; the phone Moon-window layout (the critic marked phone below iPad priority).
+Not done, and why: bespoke furniture and a different figure placement for every chapter board (the rooms share one furniture and figure generator; the windows, the plate and the poses differ, including a new hands-on-hips pose); her work hung on the rest-scene walls beyond the Moon strip and the drift tracks; the portrait wire board is still limited by the 25% Audrey rule in the layout test; the phone Moon-window layout (the critic marked phone below iPad priority); STARSHIP crossing Saturn's rings on the title. The Great Red Spot fact left the lost-probe card and is not spoken anywhere now.
 
 ## 0. The game in one paragraph
 
@@ -572,7 +572,7 @@ Notes on fields:
 | `giants.lost-probe.h2` | mommy | Ping a square at a new distance from each. |
 | `giants.lost-probe.solved` | narrator | Found it. The probe answers. |
 | `giants.lost-probe.facts.0` | mommy | Radar finds things from the echo of a ping. |
-| `giants.lost-probe.facts.1` | narrator | Jupiter's Great Red Spot is a storm wider than Earth. |
+| `giants.lost-probe.facts.1` | narrator | A radar ping travels at the speed of light. |
 | `giants.lost-probe.log` | audrey | I found the lost probe at G4. |
 
 **Giants: night round**
@@ -797,7 +797,8 @@ Every fact shown to her, with the figure it rests on. Moon counts and other numb
 | the asteroid belt is mostly empty and ships pass through | spacecraft have crossed it many times unharmed |
 | Cassiopeia is five stars in a W | true; it is also a famous northern constellation |
 | radar finds things from the echo of a ping | true |
-| Jupiter is the biggest planet; the Great Red Spot is a storm wider than Earth | true (about 1.3 Earth widths now) |
+| Jupiter is the biggest planet; the Great Red Spot is a storm wider than Earth | true (about 1.3 Earth widths now); no longer on the lost-probe card (it had nothing to do with pings), so it is not currently spoken |
+| A radar ping travels at the speed of light | true (radio waves; about 300,000 km every second) |
 | Saturn's rings wider than twenty Earths, about ten metres thick, mostly water ice | the main rings span about 270 000 km = 21 Earths; typical thickness about 10 m; 95 to 99 percent water ice |
 | ice floats, rock sinks, iron sticks to a magnet; pumice floats | density of ice 0.92, pumice below 1 because of bubbles; iron-nickel meteorites are magnetic |
 | an orbit is falling around something and missing it; Cassini circled Saturn thirteen years; Voyager 2 swung past four planets | Cassini 2004 to 2017; Voyager 2 flew past Jupiter, Saturn, Uranus and Neptune using gravity assists |
