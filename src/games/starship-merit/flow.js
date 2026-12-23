@@ -1,5 +1,5 @@
 // The story's entry points and how each part leads to the next. Nothing starts by itself: she always presses a key.
-import { CHAPTER_IDS, continueTarget } from './save.js';
+import { CHAPTER_IDS, continueTarget, solvedIn } from './save.js';
 import { helpedIn } from './screens/credits.js';
 import { openBook } from './screens/book.js';
 import { chapterRow } from './data.js';
@@ -11,6 +11,7 @@ export function flow(env) {
     if (t.kind === 'fallout') return env.go('fallout', { chapter: t.chapter, then: t.then });
     if (t.kind === 'round') return env.go('round', { chapter: t.chapter });
     if (t.kind === 'puzzle') return env.go('puzzle', { id: t.id });
+    if (!env.S.seen.intros.includes(t.chapter) && !solvedIn(env.S, t.chapter).length) return env.openChapter(t.chapter);
     return env.go('board', { chapter: t.chapter });
   };
   /** Every job of the chapter is solved. */

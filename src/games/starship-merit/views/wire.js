@@ -183,6 +183,7 @@ export function createView(ctx) {
     ctx.acted();
     if (at(c, r)) return rotateTile(c, r);
     if (!partAt(c, r) && selected) { if (!placeFrom(selected, c, r, trayRot[selected])) ctx.sfx('back'); }
+    else if (!partAt(c, r)) ctx.sfx('back');
   }
   const local = (e) => { const b = el.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
   function startDrag(e, from) {

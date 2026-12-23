@@ -247,7 +247,7 @@ export const CHAPTERS = {
         h1: 'Look where the two rings cross.',
         h2: { who: 'mommy', text: 'Ping a square at a new distance from each.' },
         solved: 'Found it. The probe answers.',
-        facts: [{ who: 'mommy', text: 'Radar finds things from the echo of a ping.' }, { who: 'narrator', text: 'Jupiter\'s Great Red Spot is a storm wider than Earth.' }],
+        facts: [{ who: 'mommy', text: 'Radar finds things from the echo of a ping.' }, { who: 'narrator', text: 'A radar ping travels at the speed of light.' }],
         log: { who: 'audrey', text: 'I found the lost probe at G4.' },
       },
     },

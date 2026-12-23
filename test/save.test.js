@@ -55,3 +55,10 @@ test('the report ink keeps only real crewmates and is optional', () => {
   const s = freshSave(); s.started = true; s.ink = { mia: true, nobody: true, daddy: 0 }; const t = parseSave(JSON.stringify(s)); assert.deepEqual(t.ink, { mia: true });
   assert.deepEqual(parseSave('{"v":3,"started":true,"ink":[1,2]}').ink, {});
 });
+
+test('Continue caption on a waiting fallout names what the crew found, and the orbit start is not already a winning aim', async () => {
+  const s = freshSave(); s.started = true; s.chapter = 2; s.pending = { kind: 'fallout', chapter: 'deck-four' };
+  assert.match(continueCaption(s, CHAPTER_NAMES), /what the crew found/);
+  const d = (await import('../src/games/starship-merit/puzzles/data.json', { with: { type: 'json' } })).default.puzzles['falling-around'];
+  assert.ok(d.start && !d.windows.some((w) => w.notch === d.start.notch && d.start.angle >= w.from && d.start.angle <= w.to));
+});

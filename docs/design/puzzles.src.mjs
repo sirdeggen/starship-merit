@@ -101,7 +101,7 @@ export const SRC = {
   'falling-around': {
     family: 'orbit', difficulty: 6,
     pad: [500, 300], bodies: [{ name: 'Saturn', x: 500, y: 500, R: 90, mu: 1.61e6 }], orbitAround: [500, 500],
-    gates: [[700, 500], [500, 700], [300, 500]], gateR: 40, anyOrder: true, view: [150, 130, 850, 850],
+    gates: [[700, 500], [500, 700], [300, 500]], gateR: 40, anyOrder: true, view: [150, 130, 850, 850], start: { angle: 0, notch: 3 },
   },
   'slingshot-home': {
     family: 'orbit', difficulty: 10,

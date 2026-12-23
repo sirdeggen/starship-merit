@@ -10,7 +10,7 @@ const S = (t, a = {}, ...k) => { const e = document.createElementNS(NS, t); for 
 
 export function createView(ctx) {
   const P = ctx.puzzle; const el = h('div', { class: 'orbitview' }); const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'osvg'); el.append(svg);
-  let angle = 90; let notch = 5; let tries = 0; let W = 0; let H = 0; let sc = 1; let ox = 0; let oy = 0; let trail = []; let ghosts = []; let flying = false; let passed = new Set(); let done = false; let pull = null; let hintOn = null; let probeAt = null; let flyRot = 0; let tClock = 0; let safe = null; let narrow = false;
+  const START = P.start || { angle: 90, notch: 5 }; let angle = START.angle; let notch = START.notch; let tries = 0; let W = 0; let H = 0; let sc = 1; let ox = 0; let oy = 0; let trail = []; let ghosts = []; let flying = false; let passed = new Set(); let done = false; let pull = null; let hintOn = null; let probeAt = null; let flyRot = 0; let tClock = 0; let safe = null; let narrow = false;
   // the part of the world that matters: pad, gates and bodies with a margin. Flights may leave it; the picture does not stop there.
   const xs = [P.pad[0], ...P.gates.flatMap((q) => [q[0] - P.gateR, q[0] + P.gateR]), ...P.bodies.flatMap((b) => [b.x - b.R, b.x + b.R])];
   const ys = [P.pad[1], ...P.gates.flatMap((q) => [q[1] - P.gateR, q[1] + P.gateR]), ...P.bodies.flatMap((b) => [b.y - b.R, b.y + b.R])];
@@ -138,7 +138,7 @@ export function createView(ctx) {
   const state = () => ({ angle, notch, tries });
   function restore(s) { if (!s) return; angle = s.angle; notch = s.notch || notch; tries = s.tries || 0; draw(); }
   const api = { el, resize: (r) => layout(r.w, r.h, r.safe), restore, state, hint, testPlan, nextStep: nearest, counted: () => tries, roundIndex: () => 0, fullBleed: true,
-    undo() { if (flying) return; trail = []; ghosts = []; passed = new Set(); ctx.sfx('back'); draw(); }, restart() { trail = []; ghosts = []; passed = new Set(); angle = 90; notch = 5; draw(); ctx.save(state()); }, needH: () => 470 };
+    undo() { if (flying) return; trail = []; ghosts = []; passed = new Set(); ctx.sfx('back'); draw(); }, restart() { trail = []; ghosts = []; passed = new Set(); angle = START.angle; notch = START.notch; draw(); ctx.save(state()); }, needH: () => 470 };
   api.primary = { label: 'LAUNCH', icon: 'launch', aria: 'Launch', onPress: () => launch() };
   return api;
 }

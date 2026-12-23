@@ -865,6 +865,10 @@
     850,
     850
    ],
+   "start": {
+    "angle": 0,
+    "notch": 3
+   },
    "solutions": [
     {
      "notch": 6,

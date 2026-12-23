@@ -50,7 +50,7 @@ export function puzzleScreen(env, { id }) {
     moveMade() { moves++; env.moves++; touch(); },
     acted() { touch(); rung = 0; clearPip(); },
     helped(w) { helped.add(w); },
-    save(state, extra = {}) { if (done) return; env.update((s) => { s.current = { id, round, state }; s.started = true; Object.assign(s.current, extra); (s.drafts ||= {})[id] = { round, state }; }); },
+    save(state, extra = {}) { if (done) return; env.update((s) => { if (!s.solved[id]) { s.current = { id, round, state }; Object.assign(s.current, extra); } s.started = true; (s.drafts ||= {})[id] = { round, state }; }); },
     solved(made) { solve(made); },
     setAudrey(st) { setAudrey(st); },
     setRound(r) { round = r; renderPlate(); env.update((s) => { if (s.current?.id === id) s.current.round = r; if (s.drafts?.[id]) s.drafts[id].round = r; }); },
@@ -195,7 +195,7 @@ export function puzzleScreen(env, { id }) {
   layout(); placeLamps();
   if (cur?.state) view.restore(cur.state);
   if (cur && cur.round) ctx.setRound(cur.round);
-  if (!cur || env.S.current?.id !== id) env.update((s) => { s.current = { id, round: cur?.round || 0, state: cur?.state || null }; s.started = true; });
+  if (!env.S.solved[id] && (!cur || env.S.current?.id !== id)) env.update((s) => { s.current = { id, round: cur?.round || 0, state: cur?.state || null }; s.started = true; });
   if (!hellos.has(id) && !env.S.solved[id] && !cur?.state) { hellos.add(id); env.say(story.hello); }
   else env.say(currentPrompt());
   setTimeout(idleLoop, 1500);

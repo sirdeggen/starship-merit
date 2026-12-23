@@ -192,5 +192,6 @@ export function continueTarget(s) {
 }
 export function continueCaption(s, names) {
   const t = continueTarget(s);
-  return t.kind === 'round' || t.kind === 'fallout' ? `${names[t.chapter]}, the night round` : `${names[t.chapter]}, job ${t.job}`;
+  if (t.kind === 'fallout') return `${names[t.chapter]}, what the crew found`;
+  return t.kind === 'round' ? `${names[t.chapter]}, the night round` : `${names[t.chapter]}, job ${t.job}`;
 }

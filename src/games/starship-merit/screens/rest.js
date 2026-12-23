@@ -11,7 +11,7 @@ import { icon } from '../icons.js';
 export function restScreen(env, { chapter }) {
   const el = h('div', { class: 'screen rest' }); const idx = CHAPTER_IDS.indexOf(chapter); const next = CHAPTER_IDS[idx + 1];
   env.sessionChapters = (env.sessionChapters || 0) + (env.restCounted === chapter ? 0 : 1); env.restCounted = chapter;
-  const pause = (env.sessionChapters >= 3 || (import.meta.env.DEV && /[?&]pause=1/.test(location.search))) && !env.pauseSaid; let pauseShown = false;
+  const pause = (env.sessionChapters >= 3 || (import.meta.env.DEV && /[?&]pause=1/.test(location.search))) && !env.pauseSaid; let pauseShown = false; let dead = false; let pauseTimer = null;
   const build = () => {
     const { w, h: hh, inset } = env.size(); el.replaceChildren(); const land = w > hh;
     const room = roomScene({ chapter, w, h: hh, mode: 'lit', solved: env.S.solved, dim: pause ? 0.25 : 0, done: new Set(Object.keys(env.S.solved)), flags: { bowOn: true, twoDim: env.S.solved['two-lamps']?.made?.dim }, who: { audrey: POSES.rest[chapter][0], crew: POSES.rest[chapter][1] }, pipState: 'glad', dpr: env.dpr, seed: 4, lift: land ? 0.04 : w < 520 ? 0.27 : 0.1 });
@@ -33,6 +33,6 @@ export function restScreen(env, { chapter }) {
     }
   };
   build(); env.say(ST[chapter].rest[0]); env.sounds.play('rest');
-  if (pause) { env.pauseSaid = true; setTimeout(() => { pauseShown = true; build(); env.sounds.play('pause'); env.say(TITLE.find((l) => l.id === 'pause')); }, 5200); }
-  return { el, resize: build };
+  if (pause) { env.pauseSaid = true; pauseTimer = setTimeout(() => { if (dead) return; pauseShown = true; build(); env.sounds.play('pause'); env.say(TITLE.find((l) => l.id === 'pause')); }, 5200); }
+  return { el, resize: build, destroy() { dead = true; clearTimeout(pauseTimer); } };
 }
