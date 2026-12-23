@@ -10,16 +10,16 @@ const at = (g, x, y) => g.rows[y][x];
 const inside = (g, x, y) => x >= 0 && y >= 0 && x < g.w && y < g.h;
 
 /** Push walker `i` of `pos` (array of [x,y]) in direction `d`. Returns new positions, or null if it does not move. */
-export function push(g, pos, i, d) {
+export function push(g, pos, i, d, opts = {}) {
   let [x, y] = pos[i];
   const [dx, dy] = D[d];
   let moved = false;
   for (;;) {
     const nx = x + dx; const ny = y + dy;
     if (!inside(g, nx, ny) || at(g, nx, ny) === '#') break;
-    if (pos.some((p, k) => k !== i && p[0] === nx && p[1] === ny)) break;
+    if (!opts.ghost && pos.some((p, k) => k !== i && p[0] === nx && p[1] === ny)) break;
     x = nx; y = ny; moved = true;
-    if ('rHab'.includes(at(g, x, y))) break; // grabbed
+    if ((opts.noRails ? 'Hab' : 'rHab').includes(at(g, x, y))) break; // grabbed
   }
   if (!moved) return null;
   const next = pos.map((p) => [...p]); next[i] = [x, y];
@@ -33,7 +33,7 @@ export function solved(g, pos, goals) {
 const key = (pos) => pos.map((p) => p.join(',')).join(';');
 
 /** BFS from start. Returns { min, count (shortest solutions), within (solutions of length <= min+extra), first }. */
-export function solve(g, start, goals, { extra = 2, maxDepth = 14 } = {}) {
+export function solve(g, start, goals, { extra = 2, maxDepth = 14, ghost = false, noRails = false } = {}) {
   const dist = new Map([[key(start), 0]]);
   const ways = new Map([[key(start), 1]]);
   let frontier = [start]; let min = null; const parents = new Map();
@@ -41,7 +41,7 @@ export function solve(g, start, goals, { extra = 2, maxDepth = 14 } = {}) {
     const nextF = [];
     for (const pos of frontier) {
       for (let i = 0; i < pos.length; i++) for (const dir of DIRS) {
-        const np = push(g, pos, i, dir); if (!np) continue;
+        const np = push(g, pos, i, dir, { ghost, noRails }); if (!np) continue;
         const k = key(np);
         if (!dist.has(k)) { dist.set(k, d + 1); ways.set(k, ways.get(key(pos))); parents.set(k, [key(pos), `${i}${dir}`]); nextF.push(np); if (solved(g, np, goals)) min = d + 1; }
         else if (dist.get(k) === d + 1) ways.set(k, ways.get(k) + ways.get(key(pos)));

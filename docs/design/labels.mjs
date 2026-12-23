@@ -1,3 +1,7 @@
-// Visible text on keys. Small and standard keys: 8 characters at most (15 px, 700, uppercase). Wide keys: 14 characters (20 px).
-export const LABELS = ['HOME', 'LOG', 'SOUND', 'HEAR', 'HINT', 'UNDO', 'RESTART', 'LAUNCH', 'SIGN', 'NEXT JOB', 'SHIP', 'VISIT', 'AGAIN', 'CHECK IT', 'LEAVE IT', 'TURN', 'INK', 'KEEP', 'START', 'BACK', 'PAGE', 'LOG', 'FACTS', 'RESCUE', 'DIP', 'WARM', 'MAGNET', 'ANGLE', 'POWER', 'NAME', 'BIN', 'SMALL', 'MEDIUM', 'LARGE', 'STEADY'];
-export const WIDE_LABELS = ['BEGIN', 'CONTINUE', 'NEW GAME', 'FREE PLAY', 'GROWN-UPS', 'LOOK AROUND', 'NEXT VOYAGE', 'SKY WORKSHOP', 'START AGAIN', 'KEEP OLD LOG', 'START NEW LOG'];
+// Visible text on keys.
+// LABELS: hanging plates under 64 to 72 px keys: 9 characters at most (15 px, 700, uppercase, 11 px per character, plate 119 px).
+// INNER: labels inside an 84 px cap: 6 characters at most (the cap interior is 68 px).
+// WIDE_LABELS: wide keys, 84 or 72 px high, 14 characters at most at 22 px.
+export const LABELS = ['HOME', 'LOG', 'SOUND', 'HEAR', 'TURN', 'VISIT', 'FACTS', 'PAGE', 'BACK', 'BIN', 'NAME', 'STEADY', 'SMALL', 'MEDIUM', 'LARGE', 'ANGLE', 'POWER', 'GROWN-UPS', 'VOICE', 'NEW'];
+export const INNER = ['HINT', 'UNDO', 'AGAIN', 'LAUNCH', 'RESCUE', 'SIGN', 'INK', 'NEXT'];
+export const WIDE_LABELS = ['BEGIN', 'CONTINUE', 'NEW GAME', 'FREE PLAY', 'LOOK AROUND', 'NEXT VOYAGE', 'SKY WORKSHOP', 'START NEW LOG', 'KEEP OLD LOG', 'NEXT JOB', 'SHIP', 'CHECK IT', 'LEAVE IT'];

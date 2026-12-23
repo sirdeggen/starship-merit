@@ -44,7 +44,7 @@ console.log(out.join('\n\n'));
   t.push(`#### mystery-trays\nExamples already in the trays: A: ${y.trays.A.map((s) => `${s.material} (${s.color} ${s.shape})`).join(', ')}. B: ${y.trays.B.map((s) => `${s.material} (${s.color} ${s.shape})`).join(', ')}.\n\nNew samples, with the tray each belongs in (secret rule: ${y.rule}):\n\n| id | material | looks | tray |\n|---|---|---|---|\n${y.samples.map((s) => `| ${s.id} | ${s.material} | ${s.color} ${s.shape} | ${y.solution[s.id]} |`).join('\n')}`);
   for (const id of ['falling-around', 'slingshot-home']) {
     const o = P[id];
-    t.push(`#### ${id}\nWorld 1000 x 1000 units. Pad ${JSON.stringify(o.pad)}. Bodies: ${o.bodies.map((q) => `${q.name} at (${q.x}, ${q.y}) radius ${q.R} mu ${q.mu}`).join('; ')}. Beacons: ${JSON.stringify(o.gates)} radius ${o.gateR}${o.anyOrder ? ', any order' : ''}. Stored solutions (compass angle, power notch): ${o.solutions.map((s) => `${s.angle} deg at notch ${s.notch}`).join(' and ')}.`);
+    t.push(`#### ${id}\nView ${JSON.stringify(o.view)}. Pad ${JSON.stringify(o.pad)}. Bodies: ${o.bodies.map((q) => `${q.name} at (${q.x}, ${q.y}) radius ${q.R} mu ${q.mu}`).join('; ')}. Beacons: ${JSON.stringify(o.gates)} radius ${o.gateR}${o.anyOrder ? ', any order' : ''}. Stored solutions (compass angle, power notch): ${o.solutions.map((s) => `${s.angle} deg at notch ${s.notch}`).join(' and ')}.`);
   }
   console.log('\n\n' + t.join('\n\n'));
 }

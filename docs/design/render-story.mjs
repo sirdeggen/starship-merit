@@ -21,6 +21,7 @@ for (const [id, ch] of Object.entries(S.CHAPTERS)) {
   out.push(section(`${ch.title}: night round`, round, `${id}.round`));
 }
 out.push(section('Round sign-off card', S.ROUND_CARDS, 'round-card'));
+out.push(section('Round log sentences and the look-together scene', { ROUND_LOGS: S.ROUND_LOGS, LOOK: S.LOOK }, 'round'));
 out.push(section('Credit stamps', S.STAMPS, 'stamps'));
 out.push(section('Ending', S.ENDING, 'ending'));
 out.push(section('Free play', S.FREEPLAY, 'freeplay'));

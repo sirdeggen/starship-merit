@@ -16,8 +16,10 @@ beads pea-seed:
   sun: make 109 with tray {"U":12,"T":12,"H":1}: 2 way(s): 0H 10T 9U | 1H 0T 9U
   checks: Earth-Moon 384400 km / Earth width 12742 km = 30.17; Sun width 1391400 / 12742 = 109.2; Moon width 3474 / 12742 = 0.273; Sun distance 149.6e6 / 12742 = 11741 Earth widths = 117 m at 1 cm per Earth
 drift push-off: 6x3, 1 walker(s); fewest pushes 2; 1 shortest solution(s); 2 solution(s) of at most 3 pushes; stored 0R 0U
-drift handrails: 7x5, 1 walker(s); fewest pushes 5; 6 shortest solution(s); 28 solution(s) of at most 6 pushes; stored 0R 0D 0R 0U 0L
-drift buddy-line: 7x5, 2 walker(s); fewest pushes 8; 4 shortest solution(s); 102 solution(s) of at most 9 pushes; stored 0L 0D 0R 0U 1L 1D 1R 1U
+drift handrails: 7x5, 1 walker(s); fewest pushes 5; 3 shortest solution(s); 7 solution(s) of at most 6 pushes; stored 0D 0L 0D 0R 0U
+  the idea is forced: with the rails taken away the board has no solution (up to 16 pushes)
+drift buddy-line: 7x5, 2 walker(s); fewest pushes 8; 3 shortest solution(s); 22 solution(s) of at most 9 pushes; stored 0U 1R 1D 1R 0D 0L 1L 1D
+  the idea is forced: with the other walker passing through as a ghost the board has no solution (up to 16 pushes)
 chart which-square: 5x4, calls A3 B1 C3 D1 E3 (heights 3-1-3-1-3 draw the W of Cassiopeia)
 chart safe-lane: 6x6, 10 rocks, 2 buoys (D4 C3); fewest legs 6; 6 shortest route(s); stored A4 D4 C4 C3 F3 F6
 chart lost-probe: 8x8, probe G4; two given pings leave 4 candidates E6 F5 G4 H3; 18 third pings separate them all (A6 A7 A8 B6 B7 B8 C6 C7...)
@@ -26,8 +28,10 @@ evidence mystery-trays: single tests that split the examples: [floats] (want exa
   new samples: 6; 2 would be put in the wrong tray by the "melts" rule, so the pumice teaches the real rule
 orbit falling-around: all solving windows by power notch {"6":[[79,101],[259,281]]}
   stored: notch 6 angle 90 | notch 6 angle 270; widest windows: n6 79-101 (23 deg), n6 259-281 (23 deg)
+  view [0,0,1000,1000] (1000 units square); all winning paths fit: bounding box 261, 296, 739, 702
 orbit slingshot-home: all solving windows by power notch {"3":[[110,112],[115,115],[177,177],[180,181]],"4":[[92,94],[131,150],[302,331]],"5":[[83,85],[105,107],[352,356]],"6":[[3,6],[77,79],[95,96]],"7":[[10,13],[73,75],[89,89]],"8":[[15,18],[70,72]],"9":[[19,21],[67,69]],"10":[[22,24],[65,67]]}
   straight shot (bearing 46 deg, notch 10): landed
   stored: notch 4 angle 317 | notch 4 angle 141; widest windows: n4 302-331 (30 deg), n4 131-150 (20 deg)
+  view [-200,-200,1200,1200] (1400 units square); all winning paths fit: bounding box -151, -88, 1156, 1160
 
 ALL PUZZLES VERIFIED

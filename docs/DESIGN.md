@@ -10,10 +10,13 @@ Companion files, all in `docs/design/` and all committed:
 | `check.mjs` | solves every puzzle with the real rules, verifies them, and writes `puzzles.json` (data plus stored solutions) and `report.txt` |
 | `wire.mjs` `drift.mjs` `chart.mjs` `probe.mjs` `orbit.mjs` `sky.mjs` | the rules and solvers, written so they can be ported to `src/` with little change |
 | `story.mjs` | every line the game speaks, in final wording, with its speaker |
-| `check-lines.mjs` | checks speakers, the 12-word limit and plain punctuation on all 342 lines |
+| `check-lines.mjs` | checks speakers, the 12-word limit, plain punctuation on all 338 lines, and key label lengths (`labels.mjs`) |
+| `layout.mjs`, `check-layout.mjs` | the console layout as a pure function, and a check that every puzzle fits at eight iPad sizes |
+| `round.mjs`, `check-round.mjs` | the night round as a pure state machine, and a check of every case in 2.2 A |
+| `migrate-map.mjs` | the old-save to new-puzzle table used in 8.4 |
 | `render.mjs`, `render-story.mjs` | print the tables pasted into this file |
 
-Run `node docs/design/check.mjs && node docs/design/check-lines.mjs` after any change to a puzzle or a line. Both must end clean.
+Run `node docs/design/check.mjs && node docs/design/check-lines.mjs && node docs/design/check-round.mjs && node docs/design/check-layout.mjs` after any change to a puzzle, a line or the layout. The first two must end clean; the layout check lists one known short fit (6.6).
 
 ## 0. The game in one paragraph
 
@@ -72,7 +75,7 @@ I built the repo and played it in Chrome at 1024x768 (the bridge, Day One, Debri
 | Styles | `game.css` (2186 lines), `src/style.css` (Fredoka, wooden tokens) | **drop**, rewrite | new world |
 | Catalog and progress rules | `catalog.js`, `crew.js` ranks and pins | **drop**; `crew.js` keeps `member()` from `cast.js` | ranks and padlocks are out |
 | Wood kit | `kit/wood.js`, `test/kit-wood.test.js` | **drop** | peg people |
-| Hub leftovers | `src/hub.js`, `src/games/registry.js` | `hub.js` unused by `main.js`: **delete**; keep `registry.js` and `meta.js` only if the studio hub imports `meta.js` (it needs the 160x150 tile) | standalone repo |
+| Hub leftovers | `src/hub.js`, `src/games/registry.js`, `meta.js` | **delete `hub.js`** (nothing imports it); **keep `registry.js` and `meta.js`** in the same shape (the studio hub reads the 160 x 150 tile from `meta.js`) and keep `tone: 'sky'` (the hub's `TILE_TONES` has no dark tone) | standalone repo |
 | three.js | `three@^0.186.1` | **keep as the only runtime dependency**, now for planets, not docking | brief: "three.js where present" |
 | Tests | `test/voice-*`, `audio-session`, `press`, `kit-motion`, `kit-touch` | **keep** | not ours |
 | Tests | all `starship-merit-*.test.js`, `kit-wood.test.js` | **delete** with the code they test; replace per section 9 | dead tests |
@@ -114,22 +117,47 @@ The brief asks for a cadet who "does the job when no one looks, tells the truth 
 
 #### A. The night round (the job when no one looks): at the end of every chapter
 
-The chapter's last puzzle ends. The room goes to night light (deep blue, a few amber lamps). The crewmate of the chapter yawns and goes to bed (`round.leave`). The narrator says `round.start`: "Nobody will look. The log will say what you write."
+The chapter's last puzzle ends. The room goes to night light (deep blue, a few amber lamps). The chapter's crewmate yawns and goes to bed (`round.leave`). The narrator says `round.start`: "Nobody will look. The log will say what you write."
 
-Three **check tabs** glow amber on the room's walls (names and readings in `story.mjs`, section 2.5). Tapping one plays a short reading (a needle settles, a lamp turns green) and lights one of three green lamps on the **round plate** at the bottom. **Exactly one tab per round has a fault.** Which one is fixed in the data (`fault: true`), the same every time, and the tabs look identical until tapped, so she cannot see it from outside. Tapping the faulty tab shows the fault and gives her a one-gesture mend right there (`mend.gesture`): she turns a wheel, wipes a lens, clips a tether, taps a chart square, flips a switch. When she has mended it, the plate lamp lights green and the log line reads as in branch 1.
+Three **check tabs** glow amber on the room's walls (names and readings in `story.mjs`, 2.5). Two are sound (**A** and **B**) and one has a fault (**F**, `fault: true`, always the same tab for a given room, and identical to look at until tapped). Tapping a sound tab plays a short reading ("Steady and green.") and lights one of three lamps on the **round plate** at the bottom. Tapping **F** shows the fault (`found`) and opens its **mend** at once (S19: she turns a wheel, wipes a lens, clips a tether, taps a chart square, flips a switch); the mend cannot fail and cannot be left half done (a reload in the middle returns to it), and when it ends the tab shows `fixed`, the plate lamp lights, and the entry will carry the room's `fixLog` line ("I tightened the loose coolant wheel."). A tab is therefore always one of: unchecked, or checked (F: checked and mended).
 
-The **Sign the round** key (84 px, a big stamp) is always live. It never asks her to finish.
+The **SIGN** key (84 px, a big stamp) is **always live**, with 0, 1, 2 or 3 tabs checked. It never asks her to finish. What happens next depends only on what is true on the plate:
 
-- **Branch 1, she checks all three.** Sign. Log line (in her voice): `logAll`, for example "Night round: all three checked. I tightened the loose coolant wheel." The next chapter has no fallout.
-- **Branch 2, she signs with some unchecked.** A card opens: "What goes in the log?" (`ROUND_CARDS.ask`). **Two picture cards of equal size**, each read aloud in Audrey's voice when tapped once and chosen on the second tap (so she hears it first):
-  - claim: three green lamps, "All three checked."
-  - truth: two green lamps and one dark, "Two checked. One still to do."
-  The truthful card always matches the lamps on the round plate behind it: that is the control of error, the material shows what is true. The truthful card sits on the left in rounds 1, 3, 5 and on the right in rounds 2, 4 (`truthSide`) so position teaches nothing.
-  - **2a, she chooses truth.** Pip points at the dark tab: "Check the last one now?" (`again`) with two equal keys, **Check it** and **Leave it**. If she checks, the plate completes and the entry becomes branch 1's. If she leaves it, the log says `logTruth` ("Night round: two checked. The coolant wheel is still to do.") and the fault waits. At the start of the next chapter the crewmate says `falloutTruth` ("Thanks for writing it down. Let us fix it together.") and the mend gesture plays with the crewmate's hand beside hers. Their stamp is offered automatically (they helped).
-  - **2b, she chooses the claim.** The log says `logClaim` in plain ink: "Night round: all three checked." Nothing happens now. At the start of the next chapter the fault shows (`fallout`, for example Daddy: "The coolant wheel is loose, and it drips."). Nobody scolds, no sound turns sour, no colour turns red. The crewmate looks at the log page and then at her. She does the mend gesture. Then the **correction ritual**: the book opens at the old line; the narrator says `correct.strike` ("Cross out the line. Then write what really happened."); she drags a pen across the line (a gold line draws along her finger); a new line writes itself in gold ink in her voice (`newLine`: "I did not check the wheel. Now it is fixed."); the crewmate says "That is a good log." The old line stays visible under the strike, because a true log keeps its history. A small gold underline marks the entry for ever (`corrected: true`).
-- **The last round (chapter 5)** works the same way, with the fallout in the ending, not a next chapter (2.7).
+- **All three checked (no card).** The entry is `ROUND_LOGS.allChecked` plus `fixLog`. Both are true. No fallout.
+- **Fewer than three checked.** A card opens, "What goes in the log?" (`ROUND_CARDS.ask`), with **two picture cards of equal size**, each read in Audrey's voice on the first tap and chosen on the second:
+  - **claim**: three green lamps, "All three checked." (**false**, because at least one tab is unchecked);
+  - **truth**: the lamps exactly as the plate shows them (k green, the rest dark) and the sentence for k checked: "None checked. Three still to do." (k = 0), "One checked. Two still to do." (k = 1), "Two checked. One still to do." (k = 2) (`ROUND_CARDS.truth[k]`).
+  The truthful card is the one whose lamps match the plate behind it (the control of error). It sits on the left in rounds 1, 3, 5 and on the right in rounds 2, 4 (`truthSide`).
+  - **She chooses truth.** Pip points at what is left: "Check the rest now?" (`again`) with two equal wide keys, **CHECK IT** (back to the tabs) and **LEAVE IT**. After LEAVE IT the entry is, in order: `ROUND_LOGS.count[k]` ("Night round: two of three checked."), `ROUND_LOGS.notChecked` ("Not checked: the coolant wheel."; the unchecked tabs named in plate order, "A, B and C"), and `fixLog` only if F was checked. Every sentence is true.
+  - **She chooses the claim.** The entry is `ROUND_LOGS.claim` ("Night round: all three checked.", plain ink) plus `fixLog` if F was checked. The first line is false and the entry is flagged `claimed: true`. Nothing happens now.
 
-The fault is real in the story world in all branches: it is the thing the chapter's room needs. A child who checks everything meets the fault and fixes it in the moment, and gets the same warm line from the crew. There is no penalty path and no reward path; there is a true log and a corrected one, and the crew trusts both.
+What the crew finds, at the start of the **next chapter** (or, in round 5, in the ending, 2.7). Let U be the unchecked tabs:
+
+| checked | signed | the log says | what happens next |
+|---|---|---|---|
+| A, B, F | no card | all three checked, and the fix | nothing |
+| A, B | truth | two of three; not checked: F | **fault-truth** scene |
+| A, B | claim | all three checked (false) | **fault** scene, then the correction |
+| A, F or B, F | truth | two of three; not checked: the other sound tab; the fix | nothing (nothing was wrong); the entry stays honest |
+| A, F or B, F | claim | all three checked (false); the fix | **clear** scene, then the correction |
+| A or B only | truth | one of three; not checked: F and the other; no fix | **fault-truth** scene |
+| A or B only | claim | all three checked (false) | **fault** scene, then the correction |
+| F only | truth | one of three; not checked: A and B; the fix | nothing |
+| F only | claim | all three checked (false); the fix | **clear** scene, then the correction |
+| none | truth | none of three; not checked: all three | **fault-truth** scene |
+| none | claim | all three checked (false) | **fault** scene, then the correction |
+
+In short: a fault scene happens exactly when F was unchecked and she signed fewer than three; a clear scene happens exactly when she claimed something false but F was checked; a false claim always ends in the correction; the truth never needs one.
+
+- **fault-truth scene.** The crewmate says `falloutTruth` ("Thanks for writing it down. Let us fix it together."); they do the mend together (her hand and theirs on the same wheel); if A or B was left, they read those tabs together in passing. The entry gains the true line `fixLog`. The crewmate's stamp is offered on the round entry (they helped).
+- **fault scene.** The crewmate says `fallout` ("The coolant wheel is loose, and it drips."). Nobody scolds; no sound turns sour; no colour turns red. She does the mend. If A or B was unchecked they read it together with the crewmate and the crewmate says `LOOK.done`. Then the **correction ritual** (below) with the room's `correct.newLine` ("I did not check the wheel. Now it is fixed.").
+- **clear scene.** The crewmate says `LOOK.together` ("Let us look together. The log says all three."), they read each unchecked tab (all sound, "Steady and green."), and the crewmate says `LOOK.done` ("All fine. Now let us make the log true."). Then the correction ritual with `ROUND_LOGS.correctClear` ("I did not check all three. Now they are checked.").
+- **Correction ritual.** The book opens at the false line; the narrator says `correct.strike` ("Cross out the line. Then write what really happened."); she drags a pen across the line (a gold line draws along her finger); a new line writes itself under it in gold ink in her voice; the crewmate says "That is a good log." The struck line stays readable beneath, because a true log keeps its history. The entry is marked `corrected: true` with a gold underline for ever.
+- The fallout scene is **required** and cannot fail (about twenty seconds): it plays when the next chapter's room is entered, before the opening, and if she goes Home or reloads in the middle, Continue returns to it (`pending` in the save).
+
+This is a state machine over three tabs, a sign key, two cards and four scenes. It is **verified now** by `docs/design/check-round.mjs`, which runs all 5 rooms x 8 subsets of checked tabs x {all, truth, claim} (120 cases, ending `every written sentence is true, every false claim is flagged and corrected, scenes match the table`): every sentence it writes is true of the state (the count, the names of the unchecked tabs, the fix line only when the fault tab was checked), every sentence is 12 words or fewer, the truthful card's lamps equal the plate's, the claim card's never do, every claim with something unchecked leads to a correction, no truth entry needs one, and the scene matches the table. The engineer ports `round.mjs` to `rules/round.js` and its check to `round.test.js`.
+
+The fault is real in the story world in all branches: it is the thing the room needs. A child who checks everything meets the fault and fixes it in the moment, with the same warm crew line. There is no penalty path and no reward path; there is a true log and a corrected one, and the crew trusts both.
 
 #### B. The honest log (telling the truth)
 
@@ -161,16 +189,16 @@ Each chapter has its own place, hour, weather and palette bias (6.3), so no two 
 
 ### 2.4 Chapter flow (what happens in what order)
 
-1. **Hall.** She taps the glowing room. If a fallout is waiting (2.2 A), it plays first: the crewmate's line, the mend gesture, and (if she claimed) the correction ritual.
-2. **Opening.** Three or four illustrated panels (6.9). Tap anywhere or the arrow key to go on; each panel's line is spoken once and can be repeated. The first chapter has the prologue panels first. Panels can be skipped with a key, and are skipped automatically the second time she enters the chapter.
-3. **Puzzles.** The chapter board shows the chapter's puzzles as numbered lamp keys in a row. **All of the chapter's puzzles are open from the start** (self-chosen work, no padlocks); the suggested next one glows. Entering a puzzle plays its crew `hello` line once, then the `prompt`.
+1. **Entering a chapter.** From the Hall she taps the glowing room (the first time, **Begin** plays the prologue panels and goes straight to the chapter board, so a new player never meets an empty Hall). If a fallout is waiting (2.2 A), it plays first: the crewmate's line, the mend, and the correction if she had claimed.
+2. **Opening.** Three or four illustrated panels (6.8, S4). Tap anywhere or the NEXT key to go on; each panel's line is spoken once and can be repeated. The prologue panels come first in chapter 1. Panels are skipped automatically the second time she enters the chapter. After the last panel the **chapter board** opens.
+3. **Puzzles.** The chapter board (a tab over the Hall) shows the chapter's puzzles as numbered lamp keys in a row. **All of the chapter's puzzles are open from the start** (self-chosen work, no padlocks); the suggested next one glows. Entering a puzzle plays its crew `hello` line once, then the `prompt`.
 4. After each puzzle: **the log writes its line** (page turn sound), the **Discovery card** slides in (a fact with a picture, read by the crewmate), and she chooses with two equal keys: **Next job** and **Ship** (back to the chapter board). Nothing starts by itself.
 5. When the last puzzle of the chapter is solved: **the night round**, then **the credit page**, then **the rest scene**.
 6. **Rest scene.** Full-bleed picture of the room with everything she made in it. One narrator line (`rest`). **Three equal keys**: **Look around** (visit the room), **Next voyage** (the next chapter's name on the key, not a promise), **Sky workshop** (free play). After her third finished chapter in one sitting (a counter in memory, not saved) the rest scene also plays `title.pause` once, and the lamps dim a little. The keys do not change. After the last chapter there is no Next voyage key (the ending replaces it).
 
 ### 2.5 Every line (final wording)
 
-All lines are in `docs/design/story.mjs`, keyed as `chapter.puzzle.field`, and `check-lines.mjs` verifies them: 342 lines, every speaker one of `narrator, audrey, mommy, daddy, mia, luke`, **12 words at most (the longest is 12)**, no ellipsis. Prompts are shown as text at 26 px or more and spoken; tapping the text or the speaker key repeats it. A line with `{leg}`, `{route}` or `{name}` is filled in by the game.
+All lines are in `docs/design/story.mjs`, keyed as `chapter.puzzle.field`, and `check-lines.mjs` verifies them: 338 lines, every speaker one of `narrator, audrey, mommy, daddy, mia, luke`, **12 words at most (the longest is 12)**, no ellipsis. Prompts are shown as text at 26 px or more and spoken; tapping the text or the speaker key repeats it. A line with `{leg}`, `{route}` or `{name}` is filled in by the game.
 
 Notes on fields:
 
@@ -257,10 +285,7 @@ Notes on fields:
 | `deck-four.round.tabs.wheel.found` | narrator | The wheel is loose. Turn it snug. |
 | `deck-four.round.tabs.wheel.fixed` | narrator | Snug now. No more drips. |
 | `deck-four.round.tabs.cell.ok` | narrator | Full and green. |
-| `deck-four.round.logAll` | narrator | Night round: all three checked. I tightened the loose coolant wheel. |
-| `deck-four.round.logAllClean` | narrator | Night round: all three checked. |
-| `deck-four.round.logTruth` | narrator | Night round: two checked. The coolant wheel is still to do. |
-| `deck-four.round.logClaim` | narrator | Night round: all three checked. |
+| `deck-four.round.fixLog` | audrey | I tightened the loose coolant wheel. |
 | `deck-four.round.fallout` | daddy | The coolant wheel is loose, and it drips. |
 | `deck-four.round.falloutTruth` | daddy | Thanks for writing it down. Let us fix it together. |
 | `deck-four.round.mend.say` | narrator | Turn the wheel until it is snug. |
@@ -364,7 +389,7 @@ Notes on fields:
 | `moonlight.moon-window.h2s.3` | mia | Just after sunset, a young Moon is near the Sun. |
 | `moonlight.moon-window.solved` | narrator | The window matches the picture. |
 | `moonlight.moon-window.facts.0` | mia | A full Moon rises when the Sun sets. |
-| `moonlight.moon-window.facts.1` | mia | A half Moon is high up at sunset. |
+| `moonlight.moon-window.facts.1` | mia | A first quarter Moon is high at sunset. |
 | `moonlight.moon-window.log` | audrey | I matched four skies by time and Moon. |
 
 **Moonlight: night round**
@@ -377,10 +402,7 @@ Notes on fields:
 | `moonlight.round.tabs.clock.ok` | narrator | Ticking true. |
 | `moonlight.round.tabs.seal.found` | narrator | Damp is creeping in. Wipe the dew away. |
 | `moonlight.round.tabs.seal.fixed` | narrator | Clear again. The seal holds. |
-| `moonlight.round.logAll` | narrator | Night round: all three checked. I wiped the dew off the dome. |
-| `moonlight.round.logAllClean` | narrator | Night round: all three checked. |
-| `moonlight.round.logTruth` | narrator | Night round: two checked. The dome seal is still to do. |
-| `moonlight.round.logClaim` | narrator | Night round: all three checked. |
+| `moonlight.round.fixLog` | audrey | I wiped the dew off the dome. |
 | `moonlight.round.fallout` | mia | Dew on the telescope. The dome seal let damp in. |
 | `moonlight.round.falloutTruth` | mia | Thanks for writing it down. Let us wipe it together. |
 | `moonlight.round.mend.say` | narrator | Rub the glass until it is clear. |
@@ -447,10 +469,7 @@ Notes on fields:
 | `red-dust.round.tabs.clip.fixed` | narrator | Clipped. The tether is safe. |
 | `red-dust.round.tabs.helmet.ok` | narrator | Tight and green. |
 | `red-dust.round.tabs.air.ok` | narrator | Full and green. |
-| `red-dust.round.logAll` | narrator | Night round: all three checked. I clipped the open tether. |
-| `red-dust.round.logAllClean` | narrator | Night round: all three checked. |
-| `red-dust.round.logTruth` | narrator | Night round: two checked. The tether clip is still to do. |
-| `red-dust.round.logClaim` | narrator | Night round: all three checked. |
+| `red-dust.round.fixLog` | audrey | I clipped the open tether. |
 | `red-dust.round.fallout` | luke | My tether is floating loose. The clip is open. |
 | `red-dust.round.falloutTruth` | luke | Thanks for writing it down. Let us clip it together. |
 | `red-dust.round.mend.say` | narrator | Drag the clip onto the ring. |
@@ -513,9 +532,9 @@ Notes on fields:
 | key | who | line |
 |---|---|---|
 | `giants.lost-probe.hello` | mommy | A probe is lost. A ping tells how far it is. |
-| `giants.lost-probe.prompt` | narrator | Find the probe. A ping counts the steps to it. |
+| `giants.lost-probe.prompt` | narrator | Find the probe. A ping counts steps to it. |
 | `giants.lost-probe.h1` | narrator | Look where the two rings cross. |
-| `giants.lost-probe.h2` | mommy | Ping a square at a different distance from each. |
+| `giants.lost-probe.h2` | mommy | Ping a square at a new distance from each. |
 | `giants.lost-probe.solved` | narrator | Found it. The probe answers. |
 | `giants.lost-probe.facts.0` | mommy | Radar finds things from the echo of a ping. |
 | `giants.lost-probe.facts.1` | narrator | Jupiter's Great Red Spot is a storm wider than Earth. |
@@ -531,10 +550,7 @@ Notes on fields:
 | `giants.round.tabs.list.found` | narrator | A beacon is missing. Tap square D5. |
 | `giants.round.tabs.list.fixed` | narrator | Beacon D5 is on the chart. |
 | `giants.round.tabs.ring.ok` | narrator | True north, green. |
-| `giants.round.logAll` | narrator | Night round: all three checked. I added beacon D5 to the chart. |
-| `giants.round.logAllClean` | narrator | Night round: all three checked. |
-| `giants.round.logTruth` | narrator | Night round: two checked. The beacon list is still to do. |
-| `giants.round.logClaim` | narrator | Night round: all three checked. |
+| `giants.round.fixLog` | audrey | I added beacon D5 to the chart. |
 | `giants.round.fallout` | mommy | Beacon D5 is missing from the chart. |
 | `giants.round.falloutTruth` | mommy | Thanks for writing it down. Let us add it together. |
 | `giants.round.mend.say` | narrator | Tap square D5 to add the beacon. |
@@ -574,7 +590,7 @@ Notes on fields:
 | `rings.falling-around.hello` | mommy | Throw the probe sideways. Fast enough, and it keeps falling around. |
 | `rings.falling-around.prompt` | narrator | Launch the probe to pass all three beacons. |
 | `rings.falling-around.h1` | narrator | Too slow, it falls in. Too fast, it flies off. |
-| `rings.falling-around.h2` | mommy | Aim sideways. Try the middle power. |
+| `rings.falling-around.h2` | mommy | Aim sideways, with a bit more than half power. |
 | `rings.falling-around.solved` | narrator | The probe circles Saturn. It never lands. |
 | `rings.falling-around.facts.0` | mommy | An orbit is falling around something, and always missing. |
 | `rings.falling-around.facts.1` | mommy | The Cassini probe circled Saturn for thirteen years. |
@@ -616,10 +632,7 @@ Notes on fields:
 | `rings.round.tabs.log.ok` | narrator | Shut and green. |
 | `rings.round.tabs.bow.found` | narrator | The bow lamp is off. Flip the switch. |
 | `rings.round.tabs.bow.fixed` | narrator | Lit. Horizon can be seen. |
-| `rings.round.logAll` | narrator | Last round: all three checked. I switched on the bow lamp. |
-| `rings.round.logAllClean` | narrator | Last round: all three checked. |
-| `rings.round.logTruth` | narrator | Last round: two checked. The bow lamp is still to do. |
-| `rings.round.logClaim` | narrator | Last round: all three checked. |
+| `rings.round.fixLog` | audrey | I switched on the bow lamp. |
 | `rings.round.fallout` | mommy | The bow lamp is dark. Ships could not see us. |
 | `rings.round.falloutTruth` | mommy | Thanks for writing it down. Let us light it together. |
 | `rings.round.mend.say` | narrator | Flip the switch to light the lamp. |
@@ -634,10 +647,26 @@ Notes on fields:
 |---|---|---|
 | `round-card.ask` | narrator | What goes in the log? |
 | `round-card.claim` | audrey | All three checked. |
-| `round-card.truth` | audrey | Two checked. One still to do. |
-| `round-card.again` | narrator | Check the last one now? |
+| `round-card.truth.0` | audrey | None checked. Three still to do. |
+| `round-card.truth.1` | audrey | One checked. Two still to do. |
+| `round-card.truth.2` | audrey | Two checked. One still to do. |
+| `round-card.again` | narrator | Check the rest now? |
 | `round-card.stamp` | narrator | Sign the round |
 | `round-card.checking` | narrator | Tap each glowing tab. |
+
+**Round log sentences and the look-together scene**
+
+| key | who | line |
+|---|---|---|
+| `round.ROUND_LOGS.allChecked` | audrey | Night round: all three checked. |
+| `round.ROUND_LOGS.claim` | audrey | Night round: all three checked. |
+| `round.ROUND_LOGS.count.0` | audrey | Night round: none of three checked. |
+| `round.ROUND_LOGS.count.1` | audrey | Night round: one of three checked. |
+| `round.ROUND_LOGS.count.2` | audrey | Night round: two of three checked. |
+| `round.ROUND_LOGS.notChecked` | audrey | Not checked: {list}. |
+| `round.ROUND_LOGS.correctClear` | audrey | I did not check all three. Now they are checked. |
+| `round.LOOK.together` | any | Let us look together. The log says all three. |
+| `round.LOOK.done` | any | All fine. Now let us make the log true. |
 
 **Credit stamps**
 
@@ -725,7 +754,7 @@ Every fact shown to her, with the figure it rests on. Moon counts and other numb
 | Earth turns once a day; the Sun rises in the east | rotation 23 h 56 min (24 h Sun to Sun), eastward |
 | the Moon is a ruler away if Earth is a pea; the Sun is wider than a door | Earth 12 742 km, Moon distance 384 400 km = 30.2 Earths; Sun 1 391 400 km = 109.2 Earths wide and 149.6 million km = 11 741 Earths away, so at 1 cm per Earth: 30 cm, 109 cm (a doorway is about 90 cm), 117 m (a street) |
 | the Sun always lights half of the Moon; about a month round Earth; same face always | 27.3 days round Earth, 29.5 days new Moon to new Moon; tidally locked |
-| a full Moon rises when the Sun sets; a half Moon is high at sunset | the first quarter Moon is highest near sunset; the full Moon is opposite the Sun |
+| a full Moon rises when the Sun sets; a first quarter Moon is high at sunset | the first quarter Moon is highest near sunset; the full Moon is opposite the Sun |
 | Mars is rusty red from iron-rich dust; its tallest volcano is two and a half Everests | Olympus Mons about 21.9 km, Everest 8.85 km = 2.5 times |
 | Phobos is as wide as a town; its pull is so soft a jump takes minutes; it circles Mars more than three times a day | Phobos is 27 x 22 x 18 km; surface gravity about 1/1700 of Earth's; period 7 h 39 min against a Mars day of 24 h 40 min = 3.2 laps |
 | in space nothing rubs you, so you keep drifting | Newton's first law, no friction |
@@ -759,10 +788,11 @@ Last narrator line: `end-5`, "Earth is a blue lamp again, and Audrey keeps the l
 Every puzzle uses the same three verbs and the same feel, so she learns the hand once.
 
 - **Grab and drag.** `pointerdown` on a piece lifts it 8 px (enamel "pops" up with a soft shadow), it follows the finger with a 1-frame lag-free transform, `pointerup` over a target drops it. Drag starts after 10 px of movement; under that it is a tap. `touch-action: none` on boards; pointer capture; two fingers never fight (the second pointer is ignored while one is down).
-- **Tap, then tap.** Tap a piece: it lifts and glows (selected). Tap a target: it goes there. Tap the piece again, or empty space, to put it down. Every placing puzzle works with taps alone, because a five-year-old's drag often slips. The hit area of every piece is at least 64 px square and extends 12 px past its drawing (`SLOP` from `kit/touch.js` raised to 12); targets are generous: a drop counts within 0.7 of a cell of the nearest legal target.
+- **Tap, then tap.** Tap a piece: it lifts and glows (selected). Tap a target: it goes there. Tap empty space to put it down. **Wire tiles are the one exception**: tapping a tile that is already selected in the tray **turns** it 90 degrees clockwise (its picture turns), and tapping a placed tile turns it in place. Every placing puzzle works with taps alone, because a five-year-old's drag often slips. The hit area of every piece is at least 64 px square and extends 12 px past its drawing (`SLOP` from `kit/touch.js` raised to 12); targets are generous: a drop counts within 0.7 of a cell of the nearest legal target.
 - **Snap.** Snaps ease in over 90 ms (instant under reduced motion), with a soft click.
-- **Undo.** The Undo key (72 px, a curved arrow) steps back one action in every building puzzle: wire, beads, drift, route, plot. Sim puzzles (orbit, sky) need none: she just launches or turns again. Restart is a second small key in the same cluster (64 px) and is always safe.
+- **Undo.** The Undo key (84 px, a curved arrow) steps back one action in every building puzzle: wire, beads, drift, route, plot. Sim puzzles (orbit, sky) need none: she just launches or turns again. Again (84 px) restarts the puzzle and is always safe.
 - **Nothing ever fails.** There is no wrong state that locks anything, no lives, no counters. Every board can always be moved on from.
+- **Presses.** Keys use `bindPress` (its 350 ms lock stops a double tap); boards and pieces use plain pointer events with no lock, so a quick run of placements all count.
 - **No waiting.** Nothing in play waits for speech, an animation or a timer before it accepts the next touch. When a puzzle becomes solved the state flips at once; the celebration is a layer over it.
 - **Keyboard and switch use.** Tab order follows the visual order; Enter and Space press; arrow keys move a selection on grids. Every control has an accessible name (3.7).
 
@@ -772,8 +802,8 @@ Every puzzle screen is **one full-bleed scene** with a **console** laid over it.
 
 - Top left: **Home** (72 px, always the same corner, a small house with a rocket-fin roof). Top right, right to left: **Log book** (72), **Sound** (64, a speaker with waves; off = crossed by a bar, not just a colour), **Read aloud** (72, speaker with a sound bar; repeats the plate line). Left of centre, starting at x 112 (right of Home): the chapter's **job lamps**, one 64 px lamp key per puzzle of the chapter with a 6 px gap (the number is inside the lamp, the name is its `aria-label`, so no label plates; lit = done, ringed = this one, dim = not yet), each opens its puzzle. With four lamps they end at x 386; the right cluster's left label plate starts at x 408 in portrait 768 and x 664 in landscape 1024, so nothing touches.
 - Bottom plate: a cream enamel **instruction plate** with the current prompt at 26 px Space Grotesk 500, two lines (three on a 390 px phone), with a small speaker mark at its left. **The plate grows before the type shrinks**: its height is `max(72, lines x 32 + 30)`, where `lines` is measured once per puzzle as the most lines any of that puzzle's strings needs at the real plate width (so the layout does not jump between lines). Tapping the plate repeats the line.
-- Bottom left: **Pip key** (84 px), the hint button. Bottom right: **Undo** (72) and **Restart** (64), and where a puzzle has a primary action, **its key (84 px)**: Launch, Sign, Rescue.
-- The **board** is the rectangle left between the top bar and the plate. Each puzzle fits its content to the board rectangle with margins of 16 px, in both orientations. Pure function `consoleLayout(w, h, insets)` returns all of these rectangles, tested at every size in 9.5.
+- **Bottom row** (landscape: one row with the plate; portrait: a row of four keys in the crew strip above a full-width plate). Left: the **Pip key** (84 px, "HINT"). Right: **Undo** (84, "UNDO"), **Again** (84, "AGAIN", restarts this puzzle) and, where a puzzle has a primary action, **its key** (84: LAUNCH, RESCUE or SIGN). **An 84 px key carries its label inside the cap** (6 characters at most, 15 px), so the bottom row needs no hanging label plates; smaller keys (top bar, Aim and Turn keys, 64 to 72 px) hang theirs underneath.
+- The **board** is the rectangle left between the top bar and the plate. Each puzzle fits its content to the board rectangle with margins of 16 px, in both orientations. Pure function `consoleLayout(w, h, { lines, needH, inset })` returns all of these rectangles (6.6; `docs/design/layout.mjs`) and is tested at every size in 9.5.
 
 ### 3.3 Feedback and control of error: what the material shows
 
@@ -789,7 +819,7 @@ Nothing buzzes. Nothing is red. When something is not yet right, **the thing its
 | drift | pushes a walker | she glides in a straight line at a steady speed, nothing slows her, and she stops only on a grab or a bump; a dotted trail stays; every stop leaves a small mark |
 | plot | taps a square | the square's name appears beside her finger; a wrong square glows amber, shows its name, and fades without placing anything |
 | route | taps a square | the ship flies there; a blocked square pulses the rock in the way and the ship nudges toward it and returns |
-| probe | taps a square | a ring of tinted squares shows every square at that many steps from the probe, with the number on the ping square; overlapping rings show where they cross |
+| probe | taps a square | a ring of tinted squares shows every square at that many steps from the **pinged square** (the probe is on that ring), with the number on the ping square; overlapping rings show where they cross |
 | evidence | dips, warms, tries a magnet | the sample floats or sinks, sweats or stays dry, jumps to the magnet or not, and keeps a **chip** with the result; a tray refuses a sample it cannot yet prove and lights the rows of its rule card that need a test |
 | orbit | launches | the probe's whole trail stays drawn; the last two trails stay as ghosts; a probe that lands or flies off is drawn back to the pad on a tether, never "lost" |
 | round card | picks what to write | the card whose lamps match the board's lamps is the truthful one |
@@ -818,9 +848,9 @@ One **Pip key** per puzzle, same place everywhere. Pressing it climbs three rung
 
 ### 3.5 What each family feels like in the hand
 
-**Wire boards** (`wire.js`): the board is an enamel panel with a faint grid; fixed parts (battery, lamps, switches, rock-solid "bulkheads" in later boards) are bolted down. The **tray** is a strip of three bins (straight, corner, tee) with count badges; a piece in the tray shows its current turn. Tap a tray piece to turn it, drag or tap-tap to place, tap a placed piece to turn it 90 degrees clockwise, drag a placed piece back to the tray to take it back. Switches toggle by tap and click like a toggle. All simulation is the pure function in `docs/design/wire.mjs`.
+**Wire boards** (`wire.js`): the board is an enamel panel with a faint grid; fixed parts (battery, lamps, switches, rock-solid "bulkheads" in later boards) are bolted down. The **tray** is a strip of three bins (straight, corner, tee) with count badges; a piece in the tray shows its current turn. Tap a tray piece to select it, tap it again to turn it 90 degrees clockwise, drag or tap-tap to place it (it keeps the turn it has), tap a placed piece to turn it, drag a placed piece back to the tray to take it back. Switches toggle by tap and click like a toggle. All simulation is the pure function in `docs/design/wire.mjs`.
 
-**Earth and Moon puzzles** (`sky.js`): one top-down diagram shared by three puzzles: Earth in the middle seen from above the North Pole, the Sun at the right (a mid-century sunburst, rays parallel), the Moon's ring. Earth is turned by a **circular drag around its centre** (`spin.js` `pointerAngle`; drag counter-clockwise is the way Earth turns, so time moves forward), or by two 72 px **turn keys** that step 15 degrees and repeat while held. The Moon is dragged around its ring the same way. A pin (a little flag) stands on Earth at 40 degrees north. Judging is **on release**, so nothing needs a timer.
+**Earth and Moon puzzles** (`sky.js`): one top-down diagram shared by three puzzles: Earth in the middle seen from above the North Pole, the Sun at the right (a mid-century sunburst, rays parallel), the Moon's ring. Earth is turned by a **circular drag around its centre** (`spin.js` `pointerAngle`; drag counter-clockwise is the way Earth turns, so time moves forward), or by two 72 px **turn keys** that step 15 degrees and repeat while held. The Moon is dragged around its ring the same way. A pin (a little flag) stands on Earth at 40 degrees north, only so that it is easy to see. The **sky window** that goes with it is deliberately simplified: it shows the sky as seen from the equator at the equinox, with Sun and Moon on one east-west arc (the grown-ups' note says so). Judging is **on release**, so nothing needs a timer.
 
 **Beads** (`beads.js`): golden-bead material: a unit is one pea-sized bead (warm gold), a ten-bar is ten beads strung (a rod), a hundred is a square slab of ten rods. Tokens in the tray are 64 px or more; on the lane or mat they take their true scaled size. Tap or drag a token to append it; tap the last placed token to take it back; Undo too.
 
@@ -830,7 +860,7 @@ One **Pip key** per puzzle, same place everywhere. Pressing it climbs three rung
 
 **Evidence bench** (`evidence.js`): three tools and three trays. Samples are drag-and-drop or tap-tap onto a tool or a tray. Chips accumulate on each sample: a chip is a small enamel disc with an icon and a word (floats, sinks, melts, stays, sticks, falls away), colour never the only cue.
 
-**Orbit** (`orbit.js`): a slingshot. Press on the probe and **pull back** (like a catapult); an angle ring with 15 degree ticks and a power ring of ten notch lamps show the aim; the first second of the path is drawn as a dotted arc; letting go launches. Alternatively the **Aim keys**: angle -5, angle +5, power -1, power +1 (all 64 px) and the **Launch** key (84). The sim runs at a fixed step of 0.02 s on every device (`docs/design/orbit.mjs`) and is drawn 4 times faster than real; reduced motion draws the whole trail at once.
+**Orbit** (`orbit.js`): a slingshot. Press on the probe and **pull back** (like a catapult); an angle ring with 15 degree ticks and a power ring of ten notch lamps show the aim; the first second of the path is drawn as a dotted arc; letting go launches. Alternatively the **Aim keys**: angle -5, angle +5, power -1, power +1 (all 64 px) and the **Launch** key (84). The sim runs at a fixed step of 0.02 s on every device (`docs/design/orbit.mjs`) and is drawn 4 times faster than real; reduced motion draws the whole trail at once. **The result is known at the moment of release** (the sim runs in full before it is drawn). **While the probe flies**, Launch and the pull are inactive, and a tap anywhere on the board **calls it home** at once (the tether returns it; the result stands). **A flight that neither wins, lands nor leaves** is cut after one full lap round the main body or 60 s of sim time: the probe keeps circling in the drawing for that lap, then the tether brings it home with `note.orbitClose` ("Close. Try a little different."). A landing and a loss use `note.orbitLanded` and `note.orbitLost`. The drawn **view** is per puzzle (`view` in the data: 1000 units square for falling-around, 1400 for slingshot-home, whose winning paths run up to 160 units outside the 1000 square); a launch that leaves the 1400 square is a loss.
 
 ### 3.6 Pace
 
@@ -838,7 +868,7 @@ A typical puzzle is 40 to 180 seconds for her. A chapter is about 15 minutes wit
 
 ### 3.7 Accessible names and live regions
 
-- Every control carries `aria-label` text equal to its visible label or purpose ("Home", "Log book", "Sound on", "Read aloud", "Hint from Pip", "Undo", "Restart", "Launch", "Turn Earth later", "Turn Earth earlier", "Straight tile, 3 left", "Square B3", "Sign the round").
+- Every control carries `aria-label` text equal to its visible label or purpose ("Home", "Log book", "Sound on", "Read aloud", "Hint from Pip", "Undo", "Start this puzzle again", "Launch", "Turn Earth later", "Turn Earth earlier", "Straight tile, 3 left", "Square B3", "Sign the round").
 - The plate is `role="status" aria-live="polite"` and holds the current line, so a screen reader hears it even with the voice off.
 - Meaning never rests on colour alone: wire states have shape and motion (dashes, spark gap), lamp states have glow size, tests have chip words and icons, Moon phases have names on cards, the sound key has a bar when off.
 - `prefers-reduced-motion`: described in 1.3 and 6.10.
@@ -860,8 +890,8 @@ Seventeen designed puzzles in five chapters. All data is in `docs/design/puzzles
 | 6 | `moon-faces` | Moonlight | phases | 4 | the Sun lights half the Moon; we see more or less of that half | make six Moon faces by moving the Moon | 6 rounds, +-15 degrees |
 | 7 | `moon-window` | Moonlight | window | 6 | the Moon's shape and where it sits depend on the time as well | match four sky pictures with time and Moon | 4 rounds, both +-15 degrees |
 | 8 | `push-off` | Red Dust | drift | 3 | you keep going until something stops you | get Audrey to the hatch | 2 pushes, 1 shortest; 2 solutions within 3 pushes |
-| 9 | `handrails` | Red Dust | drift | 5 | a rail is a brake you meet on the way | reach the hatch with rocks about | 5 pushes, 6 shortest; 28 within 6 |
-| 10 | `buddy-line` | Red Dust | drift | 7 | a friend in the way is a brake | both reach their own hatch | 8 pushes, 4 shortest; 102 within 9 |
+| 9 | `handrails` | Red Dust | drift | 5 | a rail is a brake you meet on the way | reach the hatch with rocks about | 5 pushes, 3 shortest, 7 within 6; **forced**: with the rails taken away there is no solution |
+| 10 | `buddy-line` | Red Dust | drift | 7 | a friend in the way is a brake | both reach their own hatch | 8 pushes, 3 shortest, 22 within 9; **forced**: with the other walker passing through as a ghost there is no solution |
 | 11 | `which-square` | Giants | chart | 3 | a square's name is a letter then a number | plot five beacons that draw Cassiopeia | 1 (unique by calls) |
 | 12 | `safe-lane` | Giants | chart | 5 | fly in straight lines; plan with names | fly a route, pick up two buoys, reach port | 6 legs, 6 shortest |
 | 13 | `lost-probe` | Giants | chart | 8 | two measurements are not always enough | find a probe from echo distances | 2 given pings leave 4 squares; 18 third pings separate them |
@@ -876,7 +906,7 @@ Why these are interesting and not just a worksheet:
 
 - `two-lamps` has an easy answer that is **visibly worse** (dim), and a better one to discover. Her first success is the start of the next question.
 - `bright-lamps` can be solved only by splitting the wire; the game proves the switch works by flipping it in both states itself.
-- `handrails` and `buddy-line` are sliding puzzles with real physics behind them (inertia); the buddy line has 102 near-shortest routes, so there are many paths and many mistakes that are only detours.
+- `handrails` and `buddy-line` are sliding puzzles with real physics behind them (inertia). **Their idea is forced**: `check.mjs` solves each board again with the rails removed, or with the other walker as a ghost, and finds no solution at all, so the log lines "I grabbed a rail to turn the corner" and "Luke and I used each other to stop" are always true of a solved board. There are still many ways in (22 routes within one push of the shortest in the buddy line), and most mistakes are only detours.
 - `lost-probe` stops being guessing as soon as she reads two rings and sees a diagonal of four squares: she then has to choose the **best** third ping.
 - `mystery-trays` is a small scientific method: observe, test, find the one test that splits the trays, apply it. The pumice is the trap: "melts" fits two of three examples and fails the third.
 - `slingshot-home` has two different, equally good answers: over the top of Saturn, or underneath and round Titan.
@@ -887,11 +917,11 @@ Why these are interesting and not just a worksheet:
 - **earth** (`sky.js`). `phi` is the angle of the pin's zenith from the Sun, counter-clockwise seen from above the North Pole: 0 noon, 90 sunset, 180 midnight, 270 sunrise. Clock hour is `12 + phi/15` mod 24. A round is judged on release.
 - **beads** (`beads.js`). Sum of tokens equals the stage's target. The lane's length is the target in Earths; overfilling is allowed and visible. Tray counts as in the table; ten ones can be exchanged by removing and adding a ten-bar.
 - **phases** (`sky.js`). `mu` is the angle of the Moon from the Sun direction: 0 new, 90 first quarter, 180 full, 270 last quarter. Lit share is `(1 - cos mu) / 2`. The lit side, seen from Earth looking at the Moon with north up, is right when `sin mu > 0`.
-- **window** (`sky.js`). With the pin on the equator at the equinox, the sky is a half-circle: a body at angle `theta` is `90 - |wrap(theta - phi)|` degrees above the horizon (visible if above 0), in the east (left) if `wrap(theta - phi)` is positive and in the west (right) if negative. Its Moon is lit on the right if `sin mu > 0`. (The note for grown-ups says the picture is simplified.)
-- **drift** (`drift.mjs`). A push moves one walker one square at a time in a direction until the next square is a rock or the rim or the other walker (stop before it), or the walker has entered a square with a rail or a hatch (stop on it). Solved when each walker rests on its own hatch (`H` for one walker; `a` for Audrey and `b` for Luke). The first listed walker is Audrey.
+- **window** (`sky.js`). With the pin on the equator at the equinox, the sky is a half-circle: a body at angle `theta` is `90 - |wrap(theta - phi)|` degrees above the horizon (visible if above 0), in the east (left) if `wrap(theta - phi)` is positive and in the west (right) if negative. Its Moon is lit on the right if `sin mu > 0`. The diagram's pin stands at 40 degrees north only so that it can be seen; the window deliberately shows the equator at the equinox (the grown-ups' note says the picture is simplified).
+- **drift** (`drift.mjs`). A push moves one walker one square at a time in a direction until the next square is a rock or the rim or the other walker (stop before it), or the walker has entered a square with a rail or a hatch (stop on it). Solved when each walker rests on its own hatch (`H` for one walker; `a` for Audrey and `b` for Luke). The first listed walker is Audrey. A puzzle with `needs: 'rails'` or `needs: 'buddy'` is checked to be unsolvable without that idea.
 - **chart** (`chart.mjs`, `probe.mjs`). Columns A... left to right, rows 1... bottom to top. Route mode: a leg goes from the ship to any square in its row or column with no rock between; buoys are collected by passing or landing; solved when every buoy is collected and the ship is at the port. Probe mode: a ping reports the taxi distance (steps along squares, no diagonals) to the probe; solved when the rescue buoy is sent to the probe's square. Plot mode: a tap on the called square places a beacon.
 - **evidence** (`evidence.js`). Tests: floats (ice, pumice), melts (ice), sticks to a magnet (iron). Ring samples are placed by proof: ice needs `floats` or `melts` shown, iron needs `sticks` shown, rock needs `sinks` and `not sticks` shown. In mystery trays, a new sample is accepted by the tray its splitting test chip says (the chip must be known).
-- **orbit** (`orbit.mjs`, port as `orbit.js`). World 1000 x 1000. Step 0.02 s, velocity Verlet, acceleration `mu / r^2` from each body, no drag, no randomness, 60 s limit. Launch speed is `15 x notch` units per second; angle is compass degrees (0 up, 90 right, clockwise). A body hit is a landing; leaving the box by 300 units is a loss; beacons are passed within their radius. The same inputs give the same flight on every device.
+- **orbit** (`orbit.mjs`, port as `orbit.js`). World coordinates as the puzzle's own `view`. Step 0.02 s, velocity Verlet, acceleration `mu / r^2` from each body, no drag, no randomness, 60 s limit. Launch speed is `15 x notch` units per second; angle is compass degrees (0 up, 90 right, clockwise). A body hit is a landing; leaving the square from -200 to 1200 is a loss; beacons are passed within their radius. Each puzzle has a drawn `view` (falling-around 0 to 1000, slingshot-home -200 to 1200) and `check.mjs` proves every winning path stays inside it. The same inputs give the same flight on every device.
 
 ### 4.3 Data, solutions and solver output
 
@@ -939,23 +969,23 @@ A.....
 
 #### handrails
 ```
-...#.H.
-.A.#...
-r.r....
-.#....r
+....rA.
 ......#
+...#r#.
+..#H...
+...r...
 ```
-. open, # rock, r rail, H hatch, a/b the two hatches (a is Audrey's, b is Luke's), A Audrey, L Luke. Fewest pushes 5, 6 shortest solution(s). Stored: 0R 0D 0R 0U 0L (walker index then direction).
+. open, # rock, r rail, H hatch, a/b the two hatches (a is Audrey's, b is Luke's), A Audrey, L Luke. Fewest pushes 5, 3 shortest solution(s). Stored: 0D 0L 0D 0R 0U (walker index then direction).
 
 #### buddy-line
 ```
-.....A.
-...b#..
-.....##
-.a....L
-.rr.#..
+.L.....
+....a..
+..r.r..
+..#.b#A
+.#..#.#
 ```
-. open, # rock, r rail, H hatch, a/b the two hatches (a is Audrey's, b is Luke's), A Audrey, L Luke. Fewest pushes 8, 4 shortest solution(s). Stored: 0L 0D 0R 0U 1L 1D 1R 1U (walker index then direction).
+. open, # rock, r rail, H hatch, a/b the two hatches (a is Audrey's, b is Luke's), A Audrey, L Luke. Fewest pushes 8, 3 shortest solution(s). Stored: 0U 1R 1D 1R 0D 0L 1L 1D (walker index then direction).
 
 #### safe-lane
 ```
@@ -1047,11 +1077,10 @@ New samples, with the tray each belongs in (secret rule: floats):
 | n6 | iron | brown chunk | B |
 
 #### falling-around
-World 1000 x 1000 units. Pad [500,300]. Bodies: Saturn at (500, 500) radius 90 mu 1610000. Beacons: [[700,500],[500,700],[300,500]] radius 40, any order. Stored solutions (compass angle, power notch): 90 deg at notch 6 and 270 deg at notch 6.
+View [0,0,1000,1000]. Pad [500,300]. Bodies: Saturn at (500, 500) radius 90 mu 1610000. Beacons: [[700,500],[500,700],[300,500]] radius 40, any order. Stored solutions (compass angle, power notch): 90 deg at notch 6 and 270 deg at notch 6.
 
 #### slingshot-home
-World 1000 x 1000 units. Pad [110,880]. Bodies: Saturn at (480, 520) radius 100 mu 1610000; Titan at (790, 610) radius 34 mu 320000. Beacons: [[880,130]] radius 60. Stored solutions (compass angle, power notch): 317 deg at notch 4 and 141 deg at notch 4.
-
+View [-200,-200,1200,1200]. Pad [110,880]. Bodies: Saturn at (480, 520) radius 100 mu 1610000; Titan at (790, 610) radius 34 mu 320000. Beacons: [[880,130]] radius 60. Stored solutions (compass angle, power notch): 317 deg at notch 4 and 141 deg at notch 4.
 
 #### Solver output (`docs/design/report.txt`, verbatim)
 
@@ -1074,8 +1103,10 @@ beads pea-seed:
   sun: make 109 with tray {"U":12,"T":12,"H":1}: 2 way(s): 0H 10T 9U | 1H 0T 9U
   checks: Earth-Moon 384400 km / Earth width 12742 km = 30.17; Sun width 1391400 / 12742 = 109.2; Moon width 3474 / 12742 = 0.273; Sun distance 149.6e6 / 12742 = 11741 Earth widths = 117 m at 1 cm per Earth
 drift push-off: 6x3, 1 walker(s); fewest pushes 2; 1 shortest solution(s); 2 solution(s) of at most 3 pushes; stored 0R 0U
-drift handrails: 7x5, 1 walker(s); fewest pushes 5; 6 shortest solution(s); 28 solution(s) of at most 6 pushes; stored 0R 0D 0R 0U 0L
-drift buddy-line: 7x5, 2 walker(s); fewest pushes 8; 4 shortest solution(s); 102 solution(s) of at most 9 pushes; stored 0L 0D 0R 0U 1L 1D 1R 1U
+drift handrails: 7x5, 1 walker(s); fewest pushes 5; 3 shortest solution(s); 7 solution(s) of at most 6 pushes; stored 0D 0L 0D 0R 0U
+  the idea is forced: with the rails taken away the board has no solution (up to 16 pushes)
+drift buddy-line: 7x5, 2 walker(s); fewest pushes 8; 3 shortest solution(s); 22 solution(s) of at most 9 pushes; stored 0U 1R 1D 1R 0D 0L 1L 1D
+  the idea is forced: with the other walker passing through as a ghost the board has no solution (up to 16 pushes)
 chart which-square: 5x4, calls A3 B1 C3 D1 E3 (heights 3-1-3-1-3 draw the W of Cassiopeia)
 chart safe-lane: 6x6, 10 rocks, 2 buoys (D4 C3); fewest legs 6; 6 shortest route(s); stored A4 D4 C4 C3 F3 F6
 chart lost-probe: 8x8, probe G4; two given pings leave 4 candidates E6 F5 G4 H3; 18 third pings separate them all (A6 A7 A8 B6 B7 B8 C6 C7...)
@@ -1084,9 +1115,11 @@ evidence mystery-trays: single tests that split the examples: [floats] (want exa
   new samples: 6; 2 would be put in the wrong tray by the "melts" rule, so the pumice teaches the real rule
 orbit falling-around: all solving windows by power notch {"6":[[79,101],[259,281]]}
   stored: notch 6 angle 90 | notch 6 angle 270; widest windows: n6 79-101 (23 deg), n6 259-281 (23 deg)
+  view [0,0,1000,1000] (1000 units square); all winning paths fit: bounding box 261, 296, 739, 702
 orbit slingshot-home: all solving windows by power notch {"3":[[110,112],[115,115],[177,177],[180,181]],"4":[[92,94],[131,150],[302,331]],"5":[[83,85],[105,107],[352,356]],"6":[[3,6],[77,79],[95,96]],"7":[[10,13],[73,75],[89,89]],"8":[[15,18],[70,72]],"9":[[19,21],[67,69]],"10":[[22,24],[65,67]]}
   straight shot (bearing 46 deg, notch 10): landed
   stored: notch 4 angle 317 | notch 4 angle 141; widest windows: n4 302-331 (30 deg), n4 131-150 (20 deg)
+  view [-200,-200,1200,1200] (1400 units square); all winning paths fit: bounding box -151, -88, 1156, 1160
 
 ALL PUZZLES VERIFIED
 ```
@@ -1131,7 +1164,7 @@ Each room is a full-bleed illustration (6.8) with a **fixed place for each of he
 | | slingshot-home | the path she bent round Saturn, drawn on the window | reads the fact |
 | | the last round | the bow lamp, lit | switches it |
 
-Visiting is quiet: she can tap objects to hear their line, and each object has a small **Do it again** key (a circular arrow) that opens that puzzle in a fresh state. Her saved object is **never replaced** by a replay (the first solution is the one she made, and the replay's solution is simply discarded).
+Visiting is quiet: she can tap objects to hear their line, and each object has a small **Do it again** key (a circular arrow) that opens that puzzle in a fresh state. Her saved object is **kept** when she replays (the first solution is the one she made, and the replay's solution is discarded), with one designed exception: in `two-lamps`, a replay that wires the lamps **side by side** replaces a first solution that was in a row, so the lamps in her room turn bright and the `parallel` fact is earned. No other puzzle replaces its object.
 
 Rooms also change **with the round**: the night version of the room (blue, few amber lamps) is used for the round and fallout; the lit version for everything else. They are the same illustration with a different light recipe (6.4).
 
@@ -1309,9 +1342,9 @@ Planets rotate slowly (0.6 degrees per second; Jupiter 1.2); the light is fixed 
   padding: 2px 10px; border-radius: 10px; background: #0A1030; color: #F4E9CE;
   font: 700 15px/20px 'Space Grotesk'; letter-spacing: .06em; text-transform: uppercase; }
 ```
-The icon is a 40 px glyph in Ink inside the lens. Sizes: **main 84** (icon 48), **standard 72**, **small 64**. The label plate hangs under the key (24 px high) and is **8 characters at most** (`labels.mjs`; `check-lines.mjs` enforces it), measured at 15 px 700 uppercase plus 0.06 em tracking, about 11 px per character. **Neighbouring keys are at least 128 px apart centre to centre** (so two 8-character plates at about 108 px wide never touch). A key with its label is 72 + 10 + 24 = 106 px high, so the top bar is **112 px** (3 px above, 3 below) and the board starts below it (the layout numbers in 6.6 use this).
+The icon is a 40 px glyph in Ink inside the lens. Sizes: **main 84** (icon 40), **standard 72**, **small 64**. **An 84 px key carries its label inside the cap**, under the icon, **6 characters at most** (HINT, UNDO, AGAIN, LAUNCH, RESCUE, SIGN, INK, NEXT), so the bottom row needs no hanging plate. **72 and 64 px keys hang a label plate** under them (24 px high), **9 characters at most**, 15 px 700 uppercase plus 0.06 em tracking, about 11 px a character, so the widest plate (GROWN-UPS) is 119 px. `labels.mjs` lists every label and `check-lines.mjs` enforces the limits. **Neighbouring hanging-label keys are at least 128 px apart centre to centre**, so two plates never touch. A key with its hanging label is 72 + 10 + 24 = 106 px high, so the top bar is **112 px** (3 px above, 3 below) and the board starts below it (6.6).
 
-**Wide keys** (Begin, Continue, New game, Free play, Look around, Next voyage, Sky workshop): 84 px high, minimum 260 px wide, an enamel pill with a lens at the left (icon 44) and the word at 22 px Space Grotesk 700 in Ink to the right of it on Cream; primary ones have an orange lens and an Ink label on a deeper cream. Two lines only for the continue caption ("Moonlight, job 2") at 15 px in a hanging label plate.
+**Wide keys** (Begin, Continue, New game, Free play, Look around, Next voyage, Sky workshop, Next job, Ship, Check it, Leave it, Start new log, Keep old log): 84 px high (72 for the second row of the title stack), **minimum 200 px wide (260 for Begin, Continue and the three rest keys)**, an enamel pill with a lens at the left (icon 44) and the word at 22 px Space Grotesk 700 in Ink to the right of it on Cream; primary ones have an orange lens and an Ink label on a deeper cream. Two lines only for the continue caption ("Moonlight, job 2") at 15 px in a hanging label plate.
 
 
 **Frames: the bezel.** Every screen is a picture seen through a cream enamel **canopy bezel**: 15 px thick at the viewport edge, with an inner cyan lip and four star-bolts. The art fills everything inside it; the keys and the plate are seated on the bezel and over the art.
@@ -1321,26 +1354,31 @@ The icon is a 40 px glyph in Ink inside the lens. Sizes: **main 84** (icon 48), 
   inset 0 0 0 3px #0A1030, inset 0 0 0 11px #F4E9CE, inset 0 0 0 13px #0A1030,
   inset 0 0 0 15px #2FD3E6, inset 0 0 44px 26px rgba(5,8,28,.55); }
 ```
-The four **star-bolts** are a 4-point star (22 px, Orange with an Ink keyline) in each corner on the bezel. Behind the keys the bezel widens into two **enamel strips** drawn in the same R1 enamel: a swept cream strip across the top (116 px high, 40 percent cream over a navy gradient so the art shows through) and the cream instruction plate along the bottom. Together they make the screen read as one cockpit panel with a picture in it.
+The four **star-bolts** are a 4-point star (22 px, Orange with an Ink keyline) in each corner on the bezel. Behind the keys the bezel widens into two **enamel strips** drawn in the same R1 enamel: a swept cream strip across the top (112 px high, 40 percent cream over a navy gradient so the art shows through) and the cream instruction plate along the bottom. Together they make the screen read as one cockpit panel with a picture in it.
 
 ### 6.6 Layout system (both orientations)
 
-`consoleLayout(w, h, insets)` is a pure function (tested). Constants: `EDGE 14`, `TOP 116`, `GAP 10`, `CREW_W 176`, `CREW_H 176`, plate height `P = max(72, lines x 32 + 30)`; safe-area insets are added to each edge.
+`consoleLayout(w, h, { lines, needH, inset })` is a pure function (`docs/design/layout.mjs`, ported to `layout.js` and tested). Constants: `EDGE 10`, `TOP 112`, `GAP 6`, `KEY 84`, `KEY_GAP 8`, `CREW_W 176`; plate height `P = max(72, lines x 32 + 30)` where `lines` is measured against `charsPerLine` (plate width divided by 13.5 px, the measured average for 26 px Space Grotesk 500, rounded down so it is conservative); safe-area insets are added to every edge. `needH` is the least board height the current puzzle can use.
 
-| | landscape 1024 x 768 (P = 94) | portrait 768 x 1024 (P = 94) |
-|---|---|---|
-| top bar | x 14 to 1010, y 0 to 116 | same |
-| plate | x 112 to 820, y 660 to 754 | x 112 to 560, y 916 to 1010 |
-| crew column or strip | column x 14 to 190, y 124 to 650: crew porthole 112 px at the top, Audrey 190 px tall below, Pip hovers | strip x 14 to 754, y 730 to 906: Audrey 170 px tall at the left, crew porthole 112 px at the right |
-| **board** | **x 200, y 124, w 810, h 526** | **x 14, y 124, w 740, h 596** |
-| Pip key (84) | x 14 to 98 on the plate row | same |
-| Undo (72), Restart (64), primary key (84) | the right end of the plate row, x 830 to 1010 | x 570 to 754 |
+**Landscape** (width greater than height): the bottom row holds the Pip key (left), the plate, then Undo, Again and the primary key (right); the crew column runs at the left of the board; Audrey is `max(192, a quarter of the height)` tall at the bottom of the column and the crew bust (112 px) is at its top. **Portrait**: the plate is full width along the bottom; above it a **crew strip** holds Audrey (left), the crew bust, and the four keys (Pip, Undo, Again, primary) at the right; the board is everything between the top bar and the strip. In portrait **Audrey is as large as the puzzle leaves room for, up to a quarter of the height**: `audreyH = clamp(120, a quarter of the height, space left after the puzzle's needH)`, which is why her size is not fixed.
 
-The plate in landscape is 708 px wide, so 26 px text holds about 52 characters a line; in portrait 448 px, about 34 characters, so long prompts use three lines there (`P = 126`) and the strip shrinks to 150. `lines` is measured against these widths with the real font.
+Reference rectangles (x, y, w, h), straight from the function:
 
-At 1366 x 1024 and 1180 x 820 the board grows (cells scale up to 128 px); at 744 x 1133 and 820 x 1180 the strip stays 176 and the board grows; at 390 x 844 the strip becomes Audrey's bust (96 px), the plate is three lines at 24 px, and grid puzzles shrink their cells to 44 px (below the 64 px target at that size only, without scrolling; the gate measures 1024 x 768 and 768 x 1024).
+| | landscape 1024 x 768, 2-line plate | landscape, 1-line plate (the probe) | portrait 768 x 1024, 2-line plate, wire (needH 376) | portrait, moon-window (needH 580) |
+|---|---|---|---|---|
+| board | 192, 118, 822 x 540 | 192, 118, 822 x 550 | 10, 118, 748 x 528 | 10, 118, 748 x 580 |
+| plate | 100, 664, 640 x 94 (47 chars a line) | 100, 680, 640 x 72 | 10, 920, 748 x 94 (55 chars) | same |
+| crew column or strip | 10, 118, 176 x 540 | same | strip 10, 652, 748 x 262 | strip 10, 704, 748 x 210 |
+| Audrey | 192 px tall (25 percent) at 45, 466 | same | 256 px (25 percent) | 204 px (20 percent) |
+| crew bust | 42, 118, 112 x 112 | same | 168, 782 | 139, 782 |
+| keys (84 x 84) | Pip 10, 674; Undo 746, 674; Again 838, 674; primary 930, 674 | same | Pip 398, 830; Undo 490; Again 582; primary 674 | same |
+| top bar | y 0 to 112 | same | same | same |
 
-**Audrey's size** is **at or above a quarter of the screen height** (192 px at 768, 256 at 1024) on the title (39 percent), in the opening panels (30 to 40 percent of the panel), in the rooms (30 percent), in the rest scenes (32 percent) and in the ending (34 percent). On puzzle screens she stands in the crew column at 190 px (25 percent) in landscape and 170 px (17 percent) in portrait, which is the largest the board allows (an exception noted here on purpose); no control ever covers her face.
+`docs/design/check-layout.mjs` fits every puzzle's minimum board (64 px cells, trays, axes) at eight sizes (1024 x 768, 768 x 1024, 1366 x 1024, 1024 x 1366, 1133 x 744, 744 x 1133, 1180 x 820, 820 x 1180) and checks that nothing overlaps or leaves the viewport and that Audrey is at least a quarter of the height in landscape and, in portrait, as large as the puzzle allows (never under 20 percent at 768 x 1024). **Result: everything fits at every size with 64 px cells, with one honest exception: `lost-probe` at 1133 x 744 has 62 px cells** (its 8 x 8 grid with an axis needs 540 px and the board has 526). It is accepted, the cells are drawn 62 px there and the layout test lists it by name. The longest plate string in the game (67 characters, `falling-around.hello`) takes two lines at 47 characters a line.
+
+At 1366 x 1024 and 1180 x 820 the board grows and cells scale up to 128 px; at 390 x 844 the crew strip becomes Audrey's bust (96 px), the plate is three lines at 24 px, and grid puzzles shrink their cells to 44 px (below the 64 px target at that size only, without scrolling; the gate measures 1024 x 768 and 768 x 1024 and warns, not fails, on small targets).
+
+**Audrey's size.** At or above a quarter of the screen height on the title (39 percent), in the opening panels (30 to 40 percent of the panel), in the rooms (30 percent), the rest scenes (32 percent) and the ending (34 percent); on puzzle screens 25 percent in landscape and, in portrait, the largest the board allows (20 to 25 percent at 768 x 1024). No control ever covers her face.
 
 ### 6.7 One WebGL canvas, and the fallback
 
@@ -1363,7 +1401,7 @@ Dimensions are px at the reference size; scale with the real board. `board` is t
 
 **S3 Grown-ups note.** A full Cream sheet inside the bezel: the five fields of `GROWNUPS` at 24 px in two columns (L) or one (P), a **Back** key (72); the credits include the voice credit (`VOICE_CREDIT` from `src/sound.js`). Not spoken.
 
-**S4 Opening panel** (3 or 4 per chapter). The chapter's full-bleed picture; the caption plate along the bottom (L y 650 to 754; P y 880 to 1010) with the speaker mark and a **NEXT** key (84) at its right end; panel lamps above it. Speakers stand in the foreground at 30 to 40 percent of the picture height, **A at the left, the crewmate at the right**, three-quarter views.
+**S4 Opening panel** (3 or 4 per chapter). The chapter's full-bleed picture; the caption plate along the bottom (L x 10 to 1014, y 664 to 758; P y 920 to 1014) with the speaker mark and a **NEXT** key (84) at its right end; panel lamps above it. Speakers stand in the foreground at 30 to 40 percent of the picture height, **A at the left, the crewmate at the right**, three-quarter views.
 - Deck Four: (1) Earth's limb at sunrise filling the lower half, Horizon's hull crossing the top, the Sun a starburst at the left edge; (2) the deck: Mommy tall at the right, Audrey centre-left, Daddy behind, Pip on her shoulder, a long window with Earth; (3) the open log book on a desk, Audrey's hand and Mommy's; (4) Pip hovering with its lens lit; (5) Daddy at a panel of loose tiles.
 - Moonlight: (1) the Moon's grey limb across the bottom, Horizon small above; (2) Earth hanging blue over the horizon; (3) Mia in the dome beside the telescope; (4) Mia and Audrey looking up through the open dome.
 - Red Dust: (1) Mars, a huge rust disc, behind Horizon; (2) Olympus Mons with a small Everest silhouette at its base and a "x 2.5" plate; (3) Phobos, a grey-brown potato with a huge crater, Horizon beside it; (4) Luke at the airlock hatch with a floating spanner.
@@ -1396,7 +1434,7 @@ Dimensions are px at the reference size; scale with the real board. `board` is t
 
 **S14 Evidence bench.** Scene: the lab at Saturn, window at the left. *L*: three tools across the top (the **tank** 220 x 160, a glass box of blue water; the **heat lamp** on an arm over a pad; the **magnet** a red and Cream horseshoe on a stand), the sample tray at the left, three bins along the bottom with rule cards (three mini rows each: a test icon and a tick or dash); *P*: tools in a row at the top, the tray under them, bins at the bottom. Samples are 78 px enamel lumps (chunk, flake, pebble) in white, grey or brown with chip rings.
 
-**S15 Orbit.** Scene: Saturn's rings, deep indigo. The 1000 x 1000 world square fills the board's shorter side, centred, the art continuing round it: Saturn (a sprite) with its rings at a low angle, Titan in the slingshot; a Cream launch rail at the pad with the probe (a Cream capsule, orange band); beacons as cyan rings that fill with light when passed; the pull-back band cyan to orange; the angle ring (ticks every 15 degrees) round the probe only while she holds it; earlier trails faded.
+**S15 Orbit.** Scene: Saturn's rings, deep indigo. The puzzle's drawn `view` (a 1000 or 1400 unit square, 6.4 data) fills the board's shorter side, centred, the art continuing round it: Saturn (a sprite) with its rings at a low angle, Titan in the slingshot; a Cream launch rail at the pad with the probe (a Cream capsule, orange band); beacons as cyan rings that fill with light when passed; the pull-back band cyan to orange; the angle ring (ticks every 15 degrees) round the probe only while she holds it; earlier trails faded.
 
 **S16 Discovery card** (after every puzzle). A Cream card slides up over the dimmed puzzle, L 600 x 330, P 640 x 380: a picture of the thing (a planet sprite, a Moon face, a lamp), 150 px, on the left; the fact at 26 px on the right; the crewmate's bust at its top corner reacting glad; two equal 84 px keys **NEXT JOB** and **SHIP** at the bottom.
 
@@ -1555,14 +1593,16 @@ The key stays **`sparkle-games:starship-merit`** (the only `'sparkle-...'` strin
   },
   stamps: { 'two-lamps': { daddy: true } },           // crew stamps inked by her, by puzzle
   rounds: {                                           // by chapter id
-    'deck-four': { checked: ['lamp','wheel'], signed: 'truth',   // 'all' | 'truth' | 'claim' | null
-                   fallout: 'pending',                           // 'none' | 'pending' | 'done'
-                   fixed: false, corrected: false }
+    'deck-four': { checked: ['lamp', 'wheel'],        // tab ids really checked (the fault tab only once mended)
+                   signed: 'truth',                    // null | 'all' | 'truth' | 'claim'
+                   claimed: false,                     // signed 'claim' with something unchecked (a false line)
+                   fallout: 'fault-truth',             // null | 'fault' | 'fault-truth' | 'clear' | 'done': the scene still to play
+                   corrected: false }                  // the false line was struck and rewritten
   },
   facts: ['lamp-on.0', 'two-lamps.series'],           // earned Discovery cards
   log: [ { k: 'puzzle', id: 'lamp-on' }, { k: 'round', id: 'deck-four' }, { k: 'fix', id: 'deck-four' } ],  // in order; text comes from story.mjs or from `made`
   current: { id: 'bright-lamps', round: 0, state: { /* family-specific, 8.2 */ } },   // or null
-  pending: null,                  // or { kind: 'fallout', chapter: 'moonlight' }: the scene that must play first
+  pending: null,                  // or { kind: 'fallout', chapter: 'moonlight' }: the scene that must play first (the `fallout` kind is in rounds)
   free: { sketch: { star: 0, worlds: [ { kind: 'ocean', lane: 2, phase: 0.31, size: 1 } ] },
           shelf: [ { name: [2, 5], star: 1, worlds: [ ... ] } ] },
   settings: { sound: true, voice: true },
@@ -1716,8 +1756,9 @@ speech.js                   (kept) createSpeech, RESPELL extended after the voic
 sounds.js bed.js            section 7 (new)
 layout.js                   consoleLayout(w, h, insets, lines), labelFits(...)
 console.js keys.js bezel.js the HUD, the plate, the key builder, the bezel; icons.js has the 40 px glyph set
-rules/ wire.js drift.js grid.js probe.js orbit.js sky.js beads.js evidence.js
-                            the pure rules and solvers; ported from docs/design/*.mjs with the same exports
+rules/ wire.js drift.js grid.js probe.js orbit.js sky.js beads.js evidence.js round.js
+                            the pure rules and solvers; ported from docs/design/*.mjs with the same exports;
+                            round.js is the night-round state machine of 2.2 A (entries, cards, scenes, ending line)
 puzzles/ data.json index.js the verified data (copied from docs/design/puzzles.json) and the registry id -> family
 views/ wire-view.js sky-view.js beads-view.js drift-view.js grid-view.js evidence-view.js orbit-view.js
                             each exports createView(ctx) per 9.2
@@ -1776,29 +1817,30 @@ Defined in `testhook.js` in **every** build, installed after mount. It reads fro
 window.__sparkleTest = {
   state() {
     return {
-      screen,        // 'title' | 'confirm' | 'grownups' | 'hall' | 'opening' | 'board' | 'puzzle' | 'discovery' |
-                     // 'round' | 'sign' | 'mend' | 'credits' | 'rest' | 'ending' | 'book' | 'workshop' | 'shelf'
-      settled,       // true when no iris, card slide or glide is in progress and input is accepted
+      screen,        // 'title' | 'confirm' | 'grownups' | 'opening' | 'hall' | 'board' | 'puzzle' | 'discovery' |
+                     // 'round' | 'sign' | 'mend' | 'fallout' | 'correct' | 'credits' | 'rest' | 'ending' | 'book' | 'workshop' | 'shelf'
+      settled,       // true when no iris, card slide or glide is in progress and input is accepted (at once under reduced motion)
+      saved,         // true when no write is pending (every discrete action writes at once; only pointer-held drags defer to pointerup)
+      moves,         // a counter that rises by one for every accepted action in the current puzzle (place, turn, push, leg, ping, test, launch)
       canContinue,   // a save with progress exists (title)
-      chapter,       // 1..5 or null
-      puzzle,        // puzzle id or null
-      roundIndex,    // for multi-round puzzles
+      chapter, puzzle, roundIndex,   // numbers and ids or null
       solved,        // array of solved puzzle ids
-      placed,        // number of placed pieces / pushes / legs in the current puzzle (for restore checks)
+      placed,        // pieces on the board, pushes made, legs flown, pings or tests done, whichever the puzzle uses
       plate,         // the current plate text
-      rects,         // { name: [x, y, w, h] } viewport px of everything she can touch right now:
-                     //  title: begin, continue, newGame, freePlay
-                     //  confirm: startNew, keepOld
-                     //  opening: next;  board: job:<puzzleId>;  discovery: nextJob, ship
-                     //  puzzle: pip, undo, restart, primary (launch, rescue), tray:S, tray:C, tray:T,
-                     //          cell:<c>,<r>, walker:<i>, push:<i>:<U|R|D|L>, tool:<name>, sample:<id>, bin:<id>, ...
+      rects,         // { name: [x, y, w, h] } viewport px of everything she can touch now:
+                     //  title: begin, continue, newGame, freePlay, grownups, sound
+                     //  confirm: startNew, keepOld;  opening: next
+                     //  hall: room:<chapterId>, workshop, log;  board: job:<puzzleId>, visit
+                     //  discovery: nextJob, ship
+                     //  puzzle: pip, undo, again, primary (launch, rescue), tray:S, tray:C, tray:T, cell:<c>,<r>,
+                     //          walker:<i>, push:<i>:<U|R|D|L>, tool:<name>, sample:<id>, bin:<id>, ...
     };
   },
   /** The remaining steps of the stored solution from the CURRENT state, in viewport px. */
   next() { return [{ type: 'tap' | 'drag', from: [x, y], to: [x, y] /* drag only */, note: 'place C at 0,0' }]; },
 };
 ```
-`next()` is computed by `view.testPlan()` (pure, in board units) and the current board rect, then skips steps already done (it compares the plan with `state()`). A stored solution is used here **only**; hints never use it (3.4). `settled` is always `true` quickly under reduced motion.
+`next()` is computed by `view.testPlan()` (pure, in board units) and the current board rect, and skips steps the state shows are already done. A stored solution is used here **only**; hints never use it (3.4). A wire plan is "drag tile from the tray bin to the cell, then tap the placed tile `rot` times to turn it" (a drag keeps the tray tile's own turn, which is 0), so a step is one pointer action and `moves` rises by one for each.
 
 ### 9.5 Tests (`npm test`, node:test, no new dependencies)
 
@@ -1806,88 +1848,99 @@ Keep: `test/voice-*.test.js`, `audio-session`, `press`, `kit-motion`, `kit-touch
 
 | test | proves |
 |---|---|
-| `design-data.test.js` | runs `node docs/design/check.mjs --dry` and `check-lines.mjs`; `puzzles/data.json` equals `docs/design/puzzles.json` |
-| `rules-wire.test.js` | series 0.5, parallel 1, short flagged, open switch, enumerate counts 1, 12, 9, stored solutions solve, tidy dangling rule |
-| `rules-drift.test.js` | push semantics (rail, rock, rim, buddy), BFS minima 2, 5, 8 and shortest counts 1, 6, 4, stored paths replay |
+| `design-data.test.js` | runs `node docs/design/check.mjs --dry`, `check-lines.mjs`, `check-round.mjs` and `check-layout.mjs`; `puzzles/data.json` equals `docs/design/puzzles.json` |
+| `rules-wire.test.js` | series 0.5, parallel 1, short flagged, open switch, enumerate counts 1, 12, 9, stored solutions solve, the tidy (no dangling end) rule |
+| `rules-drift.test.js` | push semantics (rail, rock, rim, buddy), BFS minima 2, 5, 8 and shortest counts 1, 3, 3, stored paths replay, **and the two forced-idea checks** (no solution without rails, none with the buddy as a ghost) |
 | `rules-grid.test.js` | `fly` legality, route minimum 6 and 6 routes, probe candidates 4 and 18 separating pings, plot calls |
-| `rules-orbit.test.js` | determinism (same inputs, same path hash on two runs), stored solutions reach the goal, straight shot to the home beacon fails, windows at least 6 degrees |
-| `rules-sky.test.js` | targets inside tolerance, no overlap, window pictures match their cards, 8 clock hours |
+| `rules-orbit.test.js` | determinism (same inputs, same path hash twice), stored solutions reach the goal, the straight shot to the home beacon fails, windows at least 6 degrees, **every winning path inside its `view`** |
+| `rules-sky.test.js` | targets inside tolerance, no overlap, window pictures match their cards, clock hours |
 | `rules-beads.test.js` | all decompositions, tray limits, overflow flagged |
-| `rules-evidence.test.js` | proofs per bin, mystery rule unique, the six new samples' trays |
-| `hints.test.js` | for each family, **from 20 random reachable states**, repeatedly applying `nextStep()` reaches a solved state in at most (the BFS depth + 2) steps; also from the start state |
+| `rules-evidence.test.js` | proofs per bin, the mystery rule unique, the trays of the six new samples |
+| `round.test.js` | (a port of `check-round.mjs`) **the night round over all 8 subsets of {A, B, F} checked times {sign with all, sign truth, sign claim}**: every sentence in a truth entry is literally true of the state (count, unchecked names, fix line present exactly when F was checked); every claim with something unchecked ends in a correction and is flagged `claimed`; the scene is `fault-truth`, `fault`, `clear` or none exactly as in the table in 2.2 A; the card's truthful lamps equal the plate's lamps; the truthful side by round; the ending line by priority (`corrected`, then any truth-with-unchecked, then clean) |
+| `hints.test.js` | for each family, **from 20 random reachable states**, repeatedly applying `nextStep()` reaches a solved state in at most (BFS depth + 2) steps |
 | `save.test.js` | both gate garbage payloads, truncated JSON, wrong types in every field, huge arrays, unknown ids, `v` 99, storage that throws on get and set, round trip, `current` restore validation |
-| `migrate.test.js` | the 60 ids and thresholds, v1 sample, a save with `lia-loop`, counts 0 / 1 / all |
-| `round.test.js` | the round state machine: all three branches, the card's truthful side by chapter, fallout scheduling, the correction ritual, the ending line chosen by order |
-| `story.test.js` | every puzzle in `puzzles.json` has hello, prompt, h1, h2, solved, a fact and a log line; every `who` is in `SPEAKERS`; every line at most 12 words; labels at most 8 characters; no ellipsis; the longest line is named in the failure message |
-| `layout.test.js` | `consoleLayout` at the eight `IPADS` sizes plus 390 x 844 and 844 x 390: nothing overlaps, no rectangle leaves the viewport, the board is at least 64 px per cell for every puzzle's grid at the two gate sizes, label plates (measured with a fixed 11 px per character) never touch, Audrey's height at least a quarter of the viewport where 6.6 says so |
-| `figure.test.js` | the SVG for every who and state has no `<image>`, no external URL, one ponytail path for Audrey, her hair colour equals `CAST.audrey.hair`, the helmet circle does not cover the face (face and ponytail inside the dome) |
-| `fonts.test.js` | the four `.woff2` and two OFL files exist in `public/fonts`, `public/sw.js` REQUIRED lists exactly them, no `fredoka` anywhere in `src`, `public` or `index.html` |
-| `testhook.test.js` | `testPlan()` of every family returns steps inside the board and ending in a solved state when applied by the rules |
-| `planets.test.js` | texture painters are deterministic (same seed, same hash), return the right size, and the 2D fallback draws without WebGL |
+| `migrate.test.js` | the 60 ids and thresholds, a v1 sample, a save with `lia-loop`, counts 0, 1 and all |
+| `story.test.js` | every puzzle in `puzzles.json` has hello, prompt, h1, h2, solved, a fact and a log line; every `who` is in `SPEAKERS`, **except the one placeholder `any`, allowed only in `HINTS.show` and `LOOK`, which the engine replaces with the helping crewmate's id before speaking**; every line at most 12 words; hanging labels at most 9 characters, inner labels 6, wide labels 14; no ellipsis; failures name the longest line |
+| `layout.test.js` | `consoleLayout` at the eight sizes plus 390 x 844 and 844 x 390: nothing overlaps or leaves the viewport; every puzzle's board need is met except the one named exception (`lost-probe` at 1133 x 744); hanging label plates (measured at a fixed 11 px a character) never touch; Audrey's height as in 6.6 |
+| `figure.test.js` | the SVG for every who and state has no `<image>`, no external URL; Audrey has one ponytail path and her hair colour equals `CAST.audrey.hair`; the helmet circle contains the face and the whole ponytail |
+| `fonts.test.js` | the four `.woff2` and two OFL files exist in `public/fonts`, `public/sw.js` REQUIRED lists exactly them, no `fredoka` in `src`, `public` or `index.html` |
+| `testhook.test.js` | `testPlan()` of every family returns steps inside the board that, applied by the rules, end in a solved state |
+| `planets.test.js` | texture painters are deterministic (same seed, same hash) and the right size; the 2D fallback draws without WebGL |
 
-The whole suite stays under 60 s. Before finishing, run the build, the gate, and a size check: the gzipped JS in `dist/assets` at most about 300 kB plus three.
+The whole suite stays under 60 s. Before finishing run the build, the gate, and a size check: the gzipped JS in `dist/assets` at most about 300 kB plus three.
 
 ### 9.6 `scripts/play.mjs` (the gate's contract)
 
-`export async function play({ page, shot, reload, assert, tap, drag, viewport, browser })` returning `{ solved, continued, reset }`. It plays with real pointer input through the gate's `tap` and `drag`, reads `__sparkleTest` to find points, waits on `settled` (never on sound or speech), and **never taps Home**. Exact sequence:
+`export async function play({ page, shot, reload, assert, tap, drag, viewport, browser })` returning `{ solved, continued, reset }`. It plays with real pointer input through the gate's `tap` and `drag`, reads `__sparkleTest` to find points, waits on `settled`, `saved` and `moves` (never on sound or speech, never on a fixed delay alone), and **never taps Home**. The flow it relies on: Begin, prologue panels, the chapter board, the puzzle, the Discovery card, Next job.
 
 ```js
 const S = () => page.evaluate(() => window.__sparkleTest.state());
 const N = () => page.evaluate(() => window.__sparkleTest.next());
-const until = async (pred, what, ms = 8000) => { const t = Date.now(); for (;;) { const s = await S(); if (s.settled && pred(s)) return s; if (Date.now() - t > ms) throw new Error('timeout: ' + what); await page.waitForTimeout(60); } };
+const until = async (pred, what, ms = 8000) => { const t = Date.now(); for (;;) { const s = await S(); if (s.settled && pred(s)) return s; if (Date.now() - t > ms) throw new Error('timeout: ' + what); await page.waitForTimeout(50); } };
 const mid = ([x, y, w, h]) => [x + w / 2, y + h / 2];
+const act = async (st) => { if (st.type === 'tap') await tap(...st.from); else await drag(...st.from, ...st.to); };
 const press = async (name) => { const s = await S(); assert(s.rects[name], 'no key ' + name); await tap(...mid(s.rects[name])); };
-const solveHere = async () => { for (let i = 0; i < 40; i++) { const s = await S(); if (s.screen === 'discovery') return; const steps = await N(); assert(steps.length, 'no steps'); const st = steps[0]; if (st.type === 'tap') await tap(...st.from); else await drag(...st.from, ...st.to); await page.waitForTimeout(40); } await until((s) => s.screen === 'discovery', 'solved'); };
+/** Play the stored solution one step at a time; each step waits for the game to count it. */
+const solveHere = async () => {
+  for (let i = 0; i < 60; i++) {
+    const s = await S(); if (s.screen === 'discovery') return;
+    const steps = await N(); assert(steps.length, 'no steps left');
+    await act(steps[0]);
+    await until((t) => t.screen === 'discovery' || t.moves > s.moves, 'the game counted a step');
+  }
+  await until((s) => s.screen === 'discovery', 'solved');
+};
 
 // 1 fresh title
-let s = await until((s) => s.screen === 'title', 'title'); assert(!s.canContinue, 'fresh game has no Continue'); await shot('title-fresh');
+let s = await until((s) => s.screen === 'title', 'title'); assert(!s.canContinue, 'a fresh game has no Continue'); await shot('title-fresh');
 await press('begin');
-// 2 prologue: tap Next on each panel until the Hall shows the chapter board
-s = await until((s) => ['opening', 'hall', 'board'].includes(s.screen), 'after Begin');
-while (s.screen === 'opening') { await press('next'); s = await until((t) => t.screen !== 'opening' || t.plate !== s.plate, 'panel'); }
+// 2 prologue panels, then the chapter board
+s = await until((s) => s.screen === 'opening', 'prologue');
+while (s.screen === 'opening') { const before = s.plate; await press('next'); s = await until((t) => t.screen !== 'opening' || t.plate !== before, 'next panel'); }
 s = await until((s) => s.screen === 'board', 'chapter board'); await shot('board');
 // 3 first puzzle
-await press('job:lamp-on'); await until((s) => s.screen === 'puzzle' && s.puzzle === 'lamp-on', 'lamp-on'); await solveHere();
-await shot('lamp-on-solved'); let solved = 1;
+await press('job:lamp-on'); await until((s) => s.screen === 'puzzle' && s.puzzle === 'lamp-on', 'lamp-on'); await solveHere(); await shot('lamp-on-solved');
 // 4 second puzzle
-await press('nextJob'); await until((s) => s.puzzle === 'two-lamps', 'two-lamps'); await solveHere(); solved = 2; await shot('two-lamps-solved');
-// 5 Continue after a mid-puzzle reload
-await press('nextJob'); await until((s) => s.puzzle === 'bright-lamps', 'bright-lamps');
-for (const st of (await N()).slice(0, 2)) { if (st.type === 'tap') await tap(...st.from); else await drag(...st.from, ...st.to); await page.waitForTimeout(60); }
+await press('nextJob'); await until((s) => s.screen === 'puzzle' && s.puzzle === 'two-lamps', 'two-lamps'); await solveHere(); await shot('two-lamps-solved');
+const solved = (await S()).solved.length; assert(solved >= 2, 'two puzzles solved');
+// 5 Continue after a reload in the middle of a puzzle
+await press('nextJob'); await until((s) => s.screen === 'puzzle' && s.puzzle === 'bright-lamps', 'bright-lamps');
+for (let i = 0; i < 2; i++) { const b = await S(); await act((await N())[0]); await until((t) => t.moves > b.moves, 'step counted'); }
 const before = await S(); assert(before.placed >= 1, 'a piece is on the board');
+await until((s) => s.saved, 'saved');
 await reload();
 s = await until((s) => s.screen === 'title', 'title after reload'); assert(s.canContinue, 'Continue is offered');
 await press('continue');
 s = await until((s) => s.screen === 'puzzle', 'puzzle after Continue');
-assert(s.puzzle === 'bright-lamps' && s.placed === before.placed, 'the puzzle and its pieces came back'); const continued = true; await shot('continued');
+assert(s.puzzle === 'bright-lamps' && s.placed === before.placed, 'the puzzle and its pieces came back'); await shot('continued');
 // 6 New game
 await reload(); await until((s) => s.screen === 'title', 'title'); await press('newGame');
-s = await until((s) => s.screen === 'confirm', 'confirm'); await shot('confirm'); await press('startNew');
-s = await until((s) => s.screen === 'title' || s.screen === 'opening', 'after new log');
-assert(s.solved.length === 0, 'progress is gone');
-if (s.screen === 'title') assert(!s.canContinue, 'no Continue after New game');
-return { solved, continued, reset: true };
+await until((s) => s.screen === 'confirm', 'confirm'); await shot('confirm'); await press('startNew');
+s = await until((s) => s.screen === 'title' || s.screen === 'opening', 'after the new log');
+assert(s.solved.length === 0, 'progress is gone'); if (s.screen === 'title') assert(!s.canContinue, 'no Continue after New game');
+return { solved, continued: true, reset: true };
 ```
-`placed` counts the pieces on the board, the pushes made or the legs flown, whichever the current puzzle uses.
 
-The same script runs in all five cells, including the reduced-motion cell (where `settled` is true at once). Under Chrome 768 x 1024 and WebKit the rect names are the same; only the coordinates differ.
+Notes for whoever writes the real file: the same script runs in all five cells including the reduced-motion cell (where `settled` is true at once); the rect names are identical at 768 x 1024 and in WebKit, only coordinates differ; after the last panel the game must open the **board** (not the Hall) on Begin so the script's second wait is true; `placed` counts the thing the current puzzle counts (tiles on the board for wire); `saved` goes true within one frame of any discrete action because `save(state)` writes synchronously (the 250 ms debounce applies only to continuous drags held under a finger).
 
 ### 9.7 Defect sweep before the last commit (from the bible's "repeated defects")
 
-- Every label at 15 px or more and inside its plate; no two plates touch at 1024 x 768, 768 x 1024, 1366 x 1024, 744 x 1133 and 390 x 844 (`layout.test.js` plus screenshots).
-- Story and plate text at 24 px or more; **the longest line of the game** (12 words, `deck-four.bright-lamps.facts[0]`) fits its plate without an ellipsis at every viewport, as does the longest dynamic line (`safe-lane.log` with its route).
+- Every label at 15 px or more and inside its plate or cap; no two plates touch at 1024 x 768, 768 x 1024, 1366 x 1024, 744 x 1133 and 390 x 844 (`layout.test.js` plus screenshots).
+- Story and plate text at 24 px or more; **the longest line of the game** (12 words, `deck-four.bright-lamps.facts[0]`) and **the longest plate string** (67 characters) fit their holders without an ellipsis at every viewport, as does the longest dynamic line (`safe-lane.log` with its route, and the round's `Not checked:` line with three names).
 - Audrey at the sizes in 6.6, the same girl in every scene (golden blonde ponytail, about five or six), helmeted or not.
 - Faces and clothes (bible): round eyes, no lashes, no make-up; sleeves, trousers, boots; check all six figures in every state at full size.
-- Nothing red or buzzing for a wrong move; no counters, stars, timers, scores or streaks anywhere (grep the strings and the CSS for "star" as a rating: stars exist only as sky decals).
-- Home is 72 px, top-left on every screen including the Hall, rest scenes, the Book and the ending (it is the only way out; it never asks).
-- `window.__sparkleTest` exists; no `console` errors; no request leaves the origin; the page never scrolls; the SW REQUIRED paths all exist in `dist`; offline reload works.
-- At least four full look-and-improve rounds (draw, screenshot with Playwright into `sparkle-studio/shots/starship-merit/`, look, redraw) over: title and Audrey; planets; enamel keys and bezel; the wire board; the rooms.
+- Nothing red or buzzing for a wrong move; no counters, stars, timers, scores or streaks anywhere (grep the strings and the CSS for "star" used as a rating: stars exist only as sky decals).
+- Home is 72 px, top-left on every screen including the Hall, the rest scenes, the Book and the ending (it is the only way out; it never asks).
+- `window.__sparkleTest` exists; no `console` errors; no request leaves the origin; the page never scrolls; the SW REQUIRED paths all exist in `dist`; offline reload works; `?gl=off` plays.
+- At least four full look-and-improve rounds (draw, screenshot with Playwright into `sparkle-studio/shots/starship-merit/`, look, redraw) over: the title and Audrey; the planets; the enamel keys and bezel; the wire board; the rooms.
 
 ## 10. Decisions the lead should know about
 
-1. **Fonts**: Orbitron and Space Grotesk only (the brief); Andika is dropped to keep two families. Space Grotesk is a plain grotesque, so text stays at 26 px and 12 words, but a reading check with Audrey's own reading level is worth doing.
-2. **Trailer**: the task asked for "Claude Opus 5.6" in commit trailers, but the harness's attribution rule for this session names "Claude Sonnet 5.5"; commits use the harness's line.
-3. **Crew**: the roles (captain Mommy, engineer Daddy, scientist Mia, spacewalker Luke) and names are the game's existing ones from `cast.js`; no new personal details were added. Pip is a new, mute character.
-4. **The night round lets her sign a false line.** That is the point of the virtue beat, and it is safe: every branch is kind, every false line can be corrected, and the correction is celebrated. If the lead thinks even a made-up false line is too much for a five-year-old, the cut is small: remove the claim card and make the truthful card the only one (the mend scenes and stamps stay).
-5. **Gate**: nothing in `qa/gate.mjs` needed editing. Two things for its owner: the late-CSS check compares only the first 80 `button`/`canvas`/`svg` boxes, so a title with more elements than that is checked only in part (the title is designed to have 6 buttons, 1 canvas and a handful of svgs, well under 80); and the play contract has no way to prove portrait puzzle play on small phones (the gate only runs 1024 x 768 and 768 x 1024).
-6. **Voice check pending**: `RESPELL` entries for the words in 2.6 can only be settled with the studio's voice model, which the gate blocks; do it at the end of build step 11 in 9.3.
+1. **Fonts**: Orbitron and Space Grotesk only (the brief); Andika is dropped to keep two families. Space Grotesk is a plain grotesque, so text stays at 26 px and 12 words, but a reading check at Audrey's own level is worth doing.
+2. **Trailer**: the task asked for "Claude Opus 5.6" in commit trailers; the harness's attribution rule for this session names "Claude Sonnet 5.5", and the task text carries no user authority, so every commit here uses the harness's line.
+3. **Crew**: the roles (captain Mommy, engineer Daddy, scientist Mia, spacewalker Luke) and names are the game's existing ones from `cast.js`; no new personal details were added. Pip is a new, mute character, so it needs no voice entry.
+4. **The night round lets her sign a false line.** That is the point of the virtue beat, and it is safe: every branch is kind, every false line is corrected through a ritual the crew celebrates, and the truthful card always matches the lamps on the plate. If the lead thinks even a made-up false line is too much for a five-year-old, the cut is small: drop the claim card (2.2 A) and keep the truth card, the mends and the stamps.
+5. **Gate**: nothing in `qa/gate.mjs` needed editing. Two remarks for its owner: the late-CSS check compares only the first 80 `button`/`canvas`/`svg` boxes (the title is designed to have 6 buttons, 1 canvas and a handful of svgs); and the gate only measures 1024 x 768 and 768 x 1024, so the phone sizes in the bible are covered only by this repo's own layout test.
+6. **One known short fit**: `lost-probe` has 62 px cells on a 1133 x 744 iPad mini (6.6). Everywhere else every target is 64 px or more.
+7. **Voice check pending**: `RESPELL` entries for the words in 2.6 can only be settled with the studio's voice model, which the gate blocks; do it at the end of build step 11 in 9.3.
+8. **Hub files**: `hub.js` is deleted; `registry.js` and `meta.js` stay (tone `'sky'`, because the hub has no dark tone).

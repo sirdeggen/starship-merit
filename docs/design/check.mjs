@@ -81,6 +81,11 @@ for (const [id, p] of Object.entries(SRC).filter(([, p]) => p.family === 'drift'
   let pos = p.walkers.map((x) => [...x]);
   for (const mv of s.path) pos = push(g, pos, Number(mv[0]), mv[1]);
   ok(p.goals.every((ch, i) => g.rows[pos[i][1]][pos[i][0]] === ch), `${id} replay`);
+  if (p.needs) {
+    const without = solve(g, p.walkers, p.goals, { maxDepth: 16, noRails: p.needs === 'rails', ghost: p.needs === 'buddy' });
+    ok(!without, `${id}: still solvable without the ${p.needs}, so the idea is not forced`);
+    say(`  the idea is forced: with ${p.needs === 'rails' ? 'the rails taken away' : 'the other walker passing through as a ghost'} the board has no solution (up to 16 pushes)`);
+  }
   out[id] = { ...p, min: s.min, solutions: s.count, solution: s.path };
 }
 
@@ -148,6 +153,11 @@ for (const id of ['falling-around', 'slingshot-home']) {
   // straight shot at the beacon must not win in slingshot-home
   if (id === 'slingshot-home') { const [px, py] = p.pad; const [gx, gy] = p.gates[0]; const bearing = ((Math.atan2(gx - px, -(gy - py)) * 180) / Math.PI + 360) % 360; const r = orbitFly(p, Math.round(bearing), 10); say(`  straight shot (bearing ${Math.round(bearing)} deg, notch 10): ${r.result}`); ok(r.result !== 'goal', 'straight shot must fail'); }
   say(`  stored: ${solutions.map((s) => `notch ${s.notch} angle ${s.angle}`).join(' | ')}; widest windows: ${best.map((x) => `n${x.notch} ${x.from}-${x.to} (${x.to - x.from + 1} deg)`).join(', ')}`);
+  // every winning path stays inside the drawn view
+  let box = [1e9, 1e9, -1e9, -1e9];
+  for (let n = 1; n <= 10; n++) for (let a = 0; a < 360; a++) { const r = orbitFly(p, a, n); if (r.result !== 'goal') continue; for (const [x, y] of r.path) box = [Math.min(box[0], x), Math.min(box[1], y), Math.max(box[2], x), Math.max(box[3], y)]; }
+  ok(box[0] >= p.view[0] && box[1] >= p.view[1] && box[2] <= p.view[2] && box[3] <= p.view[3], `${id} winning paths leave the view`);
+  say(`  view ${JSON.stringify(p.view)} (${p.view[2] - p.view[0]} units square); all winning paths fit: bounding box ${box.map(Math.round).join(', ')}`);
   out[id] = { ...p, solutions };
 }
 

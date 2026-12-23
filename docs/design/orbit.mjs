@@ -2,6 +2,7 @@
 export const DT = 0.02;
 export const NOTCH = 15; // launch speed per power notch (units per second)
 export const TMAX = 60;
+export const LOST = [-200, 1200]; // leaving this square ends the flight ('lost')
 export function launch(spec, angleDeg, notch) {
   // angle: compass-style, 0 = up (north), 90 = right (east), clockwise. y grows downward on screen.
   const a = (angleDeg * Math.PI) / 180;
@@ -26,7 +27,7 @@ export function fly(spec, angleDeg, notch) {
     s.vx += 0.5 * (ax + nx) * DT; s.vy += 0.5 * (ay + ny) * DT; ax = nx; ay = ny;
     if (i % 5 === 0) path.push([s.x, s.y]);
     for (const b of spec.bodies) if (Math.hypot(s.x - b.x, s.y - b.y) < b.R) return { result: 'landed', path, t: i * DT, gates: gate };
-    if (s.x < -300 || s.x > 1300 || s.y < -300 || s.y > 1300) return { result: 'lost', path, t: i * DT, gates: gate };
+    if (s.x < LOST[0] || s.x > LOST[1] || s.y < LOST[0] || s.y > LOST[1]) return { result: 'lost', path, t: i * DT, gates: gate };
     if (spec.gates) {
       if (spec.anyOrder) spec.gates.forEach((g, k) => { if (Math.hypot(s.x - g[0], s.y - g[1]) < spec.gateR) seen.add(k); });
       else if (gate < spec.gates.length && Math.hypot(s.x - spec.gates[gate][0], s.y - spec.gates[gate][1]) < spec.gateR) gate++;

@@ -539,50 +539,52 @@
   "handrails": {
    "family": "drift",
    "difficulty": 5,
+   "needs": "rails",
    "rows": [
-    "...#.H.",
-    "...#...",
-    "r.r....",
-    ".#....r",
-    "......#"
+    "....r..",
+    "......#",
+    "...#r#.",
+    "..#H...",
+    "...r..."
    ],
    "walkers": [
     [
-     1,
-     1
+     5,
+     0
     ]
    ],
    "goals": [
     "H"
    ],
    "min": 5,
-   "solutions": 6,
+   "solutions": 3,
    "solution": [
-    "0R",
+    "0D",
+    "0L",
     "0D",
     "0R",
-    "0U",
-    "0L"
+    "0U"
    ]
   },
   "buddy-line": {
    "family": "drift",
    "difficulty": 7,
+   "needs": "buddy",
    "rows": [
     ".......",
-    "...b#..",
-    ".....##",
-    ".a.....",
-    ".rr.#.."
+    "....a..",
+    "..r.r..",
+    "..#.b#.",
+    ".#..#.#"
    ],
    "walkers": [
     [
-     5,
-     0
-    ],
-    [
      6,
      3
+    ],
+    [
+     1,
+     0
     ]
    ],
    "goals": [
@@ -590,16 +592,16 @@
     "b"
    ],
    "min": 8,
-   "solutions": 4,
+   "solutions": 3,
    "solution": [
-    "0L",
-    "0D",
-    "0R",
     "0U",
-    "1L",
+    "1R",
     "1D",
     "1R",
-    "1U"
+    "0D",
+    "0L",
+    "1L",
+    "1D"
    ]
   },
   "which-square": {
@@ -857,6 +859,12 @@
    ],
    "gateR": 40,
    "anyOrder": true,
+   "view": [
+    0,
+    0,
+    1000,
+    1000
+   ],
    "solutions": [
     {
      "notch": 6,
@@ -903,6 +911,12 @@
    ],
    "gateR": 60,
    "anyOrder": false,
+   "view": [
+    -200,
+    -200,
+    1200,
+    1200
+   ],
    "solutions": [
     {
      "notch": 4,

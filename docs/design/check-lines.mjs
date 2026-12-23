@@ -10,16 +10,17 @@ const seen = (o, path) => {
 for (const [k, v] of Object.entries(S)) if (k !== 'GROWNUPS') seen(v, k);
 for (const l of lines) {
   total++; const n = l.text.split(/\s+/).length; if (n > longest.n) longest = { n, text: l.text, path: l.path };
-  if (!speakers.has(l.who)) { bad++; console.log('BAD SPEAKER', l.who, l.path); }
+  if (!speakers.has(l.who) || (l.who === 'any' && !/^(HINTS|LOOK)/.test(l.path))) { bad++; console.log('BAD SPEAKER', l.who, l.path); }
   if (n > 12) { bad++; console.log('TOO LONG', n, l.path, l.text); }
   if (/\.\.\.|…|[^\x20-\x7E]/.test(l.text)) { bad++; console.log('PUNCTUATION', l.path, l.text); }
 }
 console.log(`${total} lines checked; longest ${longest.n} words at ${longest.path}: ${longest.text}`);
 
 
-// Key labels: 8 characters at most on a 64 to 84 px key, 14 on a wide key.
-import { LABELS, WIDE_LABELS } from './labels.mjs';
-for (const l of LABELS) if (l.length > 8) { bad++; console.log('LABEL TOO LONG', l); }
+// Key labels (see labels.mjs).
+import { LABELS, INNER, WIDE_LABELS } from './labels.mjs';
+for (const l of LABELS) if (l.length > 9) { bad++; console.log('LABEL TOO LONG', l); }
+for (const l of INNER) if (l.length > 6) { bad++; console.log('INNER LABEL TOO LONG', l); }
 for (const l of WIDE_LABELS) if (l.length > 14) { bad++; console.log('WIDE LABEL TOO LONG', l); }
-console.log(`${LABELS.length} key labels and ${WIDE_LABELS.length} wide labels checked`);
+console.log(`${LABELS.length} hanging labels, ${INNER.length} inner labels and ${WIDE_LABELS.length} wide labels checked`);
 process.exit(bad ? 1 : 0);

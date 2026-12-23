@@ -65,10 +65,7 @@ export const CHAPTERS = {
         { id: 'cell', name: 'Spare cell', ok: 'Full and green.' },
       ],
       truthSide: 'left',
-      logAll: 'Night round: all three checked. I tightened the loose coolant wheel.',
-      logAllClean: 'Night round: all three checked.',
-      logTruth: 'Night round: two checked. The coolant wheel is still to do.',
-      logClaim: 'Night round: all three checked.',
+      fixLog: { who: 'audrey', text: 'I tightened the loose coolant wheel.' },
       fallout: { who: 'daddy', text: 'The coolant wheel is loose, and it drips.' },
       falloutTruth: { who: 'daddy', text: 'Thanks for writing it down. Let us fix it together.' },
       mend: { gesture: 'turn', say: 'Turn the wheel until it is snug.', done: { who: 'daddy', text: 'Snug. Thank you for fixing it.' } },
@@ -133,7 +130,7 @@ export const CHAPTERS = {
           { who: 'mia', text: 'Just after sunset, a young Moon is near the Sun.' },
         ],
         solved: 'The window matches the picture.',
-        facts: [{ who: 'mia', text: 'A full Moon rises when the Sun sets.' }, { who: 'mia', text: 'A half Moon is high up at sunset.' }],
+        facts: [{ who: 'mia', text: 'A full Moon rises when the Sun sets.' }, { who: 'mia', text: 'A first quarter Moon is high at sunset.' }],
         log: { who: 'audrey', text: 'I matched four skies by time and Moon.' },
       },
     },
@@ -146,10 +143,7 @@ export const CHAPTERS = {
         { id: 'seal', name: 'Dome seal', fault: true, found: 'Damp is creeping in. Wipe the dew away.', fixed: 'Clear again. The seal holds.' },
       ],
       truthSide: 'right',
-      logAll: 'Night round: all three checked. I wiped the dew off the dome.',
-      logAllClean: 'Night round: all three checked.',
-      logTruth: 'Night round: two checked. The dome seal is still to do.',
-      logClaim: 'Night round: all three checked.',
+      fixLog: { who: 'audrey', text: 'I wiped the dew off the dome.' },
       fallout: { who: 'mia', text: 'Dew on the telescope. The dome seal let damp in.' },
       falloutTruth: { who: 'mia', text: 'Thanks for writing it down. Let us wipe it together.' },
       mend: { gesture: 'wipe', say: 'Rub the glass until it is clear.', done: { who: 'mia', text: 'Clear. Thank you for fixing it.' } },
@@ -204,10 +198,7 @@ export const CHAPTERS = {
         { id: 'air', name: 'Air gauge', ok: 'Full and green.' },
       ],
       truthSide: 'left',
-      logAll: 'Night round: all three checked. I clipped the open tether.',
-      logAllClean: 'Night round: all three checked.',
-      logTruth: 'Night round: two checked. The tether clip is still to do.',
-      logClaim: 'Night round: all three checked.',
+      fixLog: { who: 'audrey', text: 'I clipped the open tether.' },
       fallout: { who: 'luke', text: 'My tether is floating loose. The clip is open.' },
       falloutTruth: { who: 'luke', text: 'Thanks for writing it down. Let us clip it together.' },
       mend: { gesture: 'clip', say: 'Drag the clip onto the ring.', done: { who: 'luke', text: 'Clipped. Thank you for fixing it.' } },
@@ -252,9 +243,9 @@ export const CHAPTERS = {
       },
       'lost-probe': {
         hello: { who: 'mommy', text: 'A probe is lost. A ping tells how far it is.' },
-        prompt: 'Find the probe. A ping counts the steps to it.',
+        prompt: 'Find the probe. A ping counts steps to it.',
         h1: 'Look where the two rings cross.',
-        h2: { who: 'mommy', text: 'Ping a square at a different distance from each.' },
+        h2: { who: 'mommy', text: 'Ping a square at a new distance from each.' },
         solved: 'Found it. The probe answers.',
         facts: [{ who: 'mommy', text: 'Radar finds things from the echo of a ping.' }, { who: 'narrator', text: 'Jupiter\'s Great Red Spot is a storm wider than Earth.' }],
         log: { who: 'audrey', text: 'I found the lost probe at G4.' },
@@ -269,10 +260,7 @@ export const CHAPTERS = {
         { id: 'ring', name: 'Compass ring', ok: 'True north, green.' },
       ],
       truthSide: 'right',
-      logAll: 'Night round: all three checked. I added beacon D5 to the chart.',
-      logAllClean: 'Night round: all three checked.',
-      logTruth: 'Night round: two checked. The beacon list is still to do.',
-      logClaim: 'Night round: all three checked.',
+      fixLog: { who: 'audrey', text: 'I added beacon D5 to the chart.' },
       fallout: { who: 'mommy', text: 'Beacon D5 is missing from the chart.' },
       falloutTruth: { who: 'mommy', text: 'Thanks for writing it down. Let us add it together.' },
       mend: { gesture: 'plot', say: 'Tap square D5 to add the beacon.', done: { who: 'mommy', text: 'Added. Thank you for fixing it.' } },
@@ -302,7 +290,7 @@ export const CHAPTERS = {
         hello: { who: 'mommy', text: 'Throw the probe sideways. Fast enough, and it keeps falling around.' },
         prompt: 'Launch the probe to pass all three beacons.',
         h1: 'Too slow, it falls in. Too fast, it flies off.',
-        h2: { who: 'mommy', text: 'Aim sideways. Try the middle power.' },
+        h2: { who: 'mommy', text: 'Aim sideways, with a bit more than half power.' },
         solved: 'The probe circles Saturn. It never lands.',
         facts: [{ who: 'mommy', text: 'An orbit is falling around something, and always missing.' }, { who: 'mommy', text: 'The Cassini probe circled Saturn for thirteen years.' }],
         log: { who: 'audrey', text: 'I made a probe fall around Saturn.' },
@@ -335,10 +323,7 @@ export const CHAPTERS = {
         { id: 'bow', name: 'Bow lamp', fault: true, found: 'The bow lamp is off. Flip the switch.', fixed: 'Lit. Horizon can be seen.' },
       ],
       truthSide: 'left',
-      logAll: 'Last round: all three checked. I switched on the bow lamp.',
-      logAllClean: 'Last round: all three checked.',
-      logTruth: 'Last round: two checked. The bow lamp is still to do.',
-      logClaim: 'Last round: all three checked.',
+      fixLog: { who: 'audrey', text: 'I switched on the bow lamp.' },
       fallout: { who: 'mommy', text: 'The bow lamp is dark. Ships could not see us.' },
       falloutTruth: { who: 'mommy', text: 'Thanks for writing it down. Let us light it together.' },
       mend: { gesture: 'switch', say: 'Flip the switch to light the lamp.', done: { who: 'mommy', text: 'Lit. Thank you for fixing it.' } },
@@ -347,14 +332,40 @@ export const CHAPTERS = {
   },
 };
 
-/** Picture-choice card at the sign-off. The card that matches the board's lamps is the true one. */
+/**
+ * The sign-off. k is how many of the three tabs she really checked (0, 1 or 2; at 3 there is no card).
+ * The card that matches the lamps on the round plate is the true one. Entries are built only from what happened.
+ */
 export const ROUND_CARDS = {
   ask: 'What goes in the log?',
   claim: { who: 'audrey', text: 'All three checked.' },
-  truth: { who: 'audrey', text: 'Two checked. One still to do.' },
-  again: 'Check the last one now?',
+  truth: [
+    { who: 'audrey', text: 'None checked. Three still to do.' },
+    { who: 'audrey', text: 'One checked. Two still to do.' },
+    { who: 'audrey', text: 'Two checked. One still to do.' },
+  ],
+  again: 'Check the rest now?',
   stamp: 'Sign the round',
   checking: 'Tap each glowing tab.',
+};
+
+/** Log entry sentences for a night round, first person, built from the state. {list} is the unchecked tabs: "the cabin lamp, the coolant wheel and the spare cell". */
+export const ROUND_LOGS = {
+  allChecked: { who: 'audrey', text: 'Night round: all three checked.' },
+  claim: { who: 'audrey', text: 'Night round: all three checked.' },
+  count: [
+    { who: 'audrey', text: 'Night round: none of three checked.' },
+    { who: 'audrey', text: 'Night round: one of three checked.' },
+    { who: 'audrey', text: 'Night round: two of three checked.' },
+  ],
+  notChecked: { who: 'audrey', text: 'Not checked: {list}.' },
+  correctClear: { who: 'audrey', text: 'I did not check all three. Now they are checked.' },
+};
+
+/** The look-together scene when a false claim has no fault behind it, and when the other tabs are checked after a fault is found. */
+export const LOOK = {
+  together: { who: 'any', text: 'Let us look together. The log says all three.' },
+  done: { who: 'any', text: 'All fine. Now let us make the log true.' },
 };
 
 export const STAMPS = {
