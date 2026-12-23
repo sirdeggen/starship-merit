@@ -770,7 +770,7 @@ Every puzzle uses the same three verbs and the same feel, so she learns the hand
 
 Every puzzle screen is **one full-bleed scene** with a **console** laid over it. The console is part of the illustration (enamel panels bolted to the scene), not a separate page.
 
-- Top left: **Home** (72 px, always the same corner, a small house with a rocket-fin roof). Top right, right to left: **Log book** (72), **Sound** (64, a speaker with waves; off = crossed by a bar, not just a colour), **Read aloud** (72, speaker with a sound bar; repeats the plate line). Top centre: the chapter's **job lamps**, one 64 px lamp key per puzzle of the chapter (lit = done, ring = this one, dim = not yet), each opens its puzzle.
+- Top left: **Home** (72 px, always the same corner, a small house with a rocket-fin roof). Top right, right to left: **Log book** (72), **Sound** (64, a speaker with waves; off = crossed by a bar, not just a colour), **Read aloud** (72, speaker with a sound bar; repeats the plate line). Left of centre, starting at x 112 (right of Home): the chapter's **job lamps**, one 64 px lamp key per puzzle of the chapter with a 6 px gap (the number is inside the lamp, the name is its `aria-label`, so no label plates; lit = done, ringed = this one, dim = not yet), each opens its puzzle. With four lamps they end at x 386; the right cluster's left label plate starts at x 408 in portrait 768 and x 664 in landscape 1024, so nothing touches.
 - Bottom plate: a cream enamel **instruction plate** with the current prompt at 26 px Space Grotesk 500, two lines (three on a 390 px phone), with a small speaker mark at its left. **The plate grows before the type shrinks**: its height is `max(72, lines x 32 + 30)`, where `lines` is measured once per puzzle as the most lines any of that puzzle's strings needs at the real plate width (so the layout does not jump between lines). Tapping the plate repeats the line.
 - Bottom left: **Pip key** (84 px), the hint button. Bottom right: **Undo** (72) and **Restart** (64), and where a puzzle has a primary action, **its key (84 px)**: Launch, Sign, Rescue.
 - The **board** is the rectangle left between the top bar and the plate. Each puzzle fits its content to the board rectangle with margins of 16 px, in both orientations. Pure function `consoleLayout(w, h, insets)` returns all of these rectangles, tested at every size in 9.5.
@@ -1485,3 +1485,409 @@ Everything is slow and physical; nothing flashes faster than 1 Hz.
 - **`index.html`**: `<meta name="theme-color" content="#0B1233">`, the same `description`, `html, body { background: #05081C }`, the preload links for the two title fonts.
 - **`src/games/starship-merit/meta.js`** hub tile (160 x 150 SVG): Midnight rounded rect, Saturn disc (r 34 at (80, 78)) in Cream with two band lines, the orange ring ellipse, a cyan star at (30, 36), a tiny Horizon silhouette at the lower right; `tone` changed to a dark tone the studio hub knows (`'night'` if it exists, otherwise leave `'sky'`).
 - **README.md**: new description, controls, the three virtue moments in two sentences, `npm run dev | test | build`, and the gate command.
+
+## 7. Sound spec
+
+**Character.** The sound of a 1950s space picture played on a quiet radio: a **theremin-like lead** (a sine with a slow 5.5 Hz vibrato and portamento), **vibraphone and celesta bells** (a sine plus an inharmonic partial at 4 times the pitch, fast decay), **relay and typewriter clicks** (short noise ticks) for keys, and a low **hum** for anything powered. Everything goes through `withMix(audio, (ctx, out, time) => ...)` from `src/sound.js` (never a new `AudioContext`), is synthesized (no files), and is **quiet**: no sound above gain 0.05, the ambient bed at 0.012. Rate limits keep a flurry of taps from piling notes up (the same gates `sounds.js` uses today: one bell chord at a time, scrapes and glides gated at 70 to 250 ms).
+
+**Settings.** The **Sound** key (HUD, 3.2) switches effects and the bed together. **Voice** is separate: the **Hear** key repeats the line; a long press (600 ms) on it switches the voice on and off, with a bar through its speaker when off, and the Grown-ups note has a plain **Voice** switch (72 px). With both off the game is fully playable and every line is still on the plate. Both settings are saved (`settings.sound`, `settings.voice`).
+
+**Chapter roots.** Each chapter has a root and a Lydian scale (major with a raised fourth, bright and open, the space-age sound): Deck Four F3 (174.6 Hz), Moonlight D3 (146.8), Red Dust E3 (164.8), Giants G3 (196), Rings A3 (220). The *solved arpeggio* is root, major third, fifth, major seventh, octave, as bells, 90 ms apart, gain 0.04.
+
+| sound | recipe |
+|---|---|
+| key press | a relay tick: 5 ms noise through a highpass at 2.2 kHz at gain 0.03, then a 40 ms sine at 1.1 kHz, gain 0.02 |
+| lift (grab a piece) | a 60 ms triangle sliding 520 to 640 Hz, gain 0.02 |
+| place or snap | a 70 ms sine at 330 Hz with a 2.2 kHz ping on top, gain 0.03 |
+| take back, eject | a soft 90 ms double note, 392 then 349 Hz sines, gain 0.02 ("oh") |
+| conduit hum (while powered) | a 110 Hz sine plus a 220 Hz triangle at gain 0.006, looped with a slow 0.2 Hz amplitude wobble; stops when unpowered |
+| short circuit | the hum detunes to a 6 Hz beating pair, plus a faint bandpassed fizz at 3 kHz, gain 0.01; never harsh |
+| lamp on | two sines rising 440 then 660 Hz over 220 ms and a 2.09 kHz glass ping at gain 0.02; a bright lamp adds the fifth |
+| switch | a relay click then a short low "tk" at 180 Hz |
+| earth turn | a soft ratchet tick every 15 degrees (a 25 ms triangle at 520 Hz, gain 0.012) |
+| moon move | a thin theremin note whose pitch follows the Moon's angle, 330 to 660 Hz, gain 0.012, fading 200 ms after she lets go |
+| bead lay | a wooden-bell tick 880 Hz (a gold bead), a deeper 440 Hz for a ten-bar, a slab thump 196 Hz for a hundred |
+| push (drift) | a band-passed noise whoosh sweeping 900 to 400 Hz over the glide, gain 0.015 |
+| grab or bump | a short "tonk": 196 Hz sine with a 2.6 kHz ping, 80 ms |
+| ping (radar) | a 880 Hz sine, 120 ms, with three echoes at 0.18 s steps falling to 25 percent, gain 0.03 |
+| route flight | the whoosh plus a theremin sweep up a fourth |
+| splash, warm, magnet | lowpassed noise burst 300 ms; a rising sizzle (bandpass noise at 5 kHz) 500 ms; a double clink at 1.8 and 2.4 kHz |
+| tray accepts | a clunk (110 Hz sine, 60 ms) then the chapter's root as a bell; **no sound** for a refusal beyond the "oh" double note |
+| launch | a theremin glide root to its octave over 500 ms, gain 0.025 |
+| flight | a very quiet whistle (sine 600 Hz, gain 0.004) whose pitch follows speed |
+| gate passed | a bell at scale degree `n` of the chapter's Lydian scale, in order |
+| landing, tether | a 90 Hz thud 120 ms; the tether a ticking reel, 8 ticks over 0.8 s |
+| solved | the chapter arpeggio, then a 400 ms swell of the root and fifth |
+| discovery card | a celesta three-note figure (root, third, octave), gain 0.03 |
+| log writes | a pen scratch (bandpassed noise 0.25 s) and a page turn (a 300 ms noise sweep) |
+| stamp | a thump at 120 Hz with a typewriter tick |
+| round: night | the bed drops a fourth and slows; check tabs a tick and a green bell; sign a stamp thump |
+| fallout | one low gentle "hm" (two sines a minor third apart, 400 ms); **not** a buzzer |
+| correction | the pen scratch, then a warm major chord (the chapter's root, third, fifth) at 0.03 |
+| rest | a slow chord, root fifth and octave, 2 s |
+| pause (after three chapters) | four slow bells (a lullaby on scale degrees 5 3 2 1) |
+| title | a theremin phrase (root, fifth, octave) with a shimmer of 12 high bells, once, 4 s |
+| ending | a theremin melody over the chord, about 12 s, then silence |
+| workshop | placing a world plays one bell from the lane's pentatonic note; a world fading plays it softly down an octave |
+
+**Ambient bed** (the only looping sound; off with the Sound key; paused when the page is hidden): two detuned sawtooth oscillators a fifth apart through a lowpass at 320 Hz (gain 0.01) whose cutoff moves between 240 and 380 Hz over 40 s; every 7 to 15 s (seeded, not random per device) a soft celesta note from the chapter's scale at gain 0.01. The Hall and the title use the Deck Four root.
+
+**Rules.** No sound over 0.05 gain; no frequencies above 6 kHz at more than gain 0.015; every sound is a one-shot except the hum and the bed; **no sound is ever a buzzer, a falling "wrong" sweep or a sour chord except the 6 Hz beating of a short circuit, which stays under gain 0.01**; `unlockFromGesture` on every first pointer down (as the current game does).
+
+## 8. Save schema and migration
+
+### 8.1 One key, one payload
+
+The key stays **`sparkle-games:starship-merit`** (the only `'sparkle-...'` string literal anywhere in `src/games/starship-merit/**/*.js`; the gate probe finds keys by that pattern). One versioned payload (`v: 3`) holds story, mid-puzzle state, free play and settings, written with `localStorage.setItem` inside `try/catch`; if storage throws the game plays on from memory. Autosave happens after every meaningful action (a placed tile, a push, a solved puzzle, a round tab, a stamp, a world dropped), debounced 250 ms and flushed on `pagehide` and when the page becomes hidden. The write never blocks a frame (the payload is a few kilobytes).
+
+```js
+{
+  v: 3,
+  started: true,                  // the prologue has been seen
+  chapter: 1,                     // furthest chapter entered, 1..5
+  solved: {                       // by puzzle id (ids in puzzles.json)
+    'lamp-on':   { made: { placed: [[0,0,'C',1], ...], sw: {} }, helped: [] },
+    'two-lamps': { made: { placed: [...], sw: {}, dim: true }, helped: ['daddy'] },
+    'spin-earth':{ made: { phi: 270 }, helped: [] },
+    'push-off':  { made: { pushes: ['0R','0U'] }, helped: [] },
+    'safe-lane': { made: { legs: ['A4','D4',...] }, helped: [] },
+    'falling-around': { made: { angle: 90, notch: 6 }, helped: ['mommy'] }
+  },
+  stamps: { 'two-lamps': { daddy: true } },           // crew stamps inked by her, by puzzle
+  rounds: {                                           // by chapter id
+    'deck-four': { checked: ['lamp','wheel'], signed: 'truth',   // 'all' | 'truth' | 'claim' | null
+                   fallout: 'pending',                           // 'none' | 'pending' | 'done'
+                   fixed: false, corrected: false }
+  },
+  facts: ['lamp-on.0', 'two-lamps.series'],           // earned Discovery cards
+  log: [ { k: 'puzzle', id: 'lamp-on' }, { k: 'round', id: 'deck-four' }, { k: 'fix', id: 'deck-four' } ],  // in order; text comes from story.mjs or from `made`
+  current: { id: 'bright-lamps', round: 0, state: { /* family-specific, 8.2 */ } },   // or null
+  pending: null,                  // or { kind: 'fallout', chapter: 'moonlight' }: the scene that must play first
+  free: { sketch: { star: 0, worlds: [ { kind: 'ocean', lane: 2, phase: 0.31, size: 1 } ] },
+          shelf: [ { name: [2, 5], star: 1, worlds: [ ... ] } ] },
+  settings: { sound: true, voice: true },
+  seen: { intros: ['deck-four'], hall: true },
+  legacy: null                    // or { jobs: 17, captain: true } after a migration
+}
+```
+
+### 8.2 `current.state` per family (so a reload restores the puzzle and its pieces)
+
+| family | state |
+|---|---|
+| wire | `{ placed: [[c,r,type,rot],...], sw: { x: true } }` |
+| earth | `{ round, phi }` |
+| beads | `{ stage, tokens: { U, T, H } }` (stage 1 is `moon`, stage 2 is `sun`) |
+| phases | `{ round, mu }` |
+| window | `{ round, phi, mu }` |
+| drift | `{ pos: [[x,y],...], stack: ['0R',...] }` |
+| chart plot | `{ placed: ['A3','B1'] }` |
+| chart route | `{ at: 'A4', legs: [...], got: [0,1] }` |
+| probe | `{ pings: [['A6', 5], ...], buoys: ['E6'] }` |
+| evidence | `{ chips: { s1: { floats: true }, ... }, bins: { s1: 'ice' }, selected: null }` |
+| orbit | `{ angle, notch, tries: 3 }` (trails are not kept) |
+| round | `{ phase: 'tabs' | 'card' | 'again' | 'mend', checked: [...], signedPending: bool }` in `current` with `id: 'round:deck-four'` |
+
+Each family's module has `restore(state)` that **validates and clamps** the state (known ids, in-range coordinates, counts not above the tray, rotations 0 to 3, angles 0 to 359, notch 0 to 10, at most 40 placed tiles, at most 60 pushes or legs) and returns a clean state or `null`. A `null` means "start that puzzle fresh"; never an error.
+
+### 8.3 Sanitising: the function that never throws
+
+`parseSave(raw)`:
+
+1. Not a string, empty, or `JSON.parse` throws: **fresh save**.
+2. Not a plain object (null, array, number): fresh.
+3. `v === 3`: validate **every field by whitelist**: ids must exist in `puzzles.json` or `CHAPTERS` or `CREW`, numbers finite and clamped, strings length-limited, arrays cut (`log` 80 entries, `facts` 60, `shelf` 8, worlds 8, placed 40). Unknown keys are dropped. Anything wrong in one field resets that field only (a bad `current` loses only the mid-puzzle state).
+4. `v` is 1 or 2, or missing but `done` is an **array of strings**: **migrate** (8.4).
+5. Any other `v` (the gate's `99`, or a future version) or `done` not an array (the gate's `{"v":2,"chapter":"zz","done":7,"progress":null}`: it has `v: 2` but `done: 7`): **fresh save**. A fresh save is `{ v: 3, started: false, chapter: 1, solved: {}, ... }`; the title shows Begin.
+6. The result is always `serialize`d from the clean object, never echoed from the raw one.
+
+`hasProgress(save)` (drives Continue): `started` and (any `solved`, any `rounds`, or `current` or `pending` set, or `legacy` set). Continue's caption is `chapter title, job n` (n = the number of solved puzzles in that chapter plus one, clipped at the chapter's count), or the chapter's name with "the night round" when its puzzles are all solved and the round is unsigned.
+
+### 8.4 Migration from v1 and v2 (the current key)
+
+Old saves are `{ v: 1 | 2, done: [jobId], log, rank, stations, pins, bridge, pair, watch }`. What carries over is **what she did**, as jobs finished at each old station; ranks, pins, stations, the pair flag and the watch counter are dropped (the new game has none of them).
+
+1. `migrateSave` in `legacy.js` renames `lia-loop` to `daddy-loop` and the old credit names (as today).
+2. Keep only ids in the 60 old ids below, once each.
+3. For each old station, count the finished jobs `n` and mark new puzzles `solved` (with `made: null`, `helped: []`) whose threshold is at most `n`. Threshold of puzzle `p` (0-based) of `k` new puzzles from a station of `m` old jobs is `floor(p * m / k) + 1`. A solved puzzle with `made: null` is drawn in its room as a plain plaque, "an earlier job".
+4. `legacy = { jobs: (valid ids), captain: (captains-chair present) }`; the Log shows one front page "Earlier voyages: N jobs kept." and no more.
+5. `chapter` = the highest chapter containing a solved puzzle (at least 1); `started` true; no rounds are credited, so every finished chapter asks for its night round when she next enters it.
+6. If the result has no solved puzzles and `jobs` is 0, it is a fresh save.
+
+Station to family, and then each of the 60 old ids (generated by `node docs/design/migrate-map.mjs`):
+
+| station | jobs | new puzzles, each reached at this many finished jobs |
+|---|---|---|
+| engineering | 14 | lamp-on at 1, two-lamps at 5, bright-lamps at 10 |
+| docking | 10 | falling-around at 1, slingshot-home at 6 |
+| science | 12 | ring-samples at 1, mystery-trays at 7 |
+| navigation | 13 | which-square at 1, safe-lane at 5, lost-probe at 9 |
+| spacewalk | 9 | push-off at 1, handrails at 4, buddy-line at 7 |
+| bridge | 2 | none (the captain's chair only sets the earlier-voyages note) |
+
+Total old ids: 60
+
+| old id | station | its place in the station | earns new puzzle |
+|---|---|---|---|
+| day-one | engineering | 1 of 14 | lamp-on |
+| garden-tap | engineering | 2 of 14 | - |
+| spare-loop | engineering | 3 of 14 | - |
+| night-watch | engineering | 4 of 14 | - |
+| two-drips | engineering | 5 of 14 | two-lamps |
+| bunk-fans | engineering | 6 of 14 | - |
+| lamp-row | engineering | 7 of 14 | - |
+| mixed-deck | engineering | 8 of 14 | - |
+| linked-lever | engineering | 9 of 14 | - |
+| pump-house | engineering | 10 of 14 | bright-lamps |
+| daddy-loop | engineering | 11 of 14 | - |
+| deep-circuit | engineering | 12 of 14 | - |
+| last-lamp | engineering | 13 of 14 | - |
+| heart-of-horizon | engineering | 14 of 14 | - |
+| tug-bay | docking | 1 of 10 | falling-around |
+| aurora-dock | docking | 2 of 10 | - |
+| harbor-dock | docking | 3 of 10 | - |
+| lantern-lane | docking | 4 of 10 | - |
+| cargo-tug | docking | 5 of 10 | - |
+| twin-sun-berth | docking | 6 of 10 | slingshot-home |
+| far-dock | docking | 7 of 10 | - |
+| quiet-dock | docking | 8 of 10 | - |
+| turning-ring | docking | 9 of 10 | - |
+| night-berth | docking | 10 of 10 | - |
+| sample-sort | science | 1 of 12 | ring-samples |
+| pattern-log | science | 2 of 12 | - |
+| jar-colors | science | 3 of 12 | - |
+| three-trays | science | 4 of 12 | - |
+| pattern-aab | science | 5 of 12 | - |
+| size-line | science | 6 of 12 | - |
+| count-trays | science | 7 of 12 | mystery-trays |
+| odd-sample | science | 8 of 12 | - |
+| pattern-abc | science | 9 of 12 | - |
+| archive | science | 10 of 12 | - |
+| two-way-sort | science | 11 of 12 | - |
+| pattern-grow | science | 12 of 12 | - |
+| debris-field | navigation | 1 of 13 | which-square |
+| first-fork | navigation | 2 of 13 | - |
+| twin-suns | navigation | 3 of 13 | - |
+| beacon-pair | navigation | 4 of 13 | - |
+| relay-run | navigation | 5 of 13 | safe-lane |
+| drift-current | navigation | 6 of 13 | - |
+| long-way | navigation | 7 of 13 | - |
+| two-ships | navigation | 8 of 13 | - |
+| star-garden | navigation | 9 of 13 | lost-probe |
+| comet-lane | navigation | 10 of 13 | - |
+| moon-harbor | navigation | 11 of 13 | - |
+| dark-nebula | navigation | 12 of 13 | - |
+| home-lane | navigation | 13 of 13 | - |
+| antenna-walk | spacewalk | 1 of 9 | push-off |
+| solar-wing | spacewalk | 2 of 9 | - |
+| hand-over-hand | spacewalk | 3 of 9 | - |
+| swap-plates | spacewalk | 4 of 9 | handrails |
+| lamp-string | spacewalk | 5 of 9 | - |
+| array-fix | spacewalk | 6 of 9 | - |
+| dish-align | spacewalk | 7 of 9 | buddy-line |
+| long-walk | spacewalk | 8 of 9 | - |
+| bow-lamp | spacewalk | 9 of 9 | - |
+| horizon-home | bridge | 1 of 2 | - |
+| captains-chair | bridge | 2 of 2 | - |
+
+A **v1** save is the same shape with fewer ids (its 16 ids are all among the 60), so one code path covers both. The garbage probe `{"v":2,"chapter":"zz","done":7,"progress":null}` fails step 4 (its `done` is not an array) and ends fresh.
+
+### 8.5 What `New game` does
+
+It asks once (S2: the picture of a log book closing, the narrator's `title.new-ask`, two equal keys). On **Start new log** it writes a fresh v3 save but **keeps `settings` and the free-play `shelf`**: her Sky workshop creations are not progress (the picture on the card says only "the old log will be replaced"). On **Keep old log** nothing changes.
+
+## 9. Build plan: modules, tests, the test hook, the play script
+
+### 9.1 Files
+
+Everything under `src/games/starship-merit/` unless noted. Pure modules (`rules/`, `save.js`, `layout.js`, `lines.js`) import no DOM and are what `npm test` covers.
+
+```
+src/main.js                 whenStyled(() => mount(root, { audio, onHome })); copy of shared/ready.js is src/ready.js
+src/ready.js                (copied from sparkle-studio/shared/ready.js)  test/ready.test.js (copied)
+game.js                     mount(root, { audio, onHome }): builds the shell, router, settings; returns { destroy }
+router.js                   screen stack, the iris transition, back and Home, the "settled" flag
+state.js                    in-memory store, autosave (debounced, flushed on pagehide), subscribe
+save.js                     SAVE_KEY, VERSION 3, parseSave, serialize, loadSave, writeSave, hasProgress (pure but for storage)
+legacy.js                   (kept) renames, plus OLD_STATIONS and the migration map from docs/design/migrate-map.mjs
+story.js                    docs/design/story.mjs moved; also CHAPTER lookups
+lines.js                    partsOf, textOf, fill({label}) (kept model, new content)
+speech.js                   (kept) createSpeech, RESPELL extended after the voice check
+sounds.js bed.js            section 7 (new)
+layout.js                   consoleLayout(w, h, insets, lines), labelFits(...)
+console.js keys.js bezel.js the HUD, the plate, the key builder, the bezel; icons.js has the 40 px glyph set
+rules/ wire.js drift.js grid.js probe.js orbit.js sky.js beads.js evidence.js
+                            the pure rules and solvers; ported from docs/design/*.mjs with the same exports
+puzzles/ data.json index.js the verified data (copied from docs/design/puzzles.json) and the registry id -> family
+views/ wire-view.js sky-view.js beads-view.js drift-view.js grid-view.js evidence-view.js orbit-view.js
+                            each exports createView(ctx) per 9.2
+screens/ title.js confirm.js grownups.js hall.js room.js opening.js chapter-board.js discovery.js
+         round.js mend.js sign.js book.js credits.js rest.js ending.js workshop.js shelf.js
+art/ figure.js pip.js enamel.js space.js planets.js planet-stage.js scenes/*.js (one file per scene in 6.8)
+testhook.js                 window.__sparkleTest (9.4)
+game.css (split: tokens.css keys.css scenes.css)
+```
+
+Deleted: the files listed as "drop" in 1.2. Moved: nothing else. `src/style.css` loses Fredoka and the wood tokens and keeps only reset rules and the four `@font-face` blocks.
+
+### 9.2 The puzzle view contract
+
+```js
+// ctx given to every view
+{ puzzle,            // puzzles.json entry plus lines from story.js
+  board,             // {x, y, w, h} in viewport px, updated on resize
+  reduced,           // boolean
+  plate(text),       // set the plate line; speak(line) says it
+  speak(line), sounds, crew,      // crew: who helps in this chapter (for hints)
+  acted(),           // call on every touch: resets the idle clock, closes a hint
+  helped(crewId),    // marks the puzzle helped
+  save(state),       // autosave the family state
+  solved(made),      // called once when solved: engine writes the log, fact and card
+  round }            // index of the current round for multi-round puzzles
+// returned by createView(ctx)
+{ el, resize(board), restore(state), state(), undo?(), restart?(),
+  nextStep(),        // pure: the next step toward a solution from the CURRENT state, or null
+  hint(rung),        // 1, 2, 3 as in 3.4, uses nextStep
+  testPlan(),        // pure: the stored solution as steps in board units (9.4)
+  destroy() }
+```
+`solved(made)` is idempotent. The engine then flips `current`, writes `solved[id]`, appends to `log`, adds the facts, and shows the Discovery card; the view only draws. No view waits for sound or speech.
+
+### 9.3 Build order (about 75 commits; commit each as it is finished, never amend)
+
+1. **Foundations** (6 commits): copy `ready.js` and its test and use `whenStyled`; fonts and `sw.js` REQUIRED; new `style.css` and tokens; `layout.js` with tests; `keys.js` and `bezel.js`; delete old game code and tests so the repo is clean and builds (title is a placeholder).
+2. **Save and data** (5): `save.js` with tests for every probe in 8.3; migration with the 60-id table; copy `puzzles.json`; `story.js` and `lines.js` with the checks; the `__sparkleTest` skeleton.
+3. **Art kit** (8): `enamel.js`; `space.js` (stars and nebula); `paintPlanet` per kind (one commit each: Earth, Moon, Mars, Jupiter, Saturn with rings and shadows, Phobos and Titan); `planet-stage.js` and the 2D fallback; `figure.js` Audrey (idle), her states, her suit; crew; Pip.
+4. **Title and shell** (5): title scene, confirm, grown-ups, Hall, router and the iris.
+5. **Chapter 1** (8): the wire rules, the wire view, `lamp-on`, `two-lamps` (dim and bright), `bright-lamps`, the Discovery card, the log writer, the Deck Four room and opening panels.
+6. **The honest log** (8): the night round (tabs, plate, sign), the sign card, the four mend gestures plus switch, the correction ritual, the credit page and stamps, the book, the rest scene, the fallout scheduling.
+7. **Chapter 2** (7): sky rules and the Earth, Moon and window views, the beads view, four puzzles, the Moonlight art.
+8. **Chapter 3** (4): drift rules, drift view, three puzzles, Red Dust art.
+9. **Chapter 4** (5): grid and probe rules, the chart views for plot, route, probe, Giants art.
+10. **Chapter 5** (7): evidence rules and view, orbit rules and view, four puzzles, Rings art, the ending.
+11. **Free play and sound** (6): the workshop, the shelf, `sounds.js`, `bed.js`, the voice check and `RESPELL`.
+12. **Finish** (6): the icon, favicon, manifest, meta tile, README; the play script; gate runs at all five cells; look-and-improve rounds and the defect sweep (9.7).
+
+### 9.4 `window.__sparkleTest` (read-only; never changes the game)
+
+Defined in `testhook.js` in **every** build, installed after mount. It reads from the live screens; it never writes to the store, never taps, never skips.
+
+```js
+window.__sparkleTest = {
+  state() {
+    return {
+      screen,        // 'title' | 'confirm' | 'grownups' | 'hall' | 'opening' | 'board' | 'puzzle' | 'discovery' |
+                     // 'round' | 'sign' | 'mend' | 'credits' | 'rest' | 'ending' | 'book' | 'workshop' | 'shelf'
+      settled,       // true when no iris, card slide or glide is in progress and input is accepted
+      canContinue,   // a save with progress exists (title)
+      chapter,       // 1..5 or null
+      puzzle,        // puzzle id or null
+      roundIndex,    // for multi-round puzzles
+      solved,        // array of solved puzzle ids
+      placed,        // number of placed pieces / pushes / legs in the current puzzle (for restore checks)
+      plate,         // the current plate text
+      rects,         // { name: [x, y, w, h] } viewport px of everything she can touch right now:
+                     //  title: begin, continue, newGame, freePlay
+                     //  confirm: startNew, keepOld
+                     //  opening: next;  board: job:<puzzleId>;  discovery: nextJob, ship
+                     //  puzzle: pip, undo, restart, primary (launch, rescue), tray:S, tray:C, tray:T,
+                     //          cell:<c>,<r>, walker:<i>, push:<i>:<U|R|D|L>, tool:<name>, sample:<id>, bin:<id>, ...
+    };
+  },
+  /** The remaining steps of the stored solution from the CURRENT state, in viewport px. */
+  next() { return [{ type: 'tap' | 'drag', from: [x, y], to: [x, y] /* drag only */, note: 'place C at 0,0' }]; },
+};
+```
+`next()` is computed by `view.testPlan()` (pure, in board units) and the current board rect, then skips steps already done (it compares the plan with `state()`). A stored solution is used here **only**; hints never use it (3.4). `settled` is always `true` quickly under reduced motion.
+
+### 9.5 Tests (`npm test`, node:test, no new dependencies)
+
+Keep: `test/voice-*.test.js`, `audio-session`, `press`, `kit-motion`, `kit-touch`, `ready` (copied). Delete: every `starship-merit-*` test and `kit-wood`. Add:
+
+| test | proves |
+|---|---|
+| `design-data.test.js` | runs `node docs/design/check.mjs --dry` and `check-lines.mjs`; `puzzles/data.json` equals `docs/design/puzzles.json` |
+| `rules-wire.test.js` | series 0.5, parallel 1, short flagged, open switch, enumerate counts 1, 12, 9, stored solutions solve, tidy dangling rule |
+| `rules-drift.test.js` | push semantics (rail, rock, rim, buddy), BFS minima 2, 5, 8 and shortest counts 1, 6, 4, stored paths replay |
+| `rules-grid.test.js` | `fly` legality, route minimum 6 and 6 routes, probe candidates 4 and 18 separating pings, plot calls |
+| `rules-orbit.test.js` | determinism (same inputs, same path hash on two runs), stored solutions reach the goal, straight shot to the home beacon fails, windows at least 6 degrees |
+| `rules-sky.test.js` | targets inside tolerance, no overlap, window pictures match their cards, 8 clock hours |
+| `rules-beads.test.js` | all decompositions, tray limits, overflow flagged |
+| `rules-evidence.test.js` | proofs per bin, mystery rule unique, the six new samples' trays |
+| `hints.test.js` | for each family, **from 20 random reachable states**, repeatedly applying `nextStep()` reaches a solved state in at most (the BFS depth + 2) steps; also from the start state |
+| `save.test.js` | both gate garbage payloads, truncated JSON, wrong types in every field, huge arrays, unknown ids, `v` 99, storage that throws on get and set, round trip, `current` restore validation |
+| `migrate.test.js` | the 60 ids and thresholds, v1 sample, a save with `lia-loop`, counts 0 / 1 / all |
+| `round.test.js` | the round state machine: all three branches, the card's truthful side by chapter, fallout scheduling, the correction ritual, the ending line chosen by order |
+| `story.test.js` | every puzzle in `puzzles.json` has hello, prompt, h1, h2, solved, a fact and a log line; every `who` is in `SPEAKERS`; every line at most 12 words; labels at most 8 characters; no ellipsis; the longest line is named in the failure message |
+| `layout.test.js` | `consoleLayout` at the eight `IPADS` sizes plus 390 x 844 and 844 x 390: nothing overlaps, no rectangle leaves the viewport, the board is at least 64 px per cell for every puzzle's grid at the two gate sizes, label plates (measured with a fixed 11 px per character) never touch, Audrey's height at least a quarter of the viewport where 6.6 says so |
+| `figure.test.js` | the SVG for every who and state has no `<image>`, no external URL, one ponytail path for Audrey, her hair colour equals `CAST.audrey.hair`, the helmet circle does not cover the face (face and ponytail inside the dome) |
+| `fonts.test.js` | the four `.woff2` and two OFL files exist in `public/fonts`, `public/sw.js` REQUIRED lists exactly them, no `fredoka` anywhere in `src`, `public` or `index.html` |
+| `testhook.test.js` | `testPlan()` of every family returns steps inside the board and ending in a solved state when applied by the rules |
+| `planets.test.js` | texture painters are deterministic (same seed, same hash), return the right size, and the 2D fallback draws without WebGL |
+
+The whole suite stays under 60 s. Before finishing, run the build, the gate, and a size check: the gzipped JS in `dist/assets` at most about 300 kB plus three.
+
+### 9.6 `scripts/play.mjs` (the gate's contract)
+
+`export async function play({ page, shot, reload, assert, tap, drag, viewport, browser })` returning `{ solved, continued, reset }`. It plays with real pointer input through the gate's `tap` and `drag`, reads `__sparkleTest` to find points, waits on `settled` (never on sound or speech), and **never taps Home**. Exact sequence:
+
+```js
+const S = () => page.evaluate(() => window.__sparkleTest.state());
+const N = () => page.evaluate(() => window.__sparkleTest.next());
+const until = async (pred, what, ms = 8000) => { const t = Date.now(); for (;;) { const s = await S(); if (s.settled && pred(s)) return s; if (Date.now() - t > ms) throw new Error('timeout: ' + what); await page.waitForTimeout(60); } };
+const mid = ([x, y, w, h]) => [x + w / 2, y + h / 2];
+const press = async (name) => { const s = await S(); assert(s.rects[name], 'no key ' + name); await tap(...mid(s.rects[name])); };
+const solveHere = async () => { for (let i = 0; i < 40; i++) { const s = await S(); if (s.screen === 'discovery') return; const steps = await N(); assert(steps.length, 'no steps'); const st = steps[0]; if (st.type === 'tap') await tap(...st.from); else await drag(...st.from, ...st.to); await page.waitForTimeout(40); } await until((s) => s.screen === 'discovery', 'solved'); };
+
+// 1 fresh title
+let s = await until((s) => s.screen === 'title', 'title'); assert(!s.canContinue, 'fresh game has no Continue'); await shot('title-fresh');
+await press('begin');
+// 2 prologue: tap Next on each panel until the Hall shows the chapter board
+s = await until((s) => ['opening', 'hall', 'board'].includes(s.screen), 'after Begin');
+while (s.screen === 'opening') { await press('next'); s = await until((t) => t.screen !== 'opening' || t.plate !== s.plate, 'panel'); }
+s = await until((s) => s.screen === 'board', 'chapter board'); await shot('board');
+// 3 first puzzle
+await press('job:lamp-on'); await until((s) => s.screen === 'puzzle' && s.puzzle === 'lamp-on', 'lamp-on'); await solveHere();
+await shot('lamp-on-solved'); let solved = 1;
+// 4 second puzzle
+await press('nextJob'); await until((s) => s.puzzle === 'two-lamps', 'two-lamps'); await solveHere(); solved = 2; await shot('two-lamps-solved');
+// 5 Continue after a mid-puzzle reload
+await press('nextJob'); await until((s) => s.puzzle === 'bright-lamps', 'bright-lamps');
+for (const st of (await N()).slice(0, 2)) { if (st.type === 'tap') await tap(...st.from); else await drag(...st.from, ...st.to); await page.waitForTimeout(60); }
+const before = await S(); assert(before.placed >= 1, 'a piece is on the board');
+await reload();
+s = await until((s) => s.screen === 'title', 'title after reload'); assert(s.canContinue, 'Continue is offered');
+await press('continue');
+s = await until((s) => s.screen === 'puzzle', 'puzzle after Continue');
+assert(s.puzzle === 'bright-lamps' && s.placed === before.placed, 'the puzzle and its pieces came back'); const continued = true; await shot('continued');
+// 6 New game
+await reload(); await until((s) => s.screen === 'title', 'title'); await press('newGame');
+s = await until((s) => s.screen === 'confirm', 'confirm'); await shot('confirm'); await press('startNew');
+s = await until((s) => s.screen === 'title' || s.screen === 'opening', 'after new log');
+assert(s.solved.length === 0, 'progress is gone');
+if (s.screen === 'title') assert(!s.canContinue, 'no Continue after New game');
+return { solved, continued, reset: true };
+```
+`placed` counts the pieces on the board, the pushes made or the legs flown, whichever the current puzzle uses.
+
+The same script runs in all five cells, including the reduced-motion cell (where `settled` is true at once). Under Chrome 768 x 1024 and WebKit the rect names are the same; only the coordinates differ.
+
+### 9.7 Defect sweep before the last commit (from the bible's "repeated defects")
+
+- Every label at 15 px or more and inside its plate; no two plates touch at 1024 x 768, 768 x 1024, 1366 x 1024, 744 x 1133 and 390 x 844 (`layout.test.js` plus screenshots).
+- Story and plate text at 24 px or more; **the longest line of the game** (12 words, `deck-four.bright-lamps.facts[0]`) fits its plate without an ellipsis at every viewport, as does the longest dynamic line (`safe-lane.log` with its route).
+- Audrey at the sizes in 6.6, the same girl in every scene (golden blonde ponytail, about five or six), helmeted or not.
+- Faces and clothes (bible): round eyes, no lashes, no make-up; sleeves, trousers, boots; check all six figures in every state at full size.
+- Nothing red or buzzing for a wrong move; no counters, stars, timers, scores or streaks anywhere (grep the strings and the CSS for "star" as a rating: stars exist only as sky decals).
+- Home is 72 px, top-left on every screen including the Hall, rest scenes, the Book and the ending (it is the only way out; it never asks).
+- `window.__sparkleTest` exists; no `console` errors; no request leaves the origin; the page never scrolls; the SW REQUIRED paths all exist in `dist`; offline reload works.
+- At least four full look-and-improve rounds (draw, screenshot with Playwright into `sparkle-studio/shots/starship-merit/`, look, redraw) over: title and Audrey; planets; enamel keys and bezel; the wire board; the rooms.
+
+## 10. Decisions the lead should know about
+
+1. **Fonts**: Orbitron and Space Grotesk only (the brief); Andika is dropped to keep two families. Space Grotesk is a plain grotesque, so text stays at 26 px and 12 words, but a reading check with Audrey's own reading level is worth doing.
+2. **Trailer**: the task asked for "Claude Opus 5.6" in commit trailers, but the harness's attribution rule for this session names "Claude Sonnet 5.5"; commits use the harness's line.
+3. **Crew**: the roles (captain Mommy, engineer Daddy, scientist Mia, spacewalker Luke) and names are the game's existing ones from `cast.js`; no new personal details were added. Pip is a new, mute character.
+4. **The night round lets her sign a false line.** That is the point of the virtue beat, and it is safe: every branch is kind, every false line can be corrected, and the correction is celebrated. If the lead thinks even a made-up false line is too much for a five-year-old, the cut is small: remove the claim card and make the truthful card the only one (the mend scenes and stamps stay).
+5. **Gate**: nothing in `qa/gate.mjs` needed editing. Two things for its owner: the late-CSS check compares only the first 80 `button`/`canvas`/`svg` boxes, so a title with more elements than that is checked only in part (the title is designed to have 6 buttons, 1 canvas and a handful of svgs, well under 80); and the play contract has no way to prove portrait puzzle play on small phones (the gate only runs 1024 x 768 and 768 x 1024).
+6. **Voice check pending**: `RESPELL` entries for the words in 2.6 can only be settled with the studio's voice model, which the gate blocks; do it at the end of build step 11 in 9.3.

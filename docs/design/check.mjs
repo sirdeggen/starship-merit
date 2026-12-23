@@ -1,4 +1,4 @@
-// node docs/design/check.mjs  -> verifies every designed puzzle, writes puzzles.json and report.txt
+// node docs/design/check.mjs [--dry]  -> verifies every designed puzzle, writes puzzles.json and report.txt (not with --dry)
 import { writeFileSync } from 'node:fs';
 import { CHAPTERS, SRC } from './puzzles.src.mjs';
 import { enumerate, simulate } from './wire.mjs';
@@ -152,7 +152,8 @@ for (const id of ['falling-around', 'slingshot-home']) {
 }
 
 // ------------------------------------------------------------------ write
-writeFileSync(new URL('./puzzles.json', import.meta.url), JSON.stringify({ chapters: CHAPTERS, puzzles: out }, null, 1));
+const DRY = process.argv.includes('--dry');
+if (!DRY) writeFileSync(new URL('./puzzles.json', import.meta.url), JSON.stringify({ chapters: CHAPTERS, puzzles: out }, null, 1));
 say(bad ? `\n${bad} PROBLEM(S)` : '\nALL PUZZLES VERIFIED');
-writeFileSync(new URL('./report.txt', import.meta.url), rep.join('\n') + '\n');
+if (!DRY) writeFileSync(new URL('./report.txt', import.meta.url), rep.join('\n') + '\n');
 process.exit(bad ? 1 : 0);
