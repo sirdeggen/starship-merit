@@ -10,7 +10,7 @@ Companion files, all in `docs/design/` and all committed:
 | `check.mjs` | solves every puzzle with the real rules, verifies them, and writes `puzzles.json` (data plus stored solutions) and `report.txt` |
 | `wire.mjs` `drift.mjs` `chart.mjs` `probe.mjs` `orbit.mjs` `sky.mjs` | the rules and solvers, written so they can be ported to `src/` with little change |
 | `story.mjs` | every line the game speaks, in final wording, with its speaker |
-| `check-lines.mjs` | checks speakers, the 12-word limit, plain punctuation on all 338 lines, and key label lengths (`labels.mjs`) |
+| `check-lines.mjs` | checks speakers, the 12-word limit, plain punctuation on all 340 lines, and key label lengths (`labels.mjs`) |
 | `layout.mjs`, `check-layout.mjs` | the console layout as a pure function, and a check that every puzzle fits at eight iPad sizes, using real text widths |
 | `measure-type.mjs`, `measured.json` | the real width of every plate string and key label with the real fonts (measured in Chrome from the four woff2 files of 6.2) |
 | `round.mjs`, `check-round.mjs` | the night round as a pure state machine, and a check of every case in 2.2 A |
@@ -219,7 +219,7 @@ Each chapter has its own place, hour, weather and palette bias (6.3), so no two 
 
 ### 2.5 Every line (final wording)
 
-All lines are in `docs/design/story.mjs`, keyed as `chapter.puzzle.field`, and `check-lines.mjs` verifies them: 338 lines, every speaker one of `narrator, audrey, mommy, daddy, mia, luke`, **12 words at most (the longest is 12)**, no ellipsis. Prompts are shown as text at 26 px or more and spoken; tapping the text or the speaker key repeats it. A line with `{leg}`, `{route}` or `{name}` is filled in by the game.
+All lines are in `docs/design/story.mjs`, keyed as `chapter.puzzle.field`, and `check-lines.mjs` verifies them: 340 lines, every speaker one of `narrator, audrey, mommy, daddy, mia, luke`, **12 words at most (the longest is 12)**, no ellipsis. Prompts are shown as text at 26 px or more and spoken; tapping the text or the speaker key repeats it. A line with `{leg}`, `{route}` or `{name}` is filled in by the game.
 
 Notes on fields:
 
@@ -707,6 +707,7 @@ Notes on fields:
 | `ending.end-trust-clean` | mommy | I read every line of this log. I trust it. |
 | `ending.end-trust-truth` | mommy | You wrote down what was missing. I trust this log. |
 | `ending.end-trust-fix` | mommy | You corrected this log yourself. I trust it. |
+| `ending.end-trust-open` | mommy | I read your log. It is honest so far. |
 | `ending.end-5` | narrator | Earth is a blue lamp again, and Audrey keeps the log. |
 
 **Free play**
@@ -1626,6 +1627,7 @@ The key stays **`sparkle-games:starship-merit`** (the only `'sparkle-...'` strin
   facts: ['lamp-on.0', 'two-lamps.series'],           // earned Discovery cards
   log: [ { k: 'puzzle', id: 'lamp-on' }, { k: 'round', id: 'deck-four' }, { k: 'fix', id: 'deck-four' } ],  // in order; text comes from story.mjs or from `made`
   current: { id: 'bright-lamps', round: 0, state: { /* family-specific, 8.2 */ } },   // or null
+  ink: { mia: true },   // crewmates she inked on the Ring Report herself (any of the four; sanitised to crew ids)
   drafts: { 'two-lamps': { round: 0, state: { /* same shape as current.state; one per unsolved job, sanitised by cleanState, dropped once solved */ } } },
   pending: null,                  // or { kind: 'fallout', chapter: 'moonlight' }: the scene that must play first (the `fallout` kind is in rounds)
   free: { sketch: { star: 0, worlds: [ { kind: 'ocean', lane: 2, phase: 0.31, size: 1 } ] },
@@ -1968,10 +1970,10 @@ Notes for whoever writes the real file: the same script runs in all five cells i
 The design held. These are the places where the build decided differently, or cut something, and why.
 
 1. **One source for the lines.** `src/games/starship-merit/story.js` is the line table; `docs/design/story.mjs` re-exports it, so `check-lines.mjs` and the game read the same file. Two plate notes were added (`NOTES.ruleNo`, `NOTES.ruleYes`) for the mystery trays rule cards; the line check still ends clean (340 lines).
-2. **A HALL key on the chapter board** (72 px, label `HALL`) leads to the Hall; the spec had no way back to it except the ending. `labels.mjs` lists `HALL` and `SHELF`.
+2. **A THE SHIP key on the chapter board** (a wide key in the action row, `data-rect` `hall`) leads to the Hall; the spec had no way back to it except the ending. `labels.mjs` lists `HALL` and `SHELF`.
 3. **Cut, because the spec marks it optional or it cost more than it gave:** the flick and STEADY key of the Sky workshop (worlds are dragged between lanes, tapped for their fact, resized, binned, named and shelved); the conduit hum and short-circuit beat of 7 (the lamp, switch and every other sound are in; the ambient bed is in and off with the Sound key); the walking crewmate in the night round (the crewmate's line plays and the room goes to night light).
 4. **The migration table gives 13 puzzles, not 17, for a finished old save**: the four Moonlight puzzles have no old counterpart (8.4 says so for "none"); `test/migrate.test.js` states it.
-5. **The Hall is a cutaway of five lit or dust-sheeted compartments over Horizon's hull**; in portrait the hull is rotated to stand nose up and the compartments stack along it.
+5. **The Hall is a cutaway: five compartments inside Horizon's hull** (lit when reached, dark but with their planet when not; no greyed cards); in portrait the hull is rotated to stand nose up and the compartments stack along it.
 6. **Orbit aim.** The stored 317 and 141 degree solutions are not on the 5 degree grid of the Aim keys. The play script uses the pull drag, which sets whole degrees; the keys reach every window wider than 5 degrees from any start.
 7. **Hints come from the player's own state** in every family (wire layouts enumerated once; drift BFS; route BFS from the ship and the buoys left; the probe's candidate set; evidence by what is missing; orbit by the nearest window). `test/rules-*.test.js` cover the rules behind them.
 8. **Phone sizes (390 x 844).** The title fits the art to the width and stacks its keys, the top bar keeps Home, Sound and Log, the job lamps hide (the board screen has them), plates allow three lines. Targets there are 64 px keys; the gate measures only the two iPad sizes.
@@ -1998,8 +2000,9 @@ Both critics' lists were reproduced, then fixed. Where the build now differs fro
 8. **Planets.** Moon map 1536 x 768 with shaded craters (inner wall, rim, ejecta) and darker maria; Saturn and Jupiter maps are larger.
 9. **Hall.** A true cutaway of Horizon: five compartments inside the hull, tapped directly; rooms not yet reached are dark but keep their planet.
 10. **Lines.** The Ice fact now agrees with the pumice tray; the spoken blank-stamp line is gone; the pause is also written on the rest scene with a REST key; credits say the sizes and distances are rounded from published NASA figures.
-11. **Gate.** The studio's gate now requires the shared sound stage: `shared/apply-audio-safety.sh starship-merit` was run (it copies `src/audio.js`, `src/safety.js`, `src/safety-check.js`, adds the microphone header to `vercel.json` and a test). That touches files the bible lists as hands-off, but only with the studio's own copies.
-12. **Trailer.** The first six commits of this round carry the trailer the task text asked for ("Claude Opus 5.6"); from then on the harness's attribution rule applies ("Claude Sonnet 5.5"), as in the rest of the history. No history was rewritten.
+11. **Not done in round 1** (cut for time, still open): the New game picture does not show the old log going into a drawer; most opening panels keep their compositions; LAUNCH sits at the bezel's edge at 768 x 1024; the Moon and Saturn maps cost 0.5 to 0.9 s of paint on a fast Mac and were not measured on an iPad.
+12. **Gate.** The studio's gate now requires the shared sound stage: `shared/apply-audio-safety.sh starship-merit` was run (it copies `src/audio.js`, `src/safety.js`, `src/safety-check.js`, adds the microphone header to `vercel.json` and a test). That touches files the bible lists as hands-off, but only with the studio's own copies.
+13. **Trailer.** The first six commits of this round carry the trailer the task text asked for ("Claude Opus 5.6"); from then on the harness's attribution rule applies ("Claude Sonnet 5.5"), as in the rest of the history. No history was rewritten.
 
 ## 10. Decisions the lead should know about
 

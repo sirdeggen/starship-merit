@@ -23,7 +23,7 @@ export function createView(ctx) {
   function draw() {
     el.replaceChildren(); const land = W > H && !portraitFlag; const target = st().target; const tray = st().tray; const over = total() > target;
     if (stage === 0) { // the gap between Earth and the Moon, as rows of ten: a ten-bar fills a row exactly
-      const eD = Math.min(150, W * 0.17); const mD = eD * 0.27; const availW = W - 28 - eD - 16 - mD - 20 - (land ? 200 : 8);
+      const eD = Math.min(120, W * 0.15); const mD = eD * 0.27; const availW = W - 28 - eD - 16 - mD - 20 - (land ? 200 : 8);
       const pitch = Math.max(W < 480 ? 18 : 26, Math.min(62, Math.floor(availW / 10))); const rows = Math.max(Math.ceil(target / 10), Math.ceil(total() / 10)); const rowH = pitch + 14;
       const gx = 28 + eD + 16; const gy = Math.max(96, (H - rows * rowH) / 2 - (land ? 10 : 30));
       const lane = h('div', { class: 'lane gap', 'data-rect': 'lane', style: { left: px(gx - 10), top: px(gy - 10), width: px(10 * pitch + 20), height: px(rows * rowH + 6) } }); el.append(lane);
@@ -39,7 +39,7 @@ export function createView(ctx) {
         slot += n;
       }
       el.append(h('div', { class: 'counter', 'data-rect': 'counter', style: { left: px(gx - 10), top: px(Math.max(14, gy - 70)) } }, h('b', {}, String(total())), ' Earths'));
-      el.append(h('div', { class: 'laneticks', style: { left: px(gx), top: px(gy + rows * rowH + 6), width: px(10 * pitch) } }, ...[0, 5, 10].map((n) => h('i', { style: { left: px(n * pitch) } }, n === 0 ? 'row of 10' : ''))).cloneNode(false));
+      el.append(h('div', { class: 'laneticks', style: { left: px(gx), top: px(gy + rows * rowH + 8), width: px(10 * pitch) } }, h('i', { style: { left: px(5 * pitch), fontSize: '16px' } }, 'one row = ten Earths')));
     } else {
       const mw = Math.min(170, (W - (land ? 230 : 40)) / 3 - 10); const my = H * (land ? 0.3 : 0.26); const mh = land ? H * 0.58 : H * 0.34;
       el.append(h('div', { class: 'numeral', 'data-rect': 'counter', style: { left: '16px', top: px(land ? 6 : 6) } }, String(total())));

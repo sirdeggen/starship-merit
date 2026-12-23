@@ -1,7 +1,7 @@
 // The chapter board: the room (dark until she has begun it) with the chapter's job lamps on a cream tab.
 import { h, key, wideKey, bezel, place, px } from '../ui.js';
 import { hud } from '../hud.js';
-import { roomScene } from '../art/rooms.js';
+import { roomScene, POSES } from '../art/rooms.js';
 import { chapterRow, CHAPTER_NAMES, chapterStory, crewOf } from '../data.js';
 
 const prettify = (id) => id.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
@@ -10,7 +10,7 @@ export function boardScreen(env, { chapter }) {
   const build = () => {
     const { w, h: hh, inset } = env.size(); el.replaceChildren(); const land = w > hh;
     const started = row.puzzles.some((p) => env.S.solved[p]) || env.S.current?.id && row.puzzles.includes(env.S.current.id) || env.S.chapter >= row.n;
-    const room = roomScene({ chapter, w, h: hh, mode: started ? 'lit' : 'dust', done: new Set(Object.keys(env.S.solved)), dpr: env.dpr, who: w < 520 ? {} : { audrey: 'idle', crew: 'idle' }, pipState: w < 520 ? false : 'idle', seed: 7, lift: land ? 0.1 : 0.04 });
+    const room = roomScene({ chapter, w, h: hh, mode: started ? 'lit' : 'dust', done: new Set(Object.keys(env.S.solved)), dpr: env.dpr, who: w < 520 ? {} : { audrey: POSES.board[chapter][0], crew: POSES.board[chapter][1] }, pipState: w < 520 ? false : 'idle', seed: 7, lift: land ? 0.1 : 0.04 });
     el.append(room.el, bezel());
     const cw = Math.min(land ? 640 : 660, w - 24); const ch = 200; const cx = (w - cw) / 2; const cy = land ? 126 : 130;
     const tab = h('div', { class: 'boardtab', style: { left: px(cx), top: px(cy), width: px(cw), minHeight: px(ch) } });

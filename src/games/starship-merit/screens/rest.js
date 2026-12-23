@@ -1,7 +1,7 @@
 // S22: the resting scene. What she made, lit. Three equal keys; nothing starts by itself.
 import { h, wideKey, bezel, place, px } from '../ui.js';
 import { hud } from '../hud.js';
-import { roomScene } from '../art/rooms.js';
+import { roomScene, POSES } from '../art/rooms.js';
 import { CHAPTERS as ST, TITLE } from '../story.js';
 import { CHAPTER_IDS } from '../save.js';
 import { CHAPTER_NAMES } from '../data.js';
@@ -14,7 +14,7 @@ export function restScreen(env, { chapter }) {
   const pause = env.sessionChapters >= 3 && !env.pauseSaid; let pauseShown = false;
   const build = () => {
     const { w, h: hh, inset } = env.size(); el.replaceChildren(); const land = w > hh;
-    const room = roomScene({ chapter, w, h: hh, mode: 'lit', solved: env.S.solved, dim: pause ? 0.25 : 0, done: new Set(Object.keys(env.S.solved)), flags: { bowOn: true, twoDim: env.S.solved['two-lamps']?.made?.dim }, who: { audrey: 'glad', crew: 'idle' }, pipState: 'glad', dpr: env.dpr, seed: 4, lift: land ? 0.04 : w < 520 ? 0.27 : 0.1 });
+    const room = roomScene({ chapter, w, h: hh, mode: 'lit', solved: env.S.solved, dim: pause ? 0.25 : 0, done: new Set(Object.keys(env.S.solved)), flags: { bowOn: true, twoDim: env.S.solved['two-lamps']?.made?.dim }, who: { audrey: POSES.rest[chapter][0], crew: POSES.rest[chapter][1] }, pipState: 'glad', dpr: env.dpr, seed: 4, lift: land ? 0.04 : w < 520 ? 0.27 : 0.1 });
     el.append(room.el, bezel());
     const line = ST[chapter].rest[0]; const text = textOf(line); const ph = 90; const plate = h('div', { class: 'plate', role: 'status', 'aria-live': 'polite' }, h('span', { class: 'pmark', html: icon('hear', 30) }), h('span', { class: 'ptext' }, text)); place(plate, [10 + inset.left, 128, w - 20 - inset.left - inset.right, ph]); plate.style.display = 'none'; el.append(plate);
     const kw = 270; const by = hh - 10 - inset.bottom - 84; const gap = 16; const total = kw * 3 + gap * 2;

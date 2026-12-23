@@ -1,7 +1,7 @@
 // Planet textures painted in code: pure pixel functions (the same seed gives the same picture), so a test can hash them.
 import { fbm, mulberry32, smooth, mix, hex, mixRgb, clamp, makeCanvas } from './noise.js';
 
-const KIND_SIZE = { moon: [1536, 768], phobos: [256, 128], titan: [256, 128], moonlet: [256, 128], earth: [1024, 512], ocean: [1024, 512], mars: [1024, 512], desert: [512, 256], rocky: [512, 256], saturn: [1024, 512], ringed: [1024, 512], jupiter: [768, 384] };
+const KIND_SIZE = { moon: [1280, 640], phobos: [256, 128], titan: [256, 128], moonlet: [256, 128], earth: [1024, 512], ocean: [1024, 512], mars: [1024, 512], desert: [512, 256], rocky: [512, 256], saturn: [768, 384], ringed: [768, 384], jupiter: [640, 320] };
 export const sizeOf = (kind) => KIND_SIZE[kind] || [512, 256];
 
 const OCEAN_POLE = hex('#0E4C92'); const OCEAN_EQ = hex('#1B7FC4');

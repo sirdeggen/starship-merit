@@ -32,9 +32,10 @@ export function createView(ctx) {
 
   function layout(w, hh, safeRect) {
     W = w; H = hh; safe = safeRect || [0, 0, w, hh]; const [sx, sy, sw, sh] = safe; narrow = sw < 520;
-    const cw = narrow ? Math.min(sw - 8, 330) : Math.min(sw - 8, 640); const chh = narrow ? 164 : 114;
-    Object.assign(consoleEl.style, { left: px(sx + (sw - cw) / 2), top: px(sy + sh - chh), width: px(cw), height: px(chh) }); consoleEl.classList.toggle('narrow', narrow);
+    const cw = narrow ? Math.min(sw - 8, 330) : Math.min(sw - 8, 548); const chh = narrow ? 164 : 114;
+    Object.assign(consoleEl.style, { left: px(w > hh && !narrow ? sx + sw - cw - 4 : sx + (sw - cw) / 2), top: px(sy + sh - chh), width: px(cw), height: px(chh) }); consoleEl.classList.toggle('narrow', narrow);
     const size = Math.max(160, Math.min(sw, sh - chh - 6)); sc = size / span; ox = sx + sw / 2; oy = sy + (sh - chh - 6) / 2;
+    oy = Math.max(oy, sy + 8 + (cy0 - P.view[1]) * sc); // the whole winning flight stays below the top bar
     draw();
   }
   function readouts() {

@@ -51,3 +51,7 @@ test('Continue goes to the night round once every job is solved, and its caption
   s.rounds['deck-four'] = { checked: [], signed: 'all' }; s.chapter = 1; assert.equal(continueTarget(s).kind, 'board');
   const m = freshSave(); m.started = true; m.chapter = 5; m.current = { id: 'slingshot-home', round: 0, state: null }; assert.equal(continueTarget(m).job, 4); assert.equal(continueCaption(m, { rings: 'Rings' }), 'Rings, job 4');
 });
+test('the report ink keeps only real crewmates and is optional', () => {
+  const s = freshSave(); s.started = true; s.ink = { mia: true, nobody: true, daddy: 0 }; const t = parseSave(JSON.stringify(s)); assert.deepEqual(t.ink, { mia: true });
+  assert.deepEqual(parseSave('{"v":3,"started":true,"ink":[1,2]}').ink, {});
+});
