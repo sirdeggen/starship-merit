@@ -8,7 +8,7 @@ test('broken saves never throw and always come back fresh', () => {
 });
 test('round trip keeps what she did', () => {
   const s = freshSave(); s.started = true; s.solved['lamp-on'] = { made: { placed: [[0, 0, 'C', 1]], sw: {} }, helped: ['daddy'] }; s.log.push({ k: 'puzzle', id: 'lamp-on' }); s.facts.push('lamp-on.0'); s.stamps['lamp-on'] = { daddy: true };
-  s.rounds['deck-four'] = { checked: ['lamp'], signed: 'claim', claimed: true, fallout: 'fault', corrected: false }; s.pending = { kind: 'fallout', chapter: 'deck-four' }; s.free.shelf.push({ name: [2, 5], star: 1, worlds: [{ kind: 'ocean', lane: 2, phase: 0.3, size: 1 }] });
+  s.rounds['deck-four'] = { checked: ['lamp'], signed: 'claim', claimed: true, fallout: 'fault', corrected: false, mended: false }; s.pending = { kind: 'fallout', chapter: 'deck-four' }; s.free.shelf.push({ name: [2, 5], star: 1, worlds: [{ kind: 'ocean', lane: 2, phase: 0.3, size: 1 }] });
   const t = parseSave(serialize(s)); assert.deepEqual(t.solved, s.solved); assert.deepEqual(t.rounds, s.rounds); assert.deepEqual(t.pending, s.pending); assert.deepEqual(t.free.shelf, s.free.shelf); assert.equal(hasProgress(t), true);
 });
 test('wrong types and huge arrays reset only that field', () => {

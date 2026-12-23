@@ -86,10 +86,10 @@ export function roundScreen(env, { chapter }) {
   function finalize(branch) {
     const o = outcome(chapter, checked, branch); const idx = CHAPTER_IDS.indexOf(chapter); const next = CHAPTER_IDS[idx + 1] || null;
     env.update((s) => {
-      s.rounds[chapter] = { checked: [...checked], signed: branch, claimed: Boolean(o.claimed), fallout: o.scene || null, corrected: false };
+      s.rounds[chapter] = { checked: [...checked], signed: branch, claimed: Boolean(o.claimed), fallout: o.scene || null, corrected: false, mended: checked.has(tabs.find((t) => t.fault).id) };
       if (!s.log.some((e) => e.k === 'round' && e.id === chapter)) s.log.push({ k: 'round', id: chapter });
       if (checked.has(tabs.find((t) => t.fault).id) && !s.log.some((e) => e.k === 'fix' && e.id === chapter)) s.log.push({ k: 'fix', id: chapter });
-      s.current = null; s.pending = o.scene ? { kind: 'fallout', chapter } : null; if (next) s.chapter = Math.max(s.chapter, idx + 2);
+      s.current = null; s.pending = o.scene ? { kind: 'fallout', chapter } : s.pending; if (next) s.chapter = Math.max(s.chapter, idx + 2);
     });
     env.sounds.play('log'); phase = 'done'; env.finishRound(chapter);
   }

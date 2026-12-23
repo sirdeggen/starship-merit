@@ -32,7 +32,7 @@ export function openBook(env) {
     const r = e.r; const set = new Set(r.checked); const branch = r.signed === 'all' ? 'all' : r.signed; const o = outcome(e.id, set, branch === 'claim' ? 'claim' : branch === 'truth' ? 'truth' : 'all');
     const fixLine = ST[e.id].round.fixLog.text; const lines = (o.lines || []).map((l) => l.text).filter((t) => t !== fixLine);
     const body = lines.map((t, i) => (i === 0 && r.claimed && r.corrected ? `<s class="struck">${t}</s>` : `<span>${t}</span>`)).join(' ');
-    const fixed = r.corrected ? `<span class="gold">${r.claimed && !r.checked.includes(ST[e.id].round.tabs.find((t) => t.fault).id) && r.fallout !== 'done' ? '' : (r.fallout === 'done' && o.scene === 'clear' ? ROUND_LOGS.correctClear.text : ST[e.id].round.correct.newLine)}</span>` : '';
+    const fixed = r.corrected ? `<span class="gold">${o.scene === 'clear' ? ROUND_LOGS.correctClear.text : ST[e.id].round.correct.newLine}</span>` : '';
     return `<div class="lrow round${r.corrected ? ' corrected' : ''}"><div class="lpic"><span class="moon">${CHAPTER_NAMES[e.id]}</span></div><div class="ltext"><b>Night round, ${CHAPTER_NAMES[e.id]}</b><br>${body} ${fixed}</div></div>`;
   };
   const factCards = () => env.S.facts.map((k) => { const [pid, fid] = k.split('.'); const st = storyOf(pid); const f = (st.facts || []).find((x, i) => String(x.id ?? i) === fid); return f ? { pid, f } : null; }).filter(Boolean);

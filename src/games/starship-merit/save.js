@@ -97,7 +97,7 @@ export function cleanState(id, st) {
   }
 }
 
-const cleanRound = (r) => plain(r) ? ({ checked: uniq(list(r.checked, 3).map((x) => str(x, 8))), signed: [null, 'all', 'truth', 'claim'].includes(r.signed) ? r.signed : null, claimed: Boolean(r.claimed), fallout: [null, 'fault', 'fault-truth', 'clear', 'done'].includes(r.fallout) ? r.fallout : null, corrected: Boolean(r.corrected) }) : null;
+const cleanRound = (r) => plain(r) ? ({ checked: uniq(list(r.checked, 3).map((x) => str(x, 8))), signed: [null, 'all', 'truth', 'claim'].includes(r.signed) ? r.signed : null, claimed: Boolean(r.claimed), fallout: [null, 'fault', 'fault-truth', 'clear', 'done'].includes(r.fallout) ? r.fallout : null, corrected: Boolean(r.corrected), mended: Boolean(r.mended) }) : null;
 
 /** Validate every field by whitelist. Anything wrong in one field resets that field only. */
 export function cleanV3(raw) {

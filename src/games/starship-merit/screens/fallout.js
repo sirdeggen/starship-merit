@@ -24,7 +24,7 @@ export function falloutScreen(env, { chapter, then }) {
   }
   let i = 0; let L = null; let plateText = null; let box = null; let mendUi = null; let strikeDone = false; let waiting = false;
   function finish() {
-    env.update((s) => { const r = s.rounds[chapter]; if (r) { r.fallout = 'done'; r.checked = tabs.map((t) => t.id); if (scene !== 'fault-truth') r.corrected = scene === 'fault' || scene === 'clear'; } s.pending = null; if (!s.log.some((e) => e.k === 'fix' && e.id === chapter)) s.log.push({ k: 'fix', id: chapter }); });
+    env.update((s) => { const r = s.rounds[chapter]; if (r) { r.fallout = 'done'; r.corrected = scene === 'fault' || scene === 'clear'; r.mended = true; } s.pending = null; if (!s.log.some((e) => e.k === 'fix' && e.id === chapter)) s.log.push({ k: 'fix', id: chapter }); });
     env.afterFallout(then, chapter);
   }
   function render() {
