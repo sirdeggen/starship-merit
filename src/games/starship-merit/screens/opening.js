@@ -9,7 +9,7 @@ import M from '../measured.json' with { type: 'json' };
 
 export function openingScreen(env, { chapter, prologue }) {
   const el = h('div', { class: 'screen opening' });
-  const lines = prologue ? PROLOGUE : ST[chapter].intro; let i = 0; let dead = false;
+  const lines = prologue ? PROLOGUE : ST[chapter].intro; let i = Number(arguments[1]?.start || 0); let dead = false;
   const pictureIndex = (n) => (prologue ? [0, 1, 2, 3, 4, 5][n] : n);
   const build = () => {
     const { w, h: hh, inset } = env.size(); const land = w > hh; const line = lines[i];

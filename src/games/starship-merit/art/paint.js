@@ -27,7 +27,7 @@ function crater(px, w, h, cx, cy, r, dark = 0.35) {
 export function paintPixels(kind, seed = 1) {
   const [w, h] = sizeOf(kind);
   const map = new Uint8ClampedArray(w * h * 4); const rnd = mulberry32(seed + 17);
-  const f1 = fbm(seed, 8); const f2 = fbm(seed + 31, 8); const f3 = fbm(seed + 77, 16);
+  const f1raw = fbm(seed, 8); const warp = fbm(seed + 9, 4); const f1 = (x, y) => f1raw(x + 1.6 * (warp(x * 0.5, y * 0.5) - 0.5), y + 1.6 * (warp(x * 0.5 + 9, y * 0.5 + 3) - 0.5)); const f2 = fbm(seed + 31, 8); const f3 = fbm(seed + 77, 16);
   const out = { w, h, map, clouds: null, lights: null };
   const land = new Uint8Array(w * h);
   const pixel = (fn) => { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const c = fn(x / w, y / h, x, y); const i = (y * w + x) * 4; map[i] = c[0]; map[i + 1] = c[1]; map[i + 2] = c[2]; map[i + 3] = 255; } };
@@ -84,7 +84,6 @@ export function paintPixels(kind, seed = 1) {
       const n = f1(u * 8, v * 4) * 0.55 + f3(u * 28, v * 14) * 0.45; const lat = Math.abs(v - 0.5) * 2;
       let c = mixRgb(base, dark, m * 0.65).map((x) => x * (0.78 + n * 0.46));
       if (lat > 0.9) c = mixRgb(c, [250, 245, 240], smooth(0.9, 0.96, lat));
-      if (Math.abs(v - 0.55 - Math.sin(u * 14) * 0.012) < 0.012 && u > 0.35 && u < 0.62) c = c.map((x) => x * 0.6);
       return c;
     });
   } else if (kind === 'jupiter' || kind === 'gas') {
@@ -100,7 +99,7 @@ export function paintPixels(kind, seed = 1) {
     });
   } else if (kind === 'saturn' || kind === 'ringed') {
     const a = hex('#E8D3A0'); const b = hex('#CBB07A');
-    pixel((u, v) => { const t = Math.sin(v * 52 + f1(u * 2, v * 3) * 0.8) * 0.5 + 0.5; const pole = smooth(0.62, 1, Math.abs(v - 0.5) * 2); return mixRgb(mixRgb(a, b, t), hex('#9C8456'), pole * 0.55).map((x) => x * (0.86 + f1(u * 8, v * 14) * 0.2 + 0.1 * Math.sin(v * 118))); });
+    pixel((u, v) => { const t = Math.sin(v * 52 + f1raw(u * 2, v * 3) * 0.8) * 0.5 + 0.5; const pole = smooth(0.62, 1, Math.abs(v - 0.5) * 2); return mixRgb(mixRgb(a, b, t), hex('#9C8456'), pole * 0.55).map((x) => x * (0.8 + f1raw(u * 8, v * 14) * 0.24 + 0.1 * Math.sin(v * 118))); });
   } else if (kind === 'ice') {
     pixel((u, v) => { const n = f1(u * 8, v * 4); const crack = Math.abs(f3(u * 18, v * 9) - 0.5) < 0.018 ? 0.82 : 1; return mixRgb(hex('#DCEBF7'), hex('#9CC3E4'), n).map((x) => x * crack); });
   } else { // titan: orange haze

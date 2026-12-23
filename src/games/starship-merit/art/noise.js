@@ -23,7 +23,7 @@ export function valueNoise(seed, period = 64) {
   const grid = new Float32Array(size * size);
   for (let i = 0; i < grid.length; i++) grid[i] = rnd();
   const at = (x, y) => grid[((y & 255) << 8) | (x & 255)];
-  const sm = (t) => t * t * (3 - 2 * t);
+  const sm = (t) => t * t * t * (t * (6 * t - 15) + 10);
   return (x, y) => {
     const xi = Math.floor(x); const yi = Math.floor(y);
     const tx = sm(x - xi); const ty = sm(y - yi);

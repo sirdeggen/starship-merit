@@ -35,23 +35,23 @@ function spaceLayer(el, w, hh, chapter, seed) {
 const rm = (fn) => Object.assign(fn, { room: true });
 const R = {
   'deck-four': [
-    (c) => { const { el, w, hh, m } = c; el.append(img('earth', w * 1.2, w * 0.5, hh * 0.95 + w * 0.5, { sun: [-0.95, 0.1, 0.3], tilt: 8, spin: 0.38, dpr: 1 }), sunburst(w * 0.04, hh * 0.78, m * 0.16), ship(w * 0.18, hh * 0.1, w * 0.62, -6)); },
-    (c) => { const { el, w, hh, m } = c; el.append(img('earth', w * 1.25, w * 0.5, hh * 1.0 + w * 0.5, { sun: [-0.95, 0.1, 0.3], tilt: 8, spin: 0.38 })); for (let i = 0; i < 5; i++) el.append(sunburst(w * (0.1 + i * 0.19), hh * (0.62 - Math.sin((i / 4) * Math.PI) * 0.12), m * 0.06)); el.append(plate(w * 0.5 - 70, hh * 0.12, 'x 16', true), ship(w * 0.3, hh * 0.28, w * 0.44, -4)); },
+    (c) => { const { el, w, hh, m } = c; el.append(img('earth', w * 1.4, w * 0.5, hh * 0.56 + w * 0.7, { sun: [-0.95, 0.1, 0.3], tilt: 8, spin: 0.38, dpr: 1 }), sunburst(w * 0.04, hh * 0.78, m * 0.16), ship(w * 0.18, hh * 0.1, w * 0.62, -6)); },
+    (c) => { const { el, w, hh, m } = c; el.append(img('earth', w * 1.4, w * 0.5, hh * 0.62 + w * 0.7, { sun: [-0.95, 0.1, 0.3], tilt: 8, spin: 0.38 })); for (let i = 0; i < 5; i++) el.append(sunburst(w * (0.1 + i * 0.19), hh * (0.62 - Math.sin((i / 4) * Math.PI) * 0.12), m * 0.06)); el.append(plate(w * 0.5 - 70, hh * 0.12, 'x 16', true), ship(w * 0.3, hh * 0.28, w * 0.44, -4)); },
     rm((c) => c.room('deck-four', { audrey: 'idle', crew: 'idle' }, 'mommy')),
     (c) => { const { el, w, hh, m } = c; el.append(book(w, hh, m), person('mommy', 'point', hh * 0.55, w * 0.74, hh * 0.38), person('audrey', 'point', hh * 0.4, w * 0.06, hh * 0.5)); },
     (c) => { const { el, w, hh, m } = c; el.append(dom('div', { class: 'glowdisc', style: { left: px(w / 2 - m * 0.4), top: px(hh * 0.18), width: px(m * 0.8), height: px(m * 0.8) } }), dom('div', { style: { position: 'absolute', left: px(w / 2 - m * 0.19), top: px(hh * 0.24), width: px(m * 0.38), height: px(m * 0.38) }, html: pip('glad').replace('<svg ', '<svg style="width:100%;height:100%" ') }), person('audrey', 'glad', hh * 0.52, w * 0.1, hh * 0.44)); },
     (c) => { const { el, w, hh, m } = c; el.append(wireTiles(w, hh, m), person('daddy', 'point', hh * 0.55, w * 0.7, hh * 0.38), person('audrey', 'thinking', hh * 0.4, w * 0.08, hh * 0.52)); },
   ],
   moonlight: [
-    (c) => { const { el, w, hh } = c; el.append(img('moon', w * 1.3, w * 0.5, hh * 0.92 + w * 0.5, { sun: [0.5, 0.6, 0.6], tilt: 0 }), ship(w * 0.32, hh * 0.18, w * 0.3, -5)); },
-    (c) => { const { el, w, hh, m } = c; el.append(img('moon', w * 1.3, w * 0.5, hh * 0.95 + w * 0.5, { sun: [0.4, 0.6, 0.6] }), img('earth', m * 0.62, w * 0.62, hh * 0.32, { sun: [0.7, 0.2, 0.7], tilt: 10, spin: 0.55 })); },
+    (c) => { const { el, w, hh } = c; el.append(img('moon', w * 1.5, w * 0.5, hh * 0.66 + w * 0.75, { sun: [0.5, 0.6, 0.6], tilt: 0 }), ship(w * 0.32, hh * 0.18, w * 0.3, -5)); },
+    (c) => { const { el, w, hh, m } = c; el.append(img('moon', w * 1.5, w * 0.5, hh * 0.7 + w * 0.75, { sun: [0.4, 0.6, 0.6] }), img('earth', m * 0.62, w * 0.62, hh * 0.32, { sun: [0.7, 0.2, 0.7], tilt: 10, spin: 0.55 })); },
     rm((c) => c.room('moonlight', { audrey: 'idle', crew: 'point' })),
-    rm((c) => { c.room('moonlight', { audrey: 'point', crew: 'point' }); }),
+    rm((c) => { c.room('moonlight', { audrey: 'point', crew: 'point' }, null, true); }),
   ],
   'red-dust': [
-    (c) => { const { el, w, hh, m } = c; el.append(img('mars', m * 1.9, w * 0.55, hh * 0.45, { sun: [-0.5, 0.3, 0.8], tilt: 6, spin: 0.2 }), ship(w * 0.08, hh * 0.58, w * 0.5, 4)); },
+    (c) => { const { el, w, hh, m } = c; el.append(img('mars', m * 1.55, w * 0.62, hh * 0.4, { sun: [-0.5, 0.3, 0.8], tilt: 6, spin: 0.2 }), ship(w * 0.08, hh * 0.58, w * 0.5, 4)); },
     (c) => { const { el, w, hh, m } = c; el.append(volcano(w, hh), plate(w * 0.62, hh * 0.18, 'x 2.5', true)); },
-    (c) => { const { el, w, hh, m } = c; el.append(img('mars', m * 1.4, w * 0.82, hh * 0.18, { sun: [-0.5, 0.3, 0.8], tilt: 6 }), img('phobos', m * 1.0, w * 0.4, hh * 0.48, { sun: [0.6, 0.6, 0.5] }), ship(w * 0.58, hh * 0.62, w * 0.34, -3)); },
+    (c) => { const { el, w, hh, m } = c; el.append(img('mars', m * 1.4, w * 0.82, hh * 0.18, { sun: [-0.5, 0.3, 0.8], tilt: 6 }), img('phobos', m * 0.8, w * 0.4, hh * 0.4, { sun: [0.6, 0.6, 0.5] }), ship(w * 0.58, hh * 0.62, w * 0.34, -3)); },
     rm((c) => { c.room('red-dust', { audrey: 'idle', crew: 'wave' }); c.el.append(spanner(c.w, c.hh)); }),
   ],
   giants: [
@@ -76,8 +76,8 @@ function wireTiles(w, hh, m) {
 }
 function volcano(w, hh) {
   return dom('div', { style: { position: 'absolute', inset: 0, pointerEvents: 'none' }, html: `<svg viewBox="0 0 ${w} ${hh}" width="${w}" height="${hh}" aria-hidden="true"><defs><linearGradient id="vg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C6612B"/><stop offset="1" stop-color="#6B3220"/></linearGradient></defs>
-    <path d="M0 ${hh * 0.82} L${w * 0.16} ${hh * 0.74} L${w * 0.3} ${hh * 0.42} Q${w * 0.5} ${hh * 0.3} ${w * 0.7} ${hh * 0.42} L${w * 0.86} ${hh * 0.74} L${w} ${hh * 0.82} V${hh} H0Z" fill="url(#vg)" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
-    <ellipse cx="${w * 0.5}" cy="${hh * 0.345}" rx="${w * 0.15}" ry="${hh * 0.03}" fill="#3A1A18" stroke="${INK}" stroke-width="3"/>
+    <rect width="${w}" height="${hh * 0.5}" fill="#E08A4F" opacity=".25"/><path d="M0 ${hh * 0.82} L${w * 0.16} ${hh * 0.74} L${w * 0.3} ${hh * 0.42} Q${w * 0.5} ${hh * 0.3} ${w * 0.7} ${hh * 0.42} L${w * 0.86} ${hh * 0.74} L${w} ${hh * 0.82} V${hh} H0Z" fill="url(#vg)" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M${w * 0.3} ${hh * 0.42} Q${w * 0.5} ${hh * 0.3} ${w * 0.7} ${hh * 0.42} L${w * 0.86} ${hh * 0.74} L${w * 0.62} ${hh * 0.6} L${w * 0.5} ${hh * 0.76} L${w * 0.4} ${hh * 0.58} L${w * 0.16} ${hh * 0.74}Z" fill="#8A3F20" opacity=".5"/><path d="M0 ${hh * 0.9} Q${w * 0.3} ${hh * 0.8} ${w * 0.6} ${hh * 0.88} T${w} ${hh * 0.84} V${hh} H0Z" fill="#C6612B" opacity=".55"/>
+    <ellipse cx="${w * 0.5}" cy="${hh * 0.375}" rx="${w * 0.15}" ry="${hh * 0.03}" fill="#3A1A18" stroke="${INK}" stroke-width="3"/>
     <path d="M${w * 0.34} ${hh * 0.5} L${w * 0.3} ${hh * 0.74} M${w * 0.5} ${hh * 0.4} L${w * 0.5} ${hh * 0.76} M${w * 0.66} ${hh * 0.5} L${w * 0.7} ${hh * 0.74}" stroke="#FFB36B" stroke-width="3" opacity=".35"/>
     <path d="M${w * 0.8} ${hh * 0.85} L${w * 0.84} ${hh * 0.76} L${w * 0.87} ${hh * 0.82} L${w * 0.9} ${hh * 0.72} L${w * 0.95} ${hh * 0.85}Z" fill="#8A5A44" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><text x="${w * 0.9}" y="${hh * 0.9}" font-family="Orbitron, sans-serif" font-weight="700" font-size="18" text-anchor="middle" fill="#F4E9CE">Everest</text></svg>` });
 }
@@ -90,7 +90,7 @@ export const PANEL_COUNT = Object.fromEntries(Object.entries(R).map(([k, v]) => 
 export function panelScene(chapter, index, w, hh, dpr = 1) {
   const el = dom('div', { class: 'panelscene', style: { position: 'absolute', inset: 0, overflow: 'hidden' } }); const m = Math.min(w, hh);
   const recipe = R[chapter][index];
-  const ctx = { el, w, hh, m, room: (ch, who, crewWho) => { const r = roomScene({ chapter: ch, w, h: hh, mode: 'lit', who, pipState: who.audrey ? 'idle' : false, dpr, crewWho }); el.append(r.el); } };
+  const ctx = { el, w, hh, m, room: (ch, who, crewWho, bigWindow) => { const r = roomScene({ chapter: ch, w, h: hh, mode: 'lit', who, pipState: who.audrey ? 'idle' : false, dpr, crewWho, bigWindow }); el.append(r.el); } };
   const roomPanel = Boolean(recipe.room);
   if (!roomPanel) spaceLayer(el, w, hh, chapter, 21 + index);
   recipe(ctx);

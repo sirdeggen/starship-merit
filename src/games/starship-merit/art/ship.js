@@ -8,10 +8,10 @@ export function horizon({ windows = 'lit', glow = true, uid = `h${n++}` } = {}) 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 190" class="ship" aria-hidden="true" focusable="false"><defs>
     <linearGradient id="${uid}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFBEC"/><stop offset=".45" stop-color="#F4E9CE"/><stop offset="1" stop-color="#C9B98C"/></linearGradient>
     <linearGradient id="${uid}o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFA35C"/><stop offset=".5" stop-color="#FF6A1F"/><stop offset="1" stop-color="#C9460A"/></linearGradient>
-    <radialGradient id="${uid}g" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#8CF3FF" stop-opacity=".95"/><stop offset=".4" stop-color="#2FD3E6" stop-opacity=".5"/><stop offset="1" stop-color="#2FD3E6" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${uid}t" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2FD3E6" stop-opacity="0"/><stop offset="1" stop-color="#8CF3FF" stop-opacity=".9"/></linearGradient><radialGradient id="${uid}g" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#8CF3FF" stop-opacity=".95"/><stop offset=".4" stop-color="#2FD3E6" stop-opacity=".5"/><stop offset="1" stop-color="#2FD3E6" stop-opacity="0"/></radialGradient>
     <linearGradient id="${uid}c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8CF3FF"/><stop offset="1" stop-color="#0E8FA3"/></linearGradient>
     <clipPath id="${uid}h"><path d="M44 52 C190 22 430 26 560 64 Q624 84 626 96 Q624 108 560 128 C430 166 190 170 44 140 Q18 118 18 96 Q18 74 44 52Z"/></clipPath></defs>
-    ${glow ? `<ellipse cx="6" cy="96" rx="92" ry="48" fill="url(#${uid}g)"/><path d="M-70 96 L18 80 L18 112Z" fill="#8CF3FF" opacity=".28"/>` : ''}
+    ${glow ? `<ellipse cx="6" cy="96" rx="92" ry="48" fill="url(#${uid}g)"/><path d="M-190 96 L18 82 L18 110Z" fill="url(#${uid}t)" opacity=".75"/>` : ''}
     <path d="M70 58 L16 4 L128 44Z" fill="url(#${uid}o)" stroke="${INK}" stroke-width="3.4" stroke-linejoin="round"/><path d="M70 134 L16 188 L128 148Z" fill="url(#${uid}o)" stroke="${INK}" stroke-width="3.4" stroke-linejoin="round"/>
     <path d="M24 78 H8 L2 96 L8 114 H24Z" fill="#26325F" stroke="${INK}" stroke-width="3.4" stroke-linejoin="round"/><path d="M8 82 H20 M8 110 H20" stroke="#6A7AB0" stroke-width="2.4" stroke-linecap="round"/>
     <path d="M44 52 C190 22 430 26 560 64 Q624 84 626 96 Q624 108 560 128 C430 166 190 170 44 140 Q18 118 18 96 Q18 74 44 52Z" fill="url(#${uid}a)" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>

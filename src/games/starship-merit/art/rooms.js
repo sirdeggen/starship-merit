@@ -99,12 +99,12 @@ const ITEMS = {
 /**
  * The scene. opts: { chapter, w, h, mode: 'lit' | 'night' | 'dust', done: Set of solved puzzle ids, flags: { drip, dew, ... }, dim: 0..1, who: { crew: state, audrey: state }, pip: state | false }
  */
-export function roomScene({ chapter, w, h, crewWho, lift = 0, calm = false, mode = 'lit', done = new Set(), flags = {}, dim = 0, who = {}, pipState = false, dpr = 1, seed = 5 }) {
+export function roomScene({ chapter, w, h, crewWho, bigWindow = false, lift = 0, calm = false, mode = 'lit', done = new Set(), flags = {}, dim = 0, who = {}, pipState = false, dpr = 1, seed = 5 }) {
   const L = LIGHT[chapter]; const land = w > h; const id = `r${uid++}`; const night = mode === 'night'; const dust = mode === 'dust';
   const el = dom('div', { class: `room ${mode}`, style: { position: 'absolute', inset: 0, overflow: 'hidden' } });
   const bg = dom('div', { style: { position: 'absolute', inset: 0 } }); el.append(bg);
   spaceBackdrop(bg, { seed, w, h, sky: L.wall, dpr, density: 0.2, drift: false });
-  const win = chapter === 'rings' ? (land ? [w * 0.07, h * 0.1, w * 0.6, h * 0.46] : [w * 0.07, h * 0.05, w * 0.86, h * 0.34]) : land ? [w * 0.1, h * 0.12, w * 0.5, h * 0.4] : [w * 0.1, h * 0.06, w * 0.8, h * 0.3];
+  const win = chapter === 'rings' || bigWindow ? (land ? [w * 0.07, h * 0.1, w * 0.6, h * 0.46] : [w * 0.07, h * 0.05, w * 0.86, h * 0.34]) : land ? [w * 0.1, h * 0.12, w * 0.5, h * 0.4] : [w * 0.1, h * 0.06, w * 0.8, h * 0.3];
   const floorY = land ? h * 0.76 : h * 0.72; const bandY = floorY - 4; const u = Math.min(w, h) * (land ? 0.1 : 0.095);
   const spots = {}; let items = '';
   const put = (kind, x, y, o = {}, name = null, sc = 1) => { const [svg, box] = ITEMS[kind](u * sc, o); items += `<ellipse cx="${x}" cy="${y + 4}" rx="${box[2] * 0.5}" ry="${u * 0.14}" fill="rgba(0,0,0,.35)"/><g transform="translate(${x} ${y})" class="item item-${kind}">${svg}</g>`; if (name) spots[name] = [x + box[0], y + box[1], box[2], box[3]]; };

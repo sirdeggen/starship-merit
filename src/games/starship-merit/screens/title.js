@@ -56,7 +56,7 @@ export function titleScreen(env) {
     const sat = land ? { x: 690, y: 330, d: 500 } : { x: 470, y: 520, d: 470 };
     cv.dataset.sat = JSON.stringify({ ...sat, s, dpr });
     paintSaturn(sat, s, dpr);
-    art.append(h('div', { class: 'abs decals', style: { left: 0, top: 0, width: px(W0), height: px(H0), opacity: 0.18 }, html: `<svg viewBox="0 0 ${W0} ${H0}" width="${W0}" height="${H0}" aria-hidden="true"><g fill="none" stroke="#F4E9CE" stroke-width="2"><ellipse cx="${land ? 190 : 560}" cy="${land ? 560 : 330}" rx="70" ry="26" transform="rotate(-24 ${land ? 190 : 560} ${land ? 560 : 330})"/><ellipse cx="${land ? 190 : 560}" cy="${land ? 560 : 330}" rx="70" ry="26" transform="rotate(36 ${land ? 190 : 560} ${land ? 560 : 330})"/><path d="M${land ? 60 : 40} ${land ? 380 : 440} Q${land ? 300 : 300} ${land ? 330 : 380} ${land ? 420 : 520} ${land ? 400 : 520}" stroke-dasharray="3 12" stroke-linecap="round"/></g><g fill="#F4E9CE"><path d="M${land ? 330 : 380} ${land ? 360 : 380} l4 11 11 4 -11 4 -4 11 -4 -11 -11 -4 11 -4Z"/><path d="M${land ? 960 : 700} ${land ? 560 : 330} l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z"/></g></svg>` }));
+    art.append(h('div', { class: 'abs decals', style: { left: 0, top: 0, width: px(W0), height: px(H0), opacity: 0.18 }, html: `<svg viewBox="0 0 ${W0} ${H0}" width="${W0}" height="${H0}" aria-hidden="true"><g fill="none" stroke="#F4E9CE" stroke-width="2"><ellipse cx="${land ? 880 : 640}" cy="${land ? 130 : 130}" rx="60" ry="22" transform="rotate(-24 ${land ? 880 : 640} 130)"/><ellipse cx="${land ? 880 : 640}" cy="130" rx="60" ry="22" transform="rotate(36 ${land ? 880 : 640} 130)"/><path d="M${land ? 60 : 40} ${land ? 380 : 440} Q${land ? 300 : 300} ${land ? 330 : 380} ${land ? 420 : 520} ${land ? 400 : 520}" stroke-dasharray="3 12" stroke-linecap="round"/></g><g fill="#F4E9CE"><path d="M${land ? 330 : 380} ${land ? 360 : 380} l4 11 11 4 -11 4 -4 11 -4 -11 -11 -4 11 -4Z"/><path d="M${land ? 960 : 700} ${land ? 560 : 330} l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z"/></g></svg>` }));
     // Horizon crossing in front of Saturn
     const hz = land ? { x: 396, y: 372, w: 620, rot: -8 } : { x: 90, y: 600, w: 640, rot: -7 };
     art.append(h('div', { class: 'abs ship-wrap', style: { left: px(hz.x), top: px(hz.y), width: px(hz.w), transform: `rotate(${hz.rot}deg)`, filter: 'drop-shadow(0 18px 24px rgba(0,0,0,.55))' }, html: horizon() }));
@@ -94,8 +94,8 @@ export function titleScreen(env) {
   function paintSaturn(sat, s, dpr) {
     if (!canvasCtx) return;
     const g = canvasCtx; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, g.canvas.width, g.canvas.height); g.setTransform(s * dpr, 0, 0, s * dpr, 0, 0);
-    drawPlanet(g, 'saturn', sat.x, sat.y, sat.d, { sun: [-0.62, 0.5, 0.6], tilt: 15, roll: -17, spin, dpr: s * dpr });
-    drawPlanet(g, 'titan', sat.x + (sat.d > 480 ? -250 : -190), sat.y + sat.d * 0.62, sat.d * 0.075, { sun: [-0.62, 0.5, 0.6], tilt: 0, spin: 0, dpr: s * dpr });
+    drawPlanet(g, 'saturn', sat.x, sat.y, sat.d, { sun: [-0.86, 0.42, 0.3], tilt: 15, roll: -17, spin, dpr: s * dpr });
+    drawPlanet(g, 'titan', sat.x + (sat.d > 480 ? -250 : -190), sat.y + sat.d * 0.62, sat.d * 0.075, { sun: [-0.86, 0.42, 0.3], tilt: 0, spin: 0, dpr: s * dpr });
   }
   function tick() {
     if (dead || env.reduced || document.hidden) return;
