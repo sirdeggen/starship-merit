@@ -5,6 +5,7 @@ import { createSpeech } from './speech.js';
 import { createSounds } from './sounds.js';
 import { loadSave, writeSave, freshSave, hasProgress, SAVE_KEY } from './save.js';
 import { h } from './ui.js';
+import { icon } from './icons.js';
 import { SCREENS } from './screens/index.js';
 import { installTestHook } from './testhook.js';
 import { flow } from './flow.js';
@@ -22,10 +23,10 @@ export function mount(root, { audio, onHome }) {
   let saveTimer = 0;
   env.update = (fn, { now = true } = {}) => { fn(env.S); env.saved = false; if (now) env.flush(); else { clearTimeout(saveTimer); saveTimer = setTimeout(env.flush, 250); } };
   env.flush = () => { clearTimeout(saveTimer); writeSave(env.S); env.saved = true; };
-  env.reset = () => { const keep = { settings: env.S.settings, shelf: env.S.free.shelf }; env.S = freshSave(); env.S.settings = keep.settings; env.S.free.shelf = keep.shelf; env.flush(); };
-  env.say = (line) => { if (env.S.settings.voice) { try { speech.speak(line); } catch { /* voice never stops the game */ } } };
+  env.reset = () => { const keep = { settings: env.S.settings, shelf: env.S.free.shelf, sketch: env.S.free.sketch }; env.S = freshSave(); env.S.settings = keep.settings; env.S.free.shelf = keep.shelf; env.S.free.sketch = keep.sketch; env.flush(); };
+  env.say = (line) => { if (env.S.settings.voice && env.S.settings.sound) { try { speech.speak(line); } catch { /* voice never stops the game */ } } };
   env.hush = () => speech.cancel();
-  env.setSound = (on) => { env.update((s) => { s.settings.sound = on; }); sounds.setEnabled(on); env.bedOn = false; env.soundKey?.setAttribute('aria-label', on ? 'Sound on' : 'Sound off'); env.go(env.screen.name, env.screen.props, { instant: true }); };
+  env.setSound = (on) => { env.update((s) => { s.settings.sound = on; }); sounds.setEnabled(on); env.bedOn = false; if (!on) env.hush(); const k = env.soundKey; if (k?.isConnected) { k.setAttribute('aria-label', on ? 'Sound on' : 'Sound off'); const lens = k.querySelector('.lens'); if (lens) lens.innerHTML = icon(on ? 'sound' : 'soundOff', 34); } };
   sounds.setEnabled(env.S.settings.sound);
   flow(env);
 
