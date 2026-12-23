@@ -48,7 +48,7 @@ export function openBook(env) {
       book.append(pg);
     }
     veil.append(book);
-    const tabs = ['log', 'facts'].map((t) => h('button', { type: 'button', class: `btab${tab === t ? ' on' : ''}`, 'data-rect': `tab:${t}`, 'aria-label': t === 'log' ? 'Log entries' : 'Discoveries', onpointerdown: (e) => { e.preventDefault(); tab = t; page = 0; build(); } }, t === 'log' ? 'LOG' : 'FACTS')); tabs.forEach((t, i) => { t.style.left = px(bx + 24 + i * 120); t.style.top = px(by - 44); veil.append(t); });
+    const tabs = ['log', 'facts'].map((t) => h('button', { type: 'button', class: `btab${tab === t ? ' on' : ''}`, 'data-rect': `tab:${t}`, 'aria-label': t === 'log' ? 'Log entries' : 'Discoveries', onpointerdown: (e) => { e.preventDefault(); tab = t; page = 0; build(); } }, t === 'log' ? 'LOG' : 'FACTS')); tabs.forEach((t, i) => { t.style.left = px(Math.max(bx + 24, 14 + inset.left + 100) + i * (w < 520 ? 100 : 120)); t.style.top = px(by - 44); if (w < 520) t.style.width = px(94); veil.append(t); });
     const back = key({ name: 'bookBack', label: 'BACK', icon: 'back', size: 72, aria: 'Close the log book', onPress: close }); back.style.left = `${w - 10 - inset.right - 80}px`; back.style.top = '10px';
     const prev = key({ name: 'prevPage', label: 'PAGE', icon: 'prev', size: 72, aria: 'Page back', quiet: page === 0, onPress: () => { if (page > 0) { page--; build(); } } }); const next = key({ name: 'nextPage', label: 'PAGE', icon: 'next', size: 72, aria: 'Page forward', quiet: page >= maxPage, onPress: () => { if (page < maxPage) { page++; build(); } } });
     prev.style.left = `${bx}px`; next.style.left = `${bx + bw - 72}px`; prev.style.top = next.style.top = `${hh - 124 - inset.bottom}px`;

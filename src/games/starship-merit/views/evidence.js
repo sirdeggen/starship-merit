@@ -61,15 +61,17 @@ export function createView(ctx) {
   function layout(w, hh) { W = w; H = hh; draw(); }
   function chipFor(s) { const c = chips[s.id]; if (!c) return ''; return Object.entries(c).map(([k, v]) => `<i class="chip ${v ? 'yes' : 'no'}">${WORD[k][v ? 0 : 1]}</i>`).join(''); }
   function draw() {
-    el.replaceChildren(); const land = W > H; const top = 14; const toolH = land ? 150 : 130; const binH = land ? 170 : 160; const toolW = Math.min(220, (W - 40 - (mystery && land ? 214 : 0)) / 3 - 12);
+    el.replaceChildren(); const land = W > H; const top = 20; const toolH = land ? 124 : 118; const binH = land ? 150 : 150; const toolW = Math.min(220, (W - 40 - (mystery && land ? 214 : 0)) / 3 - 12);
+    el.append(h('div', { class: 'tstrip', style: { left: '8px', top: px(top - 12), width: px(3 * toolW + 2 * 14 + 24), height: px(toolH + 24) } }));
     ['tank', 'heat', 'magnet'].forEach((t, i) => { const b = h('button', { type: 'button', class: `tool${testing === t ? ' on' : ''}${hintOn?.tool === t ? ' hint' : ''}`, 'data-rect': `tool:${t}`, 'aria-label': NAMES[t], style: { left: px(20 + i * (toolW + 14)), top: px(top), width: px(toolW), height: px(toolH) }, html: `${toolSvg(t)}<span class="tname">${t === 'tank' ? 'FLOATS?' : t === 'heat' ? 'MELTS?' : 'STICKS?'}</span>` });
       b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (sel) runTest(sel, t); else { ctx.plate(null); ctx.sfx('back'); } }); el.append(b); });
     if (mystery) { const rw = land ? 200 : W - 40; const cards = h('div', { class: 'rules', style: { left: px(land ? W - rw - 14 : 20), top: px(land ? top : top + toolH + 8), width: px(rw) } }, h('b', {}, 'THE RULE IS...'));
       ['floats', 'melts', 'magnet'].forEach((t) => { const b = h('button', { type: 'button', class: `rulecard${rule === t ? ' set' : ''}`, 'data-rect': `rule:${t}`, 'aria-label': `The rule is: ${WORD[t][0]}` }, WORD[t][0].toUpperCase()); b.addEventListener('pointerdown', (e) => { e.preventDefault(); pickRule(t); }); cards.append(b); }); el.append(cards); }
     // the tray of samples to work on
     const pool = mystery ? P.samples.filter((s) => !bins[s.id]) : P.samples.filter((s) => !bins[s.id]);
-    const trayTop = top + toolH + (mystery && !land ? 100 : 20); const trayH = H - trayTop - binH - 14; const sz = Math.min(96, Math.max(60, trayH / 2.4)); const per = Math.max(2, Math.floor((W - 40) / (sz + 22)));
-    const tray = h('div', { class: 'samples', style: { left: '16px', top: px(trayTop), width: px(W - 32), height: px(trayH) } });
+    const trayTop = top + toolH + (mystery && !land ? 100 : 20); const trayH = H - trayTop - binH - 14; const availW = W - 32 - (mystery && land ? 214 : 0); let sz = 104; let per = 2;
+    for (; sz >= 56; sz -= 4) { per = Math.max(2, Math.floor((availW - 8) / (sz + 22))); if (Math.ceil(Math.max(1, pool.length) / per) * (sz + 36) + 8 <= trayH) break; }
+    const tray = h('div', { class: 'samples', style: { left: '16px', top: px(trayTop), width: px(availW), height: px(trayH) } });
     pool.forEach((s, i) => tray.append(sampleEl(s, sz, 12 + (i % per) * (sz + 22), 8 + Math.floor(i / per) * (sz + 40))));
     el.append(tray);
     // bins
@@ -79,7 +81,7 @@ export function createView(ctx) {
       const grid = h('div', { class: 'bgrid' }); inb.forEach((s) => grid.append(sampleEl(s, Math.min(64, bw / 4.2), 0, 0, true))); bx.append(grid);
       bx.addEventListener('pointerdown', (e) => { if (e.target.closest('.sample')) return; e.preventDefault(); if (sel) placeInto(sel, b); }); el.append(bx); });
   }
-  const ruleCard = (b) => { const rows = [['floats', b === 'ice' ? 1 : null], ['melts', b === 'ice' ? 1 : null], ['sticks', b === 'iron' ? 1 : null]]; return `<span class="rows">${rows.map(([t, on]) => `<em>${t}: ${on ? 'yes' : 'no'}</em>`).join('')}</span>`; };
+  const ruleCard = (b) => { const rows = [['floats', b === 'ice' ? 1 : null], ['melts', b === 'ice' ? 1 : null], ['sticks', b === 'iron' ? 1 : null]]; return `<span class="rows">${rows.map(([t, on]) => `<em class="${on ? 'y' : 'n'}">${t}: ${on ? 'yes' : 'no'}</em>`).join('')}</span>`; };
   function sampleEl(s, sz, x, y, inBin) {
     const b = h('button', { type: 'button', class: `sample${sel === s.id ? ' sel' : ''}${hintOn?.sample === s.id ? ' hint' : ''}`, 'data-rect': `sample:${s.id}`, 'aria-label': `${s.color} ${s.shape}${chips[s.id] ? ', tested' : ', not tested'}`, style: inBin ? { position: 'relative' } : { left: px(x), top: px(y), width: px(sz + 10) }, html: `${lump(s.shape, s.color, sz)}<span class="chips">${chipFor(s)}</span>` });
     b.addEventListener('pointerdown', (e) => startDrag(e, s)); return b;

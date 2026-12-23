@@ -283,7 +283,7 @@ export const CHAPTERS = {
         h1: 'Dip, warm, and try the magnet on one sample.',
         h2: { who: 'mia', text: 'Ice floats and melts. Iron sticks to the magnet.' },
         solved: 'Every sample sits in its proper tray.',
-        facts: [{ who: 'mia', text: 'Saturn\'s rings are mostly water ice.' }, { who: 'mia', text: 'Ice floats, rock sinks, and iron sticks to a magnet.' }],
+        facts: [{ who: 'mia', text: 'Saturn\'s rings are mostly water ice.' }, { who: 'mia', text: 'Ice floats. Most rock sinks. Iron sticks to a magnet.' }],
         log: { who: 'audrey', text: 'I sorted six samples by tests, not looks.' },
       },
       'falling-around': {
@@ -372,7 +372,6 @@ export const STAMPS = {
   ask: 'Whose name goes on this page?',
   blank: 'The stamp is still blank.',
   inked: { who: 'narrator', text: 'Stamped. Their name is in the log.' },
-  late: { who: 'narrator', text: '{name}\'s stamp is still blank on these jobs.' },
 };
 
 export const ENDING = [
@@ -401,7 +400,7 @@ export const GROWNUPS = {
   ask: 'Why does the Moon change shape if the Sun always lights half of it?',
   away: 'Put a lamp on a table, stand a ball in front, and walk round it, watching the lit half.',
   honesty: 'The log never scolds. If a night round was signed without checking, the story finds it kindly, and she can cross out the line and write what really happened.',
-  credits: 'Words, drawings and sounds were made for this game. Fonts: Orbitron and Space Grotesk, SIL Open Font Licence. Planet facts checked against NASA sources.',
+  credits: 'Words, drawings and sounds were made for this game. Fonts: Orbitron and Space Grotesk, SIL Open Font Licence. Planet sizes and distances are rounded from published NASA figures.',
 };
 
 export const HALL = [
