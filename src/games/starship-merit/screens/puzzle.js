@@ -34,7 +34,7 @@ export const lineCount = (strings, plateW) => {
 export function puzzleScreen(env, { id }) {
   const P = PUZ[id]; const cid = chapterOfPuzzle(id); const crew = crewOf(cid); const story = storyOf(id); const strings = plateStrings(id);
   const el = h('div', { class: `screen puzzle fam-${P.family}` });
-  const cur = env.S.current?.id === id ? env.S.current : null;
+  const draft = env.S.drafts?.[id]; const cur = env.S.current?.id === id ? env.S.current : draft ? { id, round: draft.round, state: draft.state } : null;
   let round = cur?.round || 0; let done = false; let helped = new Set(env.S.solved[id]?.helped || []); let rung = 0; let idleAt = performance.now(); let idleCount = 0; let lastIdle = -1e9;
   let plateLine = null; let plateKind = 'prompt'; let view = null; let L = null; let dead = false; let moves = 0; let audreyState = 'idle'; let busy = false;
   env.mode = null; env.moves = 0;
@@ -49,10 +49,10 @@ export function puzzleScreen(env, { id }) {
     moveMade() { moves++; env.moves++; touch(); },
     acted() { touch(); rung = 0; clearPip(); },
     helped(w) { helped.add(w); },
-    save(state, extra = {}) { if (done) return; env.update((s) => { s.current = { id, round, state }; s.started = true; Object.assign(s.current, extra); }); },
+    save(state, extra = {}) { if (done) return; env.update((s) => { s.current = { id, round, state }; s.started = true; Object.assign(s.current, extra); (s.drafts ||= {})[id] = { round, state }; }); },
     solved(made) { solve(made); },
     setAudrey(st) { setAudrey(st); },
-    setRound(r) { round = r; renderPlate(); env.update((s) => { if (s.current?.id === id) s.current.round = r; }); },
+    setRound(r) { round = r; renderPlate(); env.update((s) => { if (s.current?.id === id) s.current.round = r; if (s.drafts?.[id]) s.drafts[id].round = r; }); },
     placeNote: (k, vars) => ctx.plate(fill(NOTES[k], vars), 'note'),
     env, crew,
   };
@@ -147,7 +147,7 @@ export function puzzleScreen(env, { id }) {
       if (!prev || replace || !prev.made) s.solved[id] = { made, helped: [...new Set([...(prev?.helped || []), ...helped])] }; else s.solved[id].helped = [...new Set([...prev.helped, ...helped])];
       if (!s.log.some((e) => e.k === 'puzzle' && e.id === id)) s.log.push({ k: 'puzzle', id });
       for (const f of factsNow) if (!s.facts.includes(f.key)) s.facts.push(f.key);
-      s.chapter = Math.max(s.chapter, chapterRow(cid) ? chapterRow(cid).n : 1); s.current = null; s.started = true;
+      s.chapter = Math.max(s.chapter, chapterRow(cid) ? chapterRow(cid).n : 1); s.current = null; if (s.drafts) delete s.drafts[id]; s.started = true;
     });
     ctx.sfx('solved', cid); setAudrey('glad'); void first;
     const sol = (id === 'two-lamps' ? (made?.dim ? story.solvedDim : story.solvedBright) : story.solvedStages ? story.solvedStages.at(-1) : story.solved) || story.solved;
@@ -191,7 +191,7 @@ export function puzzleScreen(env, { id }) {
   layout(); placeLamps();
   if (cur?.state) view.restore(cur.state);
   if (cur && cur.round) ctx.setRound(cur.round);
-  if (!cur) env.update((s) => { s.current = { id, round: 0, state: null }; s.started = true; });
+  if (!cur || env.S.current?.id !== id) env.update((s) => { s.current = { id, round: cur?.round || 0, state: cur?.state || null }; s.started = true; });
   if (!hellos.has(id) && !env.S.solved[id] && !cur?.state) { hellos.add(id); env.say(story.hello); }
   else env.say(currentPrompt());
   setTimeout(idleLoop, 1500);

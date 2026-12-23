@@ -19,7 +19,7 @@ const uniq = (a) => [...new Set(a)];
 
 export function freshSave() {
   return {
-    v: VERSION, started: false, chapter: 1, solved: {}, stamps: {}, rounds: {}, facts: [], log: [], current: null, pending: null,
+    v: VERSION, started: false, chapter: 1, solved: {}, stamps: {}, rounds: {}, facts: [], log: [], current: null, drafts: {}, pending: null,
     free: { sketch: { star: 0, worlds: [] }, shelf: [] }, settings: { sound: true, voice: true }, seen: { intros: [], hall: false }, legacy: null,
   };
 }
@@ -113,6 +113,7 @@ export function cleanV3(raw) {
     if (round) out.current = { id: c.id, round: 0, state: plain(c.state) ? { phase: ['tabs', 'card', 'again', 'mend'].includes(c.state.phase) ? c.state.phase : 'tabs', checked: uniq(list(c.state.checked, 3).map((x) => str(x, 8))), signedPending: Boolean(c.state.signedPending) } : null };
     else if (PUZZLE_IDS.includes(c.id)) out.current = { id: c.id, round: int(c.round, 0, 9, 0), state: cleanState(c.id, c.state) };
   }
+  if (plain(raw.drafts)) for (const [id, d] of Object.entries(raw.drafts).slice(0, 20)) if (PUZZLE_IDS.includes(id) && plain(d) && !out.solved[id]) { const st = cleanState(id, d.state); if (st) out.drafts[id] = { round: int(d.round, 0, 9, 0), state: st }; }
   if (plain(raw.pending) && raw.pending.kind === 'fallout' && CHAPTER_IDS.includes(raw.pending.chapter)) out.pending = { kind: 'fallout', chapter: raw.pending.chapter };
   if (plain(raw.free)) {
     out.free.sketch = plain(raw.free.sketch) ? { star: int(raw.free.sketch.star, 0, 3, 0), worlds: cleanWorlds(raw.free.sketch.worlds) } : out.free.sketch;
@@ -166,7 +167,7 @@ export const solvedIn = (s, ch) => chapterRow(ch).puzzles.filter((p) => s.solved
 
 /** Continue is offered when a started save has progress of any kind. */
 export function hasProgress(s) {
-  return Boolean(s.started && (Object.keys(s.solved).length || Object.keys(s.rounds).length || s.current || s.pending || s.legacy));
+  return Boolean(s.started && (Object.keys(s.solved).length || Object.keys(s.rounds).length || s.current || s.pending || s.legacy || s.seen?.intros?.length));
 }
 
 /** The first puzzle of a chapter she has not solved, or null. */
