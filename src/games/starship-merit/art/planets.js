@@ -38,7 +38,7 @@ void main() {
   vec3 a = texture2D(map, uv).rgb;
   if (hasClouds > 0.5) { float c = texture2D(clouds, uv + vec2(cloudShift, 0.0)).r; a = mix(a, vec3(1.0), c * 0.85); }
   float limb = 0.55 + 0.45 * pow(max(nv.z, 0.0), 0.6);
-  vec3 lit = a * (0.07 + 1.12 * max(d, 0.0)) * limb;
+  vec3 lit = a * (0.07 + 1.3 * max(d, 0.0)) * limb;
   vec3 dark = a * vec3(0.05, 0.07, 0.16) + hasLights * texture2D(lights, uv).rgb * (1.0 - day);
   vec3 col = mix(dark, lit, day);
   if (ringShadow > 0.5 && s.y != 0.0) { vec3 p = normalize(vP); float t = -p.y / s.y; if (t > 0.0) { vec3 hit = p + t * s; float r = length(hit.xz); col *= 1.0 - 0.55 * ringAlpha(r); } }

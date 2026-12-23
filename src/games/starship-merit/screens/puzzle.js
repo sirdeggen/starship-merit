@@ -91,7 +91,7 @@ export function puzzleScreen(env, { id }) {
     const { w, h: hh, inset } = env.size(); const land = w > hh;
     const first = consoleLayout(w, hh, { lines: 2, needH: 0, inset }); const lines = lineCount(strings, first.plate[2]);
     L = consoleLayout(w, hh, { lines, needH: view ? view.needH(!land) : 380, inset });
-    bg.replaceChildren(roomScene({ chapter: cid, w, h: hh, mode: 'lit', dim: 0.5, dpr: env.dpr, seed: 3 }).el);
+    bg.replaceChildren(roomScene({ chapter: cid, w, h: hh, mode: 'lit', calm: true, dim: 0.4, dpr: env.dpr, seed: 3 }).el);
     place(strip, [0, 0, w, 112 + inset.top]); place(plateEl, L.plate); place(boardEl, L.board);
     place(audreyEl, L.audrey); setAudrey(audreyState);
     place(bustEl, L.bust); bustEl.innerHTML = bust(crew, 'idle');

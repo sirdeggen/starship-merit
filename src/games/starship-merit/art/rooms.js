@@ -80,7 +80,7 @@ const ITEMS = {
 /**
  * The scene. opts: { chapter, w, h, mode: 'lit' | 'night' | 'dust', done: Set of solved puzzle ids, flags: { drip, dew, ... }, dim: 0..1, who: { crew: state, audrey: state }, pip: state | false }
  */
-export function roomScene({ chapter, w, h, crewWho, mode = 'lit', done = new Set(), flags = {}, dim = 0, who = {}, pipState = false, dpr = 1, seed = 5 }) {
+export function roomScene({ chapter, w, h, crewWho, calm = false, mode = 'lit', done = new Set(), flags = {}, dim = 0, who = {}, pipState = false, dpr = 1, seed = 5 }) {
   const L = LIGHT[chapter]; const land = w > h; const id = `r${uid++}`; const night = mode === 'night'; const dust = mode === 'dust';
   const el = dom('div', { class: `room ${mode}`, style: { position: 'absolute', inset: 0, overflow: 'hidden' } });
   const bg = dom('div', { style: { position: 'absolute', inset: 0 } }); el.append(bg);
@@ -143,7 +143,7 @@ export function roomScene({ chapter, w, h, crewWho, mode = 'lit', done = new Set
     ${bolts(wx, wy + wh + 30, ww, 9)}
     <path d="M0 ${floorY} H${w} V${h} H0Z" fill="url(#${id}f)" stroke="${INK}" stroke-width="4"/>${Array.from({ length: 12 }, (_, i) => `<path d="M${w * (i / 11)} ${floorY} L${w * 0.5 + (w * (i / 11) - w * 0.5) * 2.6} ${h}" stroke="#3A4C94" stroke-width="2" opacity=".55"/>`).join('')}
     <path d="M0 ${floorY + (h - floorY) * 0.28} H${w}" stroke="#FF6A1F" stroke-width="5" opacity=".85"/><path d="M0 ${floorY + 3} H${w}" stroke="#F4E9CE" stroke-width="4" opacity=".7"/>
-    ${items}
+    ${calm ? '' : items}
     <rect width="${w}" height="${h}" fill="${tint}"/></svg>`;
   el.append(dom('div', { style: { position: 'absolute', inset: 0 }, html: svg }));
   // key light spilling in from the window

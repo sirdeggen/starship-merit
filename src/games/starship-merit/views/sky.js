@@ -1,0 +1,144 @@
+// Earth, the Moon and the Sun from above the North Pole: three puzzles share this diagram (earth, phases, window).
+import { h, key, px } from '../ui.js';
+import { drawPlanet } from '../art/planets.js';
+import { illum, litSide, skyPicture, clockHour, dist, wrap } from '../rules/sky.js';
+import { storyOf } from '../data.js';
+import { icon } from '../icons.js';
+import { moonSvg, skyWindowSvg } from '../art/moon.js';
+
+const INK = '#0A1030';
+const norm = (a) => ((Math.round(a) % 360) + 360) % 360;
+const ang = (cx, cy, x, y) => norm((Math.atan2(-(y - cy), x - cx) * 180) / Math.PI);
+
+export function createView(ctx) {
+  const P = ctx.puzzle; const fam = P.family; const story = storyOf(ctx.id); const el = h('div', { class: 'skyview' });
+  let phi = P.start.phi ?? 0; let mu = P.start.mu ?? 135; let round = 0; let W = 0; let H = 0; let G = null; let solvedFlag = false; let hintOn = null; const undo = [];
+  const cv = h('canvas', { class: 'skycv', 'aria-hidden': 'true' }); const ov = h('div', { class: 'skyov' }); el.append(cv, ov);
+  const targets = P.targets; const tol = P.tol ?? P.tolPhi;
+  const turnKeys = fam !== 'phases' ? [
+    key({ name: 'turnLater', label: 'TURN', icon: 'turnL', size: 72, aria: 'Turn Earth later', repeat: true, onPress: () => step(15) }),
+    key({ name: 'turnEarlier', label: 'TURN', icon: 'turnR', size: 72, aria: 'Turn Earth earlier', repeat: true, onPress: () => step(-15) }),
+  ] : [];
+  turnKeys.forEach((k) => { k.style.position = 'absolute'; k.style.zIndex = 5; el.append(k); });
+
+  function geo(w, hh) {
+    const land = w > hh; const R = fam === 'earth' ? (land ? Math.min(hh * 0.36, w * 0.24) : Math.min(w * 0.3, hh * 0.27)) : (land ? Math.min(hh * 0.1, 56) : 50);
+    const ringR = fam === 'earth' ? 0 : (land ? Math.min(hh * 0.4, w * 0.19) : Math.min(w * 0.3, hh * 0.19));
+    const cx = fam === 'earth' ? (land ? w * 0.4 : w * 0.5) : (land ? w * (fam === 'window' ? 0.26 : 0.27) : w * 0.5);
+    const cy = fam === 'earth' ? (land ? hh * 0.48 : hh * 0.36) : (land ? hh * 0.5 : (fam === 'window' ? hh * 0.2 : hh * 0.25));
+    G = { land, R, ringR, cx, cy, sx: fam === 'earth' ? w - 64 : cx + ringR + 76, sy: cy };
+    if (fam !== 'earth') G.sx = land ? cx + ringR + 60 : w - 56;
+  }
+  const phiPin = () => phi; // the pin's screen angle is phi (counter-clockwise from the Sun)
+  function dial() { return fam === 'phases' ? mu : phi; }
+
+  function render() {
+    const dpr = ctx.env.dpr; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); Object.assign(cv.style, { width: `${W}px`, height: `${H}px` });
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    // parallel rays from the Sun
+    g.strokeStyle = 'rgba(255,201,60,.22)'; g.lineWidth = 3; for (let k = -3; k <= 3; k++) { g.beginPath(); g.moveTo(G.sx - 30, G.cy + k * G.R * 0.28); g.lineTo(G.cx + G.R * 1.05, G.cy + k * G.R * 0.28); g.stroke(); }
+    if (G.ringR) { g.strokeStyle = 'rgba(244,233,206,.28)'; g.setLineDash([4, 12]); g.lineWidth = 3; g.beginPath(); g.arc(G.cx, G.cy, G.ringR, 0, 7); g.stroke(); g.setLineDash([]); }
+    const earthSpin = (norm(phi) / 360) * -1;
+    drawPlanet(g, 'earth', G.cx, G.cy, G.R * 2, { sun: [1, 0, 0.03], tilt: 90, spin: earthSpin, cloud: -earthSpin * 0.06, dpr });
+    if (fam !== 'earth') { const a = (mu * Math.PI) / 180; const mx = G.cx + Math.cos(a) * G.ringR; const my = G.cy - Math.sin(a) * G.ringR; drawPlanet(g, 'moon', mx, my, 70, { sun: [1, 0, 0.05], tilt: 90, dpr }); G.mx = mx; G.my = my; }
+    sunDraw(g);
+    drawOverlay();
+  }
+  function sunDraw(g) {
+    const r = 46; g.save(); g.translate(G.sx, G.sy);
+    for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; const long = i % 2 === 0; g.beginPath(); g.moveTo(Math.cos(a - 0.12) * r * 0.5, Math.sin(a - 0.12) * r * 0.5); g.lineTo(Math.cos(a) * r * (long ? 1.2 : 0.9), Math.sin(a) * r * (long ? 1.2 : 0.9)); g.lineTo(Math.cos(a + 0.12) * r * 0.5, Math.sin(a + 0.12) * r * 0.5); g.closePath(); g.fillStyle = long ? '#FFC93C' : '#FFA35C'; g.fill(); g.strokeStyle = INK; g.lineWidth = 2; g.stroke(); }
+    g.beginPath(); g.arc(0, 0, r * 0.52, 0, 7); g.fillStyle = '#FFE9BC'; g.fill(); g.lineWidth = 3; g.stroke(); g.beginPath(); g.arc(0, 0, r * 0.4, 0, 7); g.fillStyle = '#FFC93C'; g.fill(); g.restore();
+  }
+
+  function drawOverlay() {
+    ov.replaceChildren();
+    const a = (phiPin() * Math.PI) / 180; const pr = G.R * Math.cos((40 * Math.PI) / 180); const px0 = G.cx + Math.cos(a) * pr; const py0 = G.cy - Math.sin(a) * pr;
+    ov.append(h('div', { class: 'pin', html: `<svg viewBox="0 0 40 48" width="40" height="48" aria-hidden="true"><path d="M8 44 V6" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M8 44 V6" stroke="#F4E9CE" stroke-width="3.4" stroke-linecap="round"/><path d="M10 6 L34 12 L10 22Z" fill="#FF6A1F" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><circle cx="8" cy="44" r="5" fill="#2FD3E6" stroke="${INK}" stroke-width="2.4"/></svg>`, style: { left: px(px0 - 8), top: px(py0 - 44) } }));
+    // grab zones, named for the test hook
+    const e = h('div', { class: 'grab', 'data-rect': 'earth', 'aria-label': 'Earth. Drag round to turn it.', role: 'slider', tabindex: 0, style: { left: px(G.cx - G.R), top: px(G.cy - G.R), width: px(G.R * 2), height: px(G.R * 2), borderRadius: '50%' } }); ov.append(e);
+    if (fam !== 'earth') ov.append(h('div', { class: 'grab', 'data-rect': 'moon', 'aria-label': 'Moon. Drag round Earth to move it.', role: 'slider', tabindex: 0, style: { left: px(G.mx - 42), top: px(G.my - 42), width: '84px', height: '84px', borderRadius: '50%' } }));
+    if (hintOn) ov.append(h('div', { class: 'hintring', style: { left: px(hintOn.x - 46), top: px(hintOn.y - 46), width: '92px', height: '92px' } }));
+    // the window or the porthole
+    if (fam === 'earth') { const ww = 200; const wx = G.land ? 14 : (W - ww) / 2; const wy = G.land ? H - 214 : H - 214;
+      ov.append(h('div', { class: 'skywin', style: { left: px(wx), top: px(wy), width: `${ww}px` }, html: `<div class="clock" aria-label="Clock ${clock()}">${clock()}</div>${skyWindowSvg(phi, null, ww, 150)}` })); }
+    if (fam === 'phases') porthole();
+    if (fam === 'window') windowPanel();
+    // key positions
+    if (turnKeys.length) { const y = fam === 'earth' ? G.cy - 36 : G.cy + G.ringR + 40; const L = fam === 'earth' ? G.cx - G.R - 100 : 14; const Rr = fam === 'earth' ? G.cx + G.R + 28 : 14 + 128;
+      turnKeys[0].style.left = `${L}px`; turnKeys[0].style.top = `${fam === 'earth' ? y : Math.min(H - 110, y)}px`; turnKeys[1].style.left = `${Rr}px`; turnKeys[1].style.top = turnKeys[0].style.top; }
+  }
+  const clock = () => { const hr = Math.round(clockHour(phi)) % 24; return `${hr % 12 === 0 ? 12 : hr % 12}:00 ${hr < 12 ? 'am' : 'pm'}`.replace('12:00 am', '12:00 am'); };
+  function porthole() {
+    const t = targets[round]; const sz = G.land ? 220 : 200; const x = G.land ? W - sz - 24 : (W - sz * 2 - 40) / 2; const y = G.land ? 20 : H - sz - 20;
+    const match = dist(mu, t.mu) <= tol;
+    ov.append(h('div', { class: 'porthole', 'data-rect': 'porthole', style: { left: px(x), top: px(y), width: px(sz), height: px(sz) } }, h('canvas', { width: sz * 2, height: sz * 2, style: { width: '100%', height: '100%', borderRadius: '50%' } })));
+    const c = ov.lastChild.firstChild.getContext('2d'); drawPlanet(c, 'moon', sz, sz, sz * 1.9, { sun: [Math.sin((mu * Math.PI) / 180), 0, -Math.cos((mu * Math.PI) / 180)], tilt: 0, spin: 0.03, dpr: 1 });
+    const cx = G.land ? x : x + sz + 24; const cy = G.land ? y + sz + 30 : y;
+    ov.append(h('div', { class: `tcard${match ? ' ok' : ''}`, style: { left: px(cx), top: px(cy), width: px(G.land ? sz : sz) } }, h('div', { class: 'tmoon', html: moonSvg(46, t.mu) }), h('b', {}, t.name.toUpperCase()), h('span', {}, textOf(story.notes[round]))));
+  }
+  const textOf = (l) => (typeof l === 'string' ? l : l?.text || '');
+  function windowPanel() {
+    const t = targets[round]; const ww = G.land ? 300 : 280; const wh = G.land ? 340 : 300; const x = G.land ? W - ww - 214 - 30 : 14; const y = G.land ? 16 : H - wh - 14;
+    ov.append(h('div', { class: 'skywin big', 'data-rect': 'window', style: { left: px(x), top: px(y), width: px(ww) }, html: `<div class="clock">${clock()}</div>${skyWindowSvg(phi, mu, ww, wh - 50)}` }));
+    const cx = x + ww + 16; const cw = G.land ? 200 : W - ww - 44;
+    const ok = dist(phi, t.phi) <= P.tolPhi && dist(mu, t.mu) <= P.tolMu;
+    ov.append(h('div', { class: `tcard${ok ? ' ok' : ''}`, style: { left: px(cx), top: px(y), width: px(cw) } }, h('div', { class: 'twin', html: skyWindowSvg(t.phi, t.mu, Math.min(cw - 20, 180), 150) }), h('span', {}, t.name)));
+  }
+
+  // ---- input
+  function step(d) { ctx.acted(); undo.push({ phi, mu, round }); phi = norm(phi + d); ctx.sfx('turn'); ctx.moveMade(); afterMove(true); }
+  function afterMove(release) { render(); if (release) judge(); save(); }
+  const save = () => ctx.save({ round, phi, mu });
+  function judge() {
+    if (solvedFlag) return; const t = targets[round];
+    const ok = fam === 'earth' ? dist(phi, t.phi) <= tol : fam === 'phases' ? dist(mu, t.mu) <= tol : (dist(phi, t.phi) <= P.tolPhi && dist(mu, t.mu) <= P.tolMu);
+    if (!ok) return;
+    ctx.sfx('place'); if (round >= targets.length - 1) { solvedFlag = true; ctx.solved(fam === 'earth' ? { phi } : fam === 'phases' ? { mu, mus: targets.map((q) => q.mu) } : { phi, mu }); return; }
+    const line = story.solvedEach?.[round]; round++; ctx.setRound(round); if (line) ctx.plate(line, 'solved'); setTimeout(() => ctx.plate(null), 1800); ctx.env.say(line); hintOn = null; render(); save();
+  }
+  let drag = null;
+  el.addEventListener('pointerdown', (e) => {
+    if (e.target.closest?.('.key') || solvedFlag) return; const b = el.getBoundingClientRect(); const x = e.clientX - b.left; const y = e.clientY - b.top; const dx = x - G.cx; const dy = y - G.cy; const d = Math.hypot(dx, dy);
+    let what = null;
+    if (fam !== 'earth' && Math.hypot(x - G.mx, y - G.my) < 52) what = 'moon'; else if (d < G.R * 1.4 && fam !== 'phases') what = 'earth'; else if (fam === 'phases' && d > G.ringR - 50 && d < G.ringR + 50) what = 'moon'; else if (fam === 'window' && d > G.ringR - 40 && d < G.ringR + 40) what = 'moon'; else if (d < G.R * 1.6) what = 'earth';
+    if (!what) return; e.preventDefault(); ctx.acted(); undo.push({ phi, mu, round });
+    drag = { what, id: e.pointerId, a0: ang(G.cx, G.cy, x, y), phi0: phi, mu0: mu };
+    el.setPointerCapture?.(e.pointerId);
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return; const b = el.getBoundingClientRect(); const a = ang(G.cx, G.cy, e.clientX - b.left, e.clientY - b.top);
+    if (drag.what === 'earth') { const np = norm(drag.phi0 + wrap(a - drag.a0)); if (Math.abs(wrap(np - phi)) >= 1) { if (Math.floor(np / 15) !== Math.floor(phi / 15)) ctx.sfx('turn'); phi = np; render(); } }
+    else { if (Math.abs(wrap(a - mu)) >= 1) { mu = a; ctx.sfx('moon', mu); render(); } }
+  });
+  const end = (e) => { if (!drag || e.pointerId !== drag.id) return; const moved = phi !== drag.phi0 || mu !== drag.mu0; drag = null; if (moved) { ctx.moveMade(); afterMove(true); } };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+
+  // ---- hints
+  const aim = () => { const t = targets[round]; return { phi: t.phi ?? phi, mu: t.mu ?? mu }; };
+  function hint(rung) {
+    const t = aim(); const b = el.getBoundingClientRect();
+    const moonOnly = fam === 'phases' || (fam === 'window' && dist(phi, t.phi) <= P.tolPhi);
+    const target = moonOnly ? { x: G.cx + Math.cos((t.mu * Math.PI) / 180) * G.ringR, y: G.cy - Math.sin((t.mu * Math.PI) / 180) * G.ringR } : { x: G.cx + Math.cos((t.phi * Math.PI) / 180) * G.R * 0.77, y: G.cy - Math.sin((t.phi * Math.PI) / 180) * G.R * 0.77 };
+    const out = { x: b.left + target.x, y: b.top + target.y, vars: {} };
+    if (rung === 0) return out; hintOn = rung >= 1 ? target : null;
+    if (rung === 3) { const t2 = aim(); undo.push({ phi, mu, round }); if (moonOnly) mu = t2.mu; else phi = t2.phi; ctx.acted(); ctx.moveMade(); afterMove(true); hintOn = null; return null; }
+    render(); return out;
+  }
+  function testPlan() {
+    const t = aim(); const steps = []; const need = (fam === 'earth' || fam === 'window') && dist(phi, t.phi) > (P.tol ?? P.tolPhi) - 2; const needMoon = fam !== 'earth' && dist(mu, t.mu) > (P.tol ?? P.tolMu) - 2;
+    const at = (a, r) => [G.cx + Math.cos((a * Math.PI) / 180) * r, G.cy - Math.sin((a * Math.PI) / 180) * r]; const b = el.getBoundingClientRect(); const abs = ([x, y]) => [b.left + x, b.top + y];
+    if (need) steps.push({ type: 'drag', from: abs(at(phi, G.R * 0.7)), to: abs(at(t.phi, G.R * 0.7)), note: 'turn Earth' });
+    if (needMoon) steps.push({ type: 'drag', from: abs([G.mx, G.my]), to: abs(at(t.mu, G.ringR)), note: 'move Moon' });
+    return steps;
+  }
+  function restore(st) { if (!st) return; round = st.round || 0; phi = st.phi ?? phi; mu = st.mu ?? mu; ctx.setRound(round); render(); }
+  const state = () => ({ round, phi, mu });
+  const api = {
+    el, resize(r) { W = r.w; H = r.h; geo(W, H); render(); }, restore, state, hint, testPlan, counted: () => round * 100 + ((targets && 0) || 0), roundIndex: () => round,
+    undo() { const u = undo.pop(); if (!u) return; phi = u.phi; mu = u.mu; round = u.round; ctx.setRound(round); ctx.sfx('back'); render(); save(); },
+    restart() { phi = P.start.phi ?? 0; mu = P.start.mu ?? 135; round = 0; ctx.setRound(0); undo.length = 0; hintOn = null; render(); save(); },
+    needH: (portrait) => (portrait ? (fam === 'earth' ? 500 : 580) : 400),
+  };
+  api.nextStep = () => testPlan()[0] || null;
+  return api;
+}

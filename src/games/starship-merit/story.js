@@ -437,5 +437,7 @@ export const NOTES = {
   orbitLanded: { who: 'narrator', text: 'It landed on Saturn. The tether brings it back.' },
   orbitLost: { who: 'narrator', text: 'It flew away. The tether brings it back.' },
   orbitClose: { who: 'narrator', text: 'Close. Try a little different.' },
+  ruleNo: { who: 'narrator', text: 'That test does not split the trays.' },
+  ruleYes: { who: 'narrator', text: 'That test sorts both trays. Now sort the new ones.' },
   driftNo: { who: 'narrator', text: 'Something is right in the way.' },
 };
