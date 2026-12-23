@@ -44,6 +44,9 @@ const arm = (pts, sleeve, cuff, side = -1) => {
     <path d="M${(mx - 5).toFixed(1)} ${(my - 6).toFixed(1)} q5 -3 9 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>`;
 };
 
+/** The mission patch on an adult's chest: orange disc, cream ring and a star, so the captain's coat reads as a uniform. */
+const patch = (sw) => `<g transform="translate(${100 - sw * 0.5} 182)"><circle r="11" fill="#FF6A1F" stroke="${INK}" stroke-width="2.6"/><circle r="7.4" fill="none" stroke="#F4E9CE" stroke-width="2"/><path d="M0 -5 L1.5 -1.5 L5 -1.2 L2.3 1 L3.1 4.6 L0 2.6 L-3.1 4.6 L-2.3 1 L-5 -1.2 L-1.5 -1.5Z" fill="#FFF6DD"/></g>`;
+
 /** Poses: where the arms go, as offsets from the shoulders. Returns [left, right] point lists (left is the viewer's left). */
 function poseArms(state, y0, sw) {
   const L0 = [100 - sw + 9, y0]; const R0 = [100 + sw - 9, y0];
@@ -117,7 +120,7 @@ export function figure(who, state = 'idle', opts = {}) {
   const walking = state === 'walk';
   const lx = walking ? [86, 68] : [82, 76]; const rx = walking ? [114, 132] : [118, 124]; const rUp = walking ? 12 : 0;
   const torso = `M${100 - sw} 164 Q${100 - sw} 148 82 146 L118 146 Q${100 + sw} 148 ${100 + sw} 164 L${100 + sw - 2} 196 Q${100 + ww} ${waistY - 14} ${100 + ww} ${waistY} Q${100 + hw + 2} ${bot - 22} ${100 + hw} ${bot} Q100 ${bot + 8} ${100 - hw} ${bot} Q${100 - hw - 2} ${bot - 22} ${100 - ww} ${waistY} Q${100 - ww} ${waistY - 14} ${100 - sw + 2} 196Z`;
-  const headT = adult ? 'translate(100 136) scale(.84) translate(-100 -136)' : '';
+  const headT = adult ? 'translate(100 136) scale(.84) translate(-100 -136)' : 'translate(100 136) scale(1.1) translate(-100 -136)';
   const vest = look.vest ? `<g clip-path="url(#${id}c)"><path d="M${100 - sw - 4} 176 L88 164 L97 ${bot + 6} L${100 - hw - 6} ${bot + 6}Z M${100 + sw + 4} 176 L112 164 L103 ${bot + 6} L${100 + hw + 6} ${bot + 6}Z" fill="${look.vest}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><rect x="${100 - sw + 8}" y="${waistY - 6}" width="22" height="26" rx="5" fill="#E8540F" stroke="${INK}" stroke-width="2.4"/><rect x="${100 + sw - 30}" y="${waistY - 6}" width="22" height="26" rx="5" fill="#E8540F" stroke="${INK}" stroke-width="2.4"/><path d="M100 150 V${bot}" stroke="${INK}" stroke-width="2.6"/><path d="M${100 - sw + 6} 168 L88 160 M${100 + sw - 6} 168 L112 160" stroke="rgba(255,255,255,.6)" stroke-width="4" stroke-linecap="round"/></g>`
     : look.jacket ? `<g clip-path="url(#${id}c)"><path d="M${100 - sw - 4} 150 L88 146 L98 ${bot + 8} L${100 - hw - 6} ${bot + 8}Z M${100 + sw + 4} 150 L112 146 L102 ${bot + 8} L${100 + hw + 6} ${bot + 8}Z" fill="${look.jacket}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M${100 - sw + 8} 170 L90 160" stroke="rgba(160,200,255,.5)" stroke-width="4" stroke-linecap="round"/><circle cx="92" cy="${waistY - 18}" r="3.4" fill="#F4E9CE"/><circle cx="108" cy="${waistY - 18}" r="3.4" fill="#F4E9CE"/></g>` : '';
   const legs = `${leg(id, lx[0], hipY, lx[1], ankleY, adult ? 34 : 30, adult ? 25 : 23, -1)}${leg(id, rx[0], hipY, rx[1], ankleY - rUp, adult ? 34 : 30, adult ? 25 : 23, 1)}`;
@@ -135,7 +138,7 @@ export function figure(who, state = 'idle', opts = {}) {
     <path d="${torso}" fill="url(#${id}t)" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>${vest}
     <path d="${torso}" fill="url(#${id}r)"/>
     <path d="M${100 - sw + 8} 166 Q${100 - sw + 10} 154 84 151" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="4" stroke-linecap="round"/>
-    ${look.jacket || look.vest ? '' : panel}${belt}
+    ${look.jacket || look.vest ? patch(sw) : panel}${belt}
     <rect x="90" y="124" width="20" height="26" rx="8" fill="url(#${id}s)" stroke="${INK}" stroke-width="3"/>${collar}
     ${arm(arms[0], look.sleeve, look.cuff, -1)}${arm(arms[1], look.sleeve, look.cuff, 1)}
     <g transform="${headT}"><circle cx="56" cy="98" r="8" fill="${SKIN}" stroke="${INK}" stroke-width="3"/><circle cx="144" cy="98" r="8" fill="${SKIN}" stroke="${INK}" stroke-width="3"/>
@@ -143,7 +146,7 @@ export function figure(who, state = 'idle', opts = {}) {
     <path d="M58 70 A44 44 0 0 0 58 116" fill="none" stroke="#8CF3FF" stroke-width="3" stroke-linecap="round" opacity=".65"/><path d="M142 76 A44 44 0 0 1 140 116" fill="none" stroke="#FFA35C" stroke-width="3" stroke-linecap="round" opacity=".6"/>${helmet}</g>`;
   const k = B.k; const lean = state === 'lean' ? ' rotate(5 100 ' + (H - 20) + ')' : state === 'thinking' ? ' rotate(-5 100 ' + (H - 20) + ')' : state === 'walk' ? ' rotate(3 100 ' + (H - 20) + ')' : '';
   const tilt = opts.bust ? '' : ` transform="translate(100 ${H - 4}) scale(${k})${lean} translate(-100 ${-(H - 4)})"`;
-  const vb = opts.bust ? '24 20 152 136' : `0 0 200 ${H}`;
+  const vb = opts.bust ? '22 22 156 158' : `0 0 200 ${H}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" class="fig ${state}" data-who="${who}" role="img" aria-label="${CAST[who]?.name || who}">${defs}<g class="body"${tilt}>${body}</g></svg>`;
 }
 
