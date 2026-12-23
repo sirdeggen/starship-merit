@@ -136,7 +136,7 @@ export function createView(ctx) {
   const api = {
     el, resize(r) { W = r.w; H = r.h; geo(W, H); render(); }, restore, state, hint, testPlan, counted: () => round * 100 + ((targets && 0) || 0), roundIndex: () => round,
     undo() { const u = undo.pop(); if (!u) return; phi = u.phi; mu = u.mu; round = u.round; ctx.setRound(round); ctx.sfx('back'); render(); save(); },
-    restart() { undo.push({ phi, mu, round }); phi = P.start.phi ?? 0; mu = P.start.mu ?? 135; round = 0; ctx.setRound(0); hintOn = null; render(); save(); },
+    restart() { if (round === 0 && phi === (P.start.phi ?? 0) && mu === (P.start.mu ?? 135)) return; undo.push({ phi, mu, round }); phi = P.start.phi ?? 0; mu = P.start.mu ?? 135; round = 0; ctx.setRound(0); hintOn = null; render(); save(); },
     needH: (portrait) => (portrait ? (fam === 'earth' ? 500 : 580) : 400),
   };
   api.nextStep = () => testPlan()[0] || null;

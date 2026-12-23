@@ -68,7 +68,7 @@ export function createView(ctx) {
     if (anim || done) return false; const next = push(g, pos, i, d);
     if (!next) { ctx.sfx('bump'); ctx.plate(NOTES.driftNo, 'note'); sel = i; draw(); return false; }
     const from = pos[i]; const to = next[i]; const cells = Math.abs(to[0] - from[0]) + Math.abs(to[1] - from[1]);
-    stack.push(`${i}${d}`); pos = next; sel = null; trails[i].push(from); hintOn = null; ctx.plate(null); ctx.sfx('push'); ctx.moveMade();
+    stack.push(`${i}${d}`); stash = null; pos = next; sel = null; trails[i].push(from); hintOn = null; ctx.plate(null); ctx.sfx('push'); ctx.moveMade();
     const finish = () => { anim = null; ctx.busy(false); trails[i].push(to); ctx.sfx('grab'); draw(); ctx.save(state()); if (isSolved(g, pos, goals)) { done = true; ctx.setAudrey?.('glad'); ctx.solved({ pushes: [...stack] }); } };
     if (ctx.reduced || cells === 0) { finish(); return true; }
     const a = cell(...from); const b = cell(...to); const dur = (cells / 3.2) * 1000; const t0 = performance.now();

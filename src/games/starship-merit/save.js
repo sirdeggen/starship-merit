@@ -174,9 +174,22 @@ export function hasProgress(s) {
 export const nextOpen = (s, ch) => chapterRow(ch).puzzles.find((p) => !s.solved[p]) || null;
 
 /** What the Continue key says: where she was. */
+/** Where Continue goes, and what its caption says: one answer for both. */
+export function continueTarget(s) {
+  const done = (cid) => chapterRow(cid).puzzles.filter((p) => s.solved[p]).length;
+  if (s.pending) return { kind: 'fallout', chapter: s.pending.chapter, then: CHAPTER_IDS[CHAPTER_IDS.indexOf(s.pending.chapter) + 1] || null };
+  if (s.current?.id.startsWith('round:')) return { kind: 'round', chapter: s.current.id.slice(6) };
+  if (s.current) { const chapter = chapterOf(s.current.id); return { kind: 'puzzle', id: s.current.id, chapter, job: chapterRow(chapter).puzzles.indexOf(s.current.id) + 1 }; }
+  for (const cid of CHAPTER_IDS) {
+    if (CHAPTER_IDS.indexOf(cid) + 1 > s.chapter) break;
+    const n = done(cid); const all = chapterRow(cid).puzzles.length;
+    if (n < all) return { kind: 'board', chapter: cid, job: n + 1 };
+    if (!s.rounds[cid]?.signed) return { kind: 'round', chapter: cid };
+  }
+  const chapter = CHAPTER_IDS[Math.min(CHAPTER_IDS.length - 1, s.chapter - 1)];
+  return { kind: 'board', chapter, job: Math.min(chapterRow(chapter).puzzles.length, done(chapter) + 1) };
+}
 export function continueCaption(s, names) {
-  const ch = s.current ? (s.current.id.startsWith('round:') ? s.current.id.slice(6) : chapterOf(s.current.id)) : (CHAPTER_IDS[s.chapter - 1]);
-  const row = chapterRow(ch); const n = row.puzzles.filter((p) => s.solved[p]).length;
-  if (s.current?.id.startsWith('round:') || (n === row.puzzles.length && !s.rounds[ch]?.signed)) return `${names[ch]}, the night round`;
-  return `${names[ch]}, job ${Math.min(row.puzzles.length, n + 1)}`;
+  const t = continueTarget(s);
+  return t.kind === 'round' || t.kind === 'fallout' ? `${names[t.chapter]}, the night round` : `${names[t.chapter]}, job ${t.job}`;
 }
