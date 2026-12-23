@@ -35,7 +35,7 @@ function cutaway(LW, LH, lit, nextId) {
     ${wins}
     <rect x="${rooms[0].x - 14}" y="${rooms[0].y - 12}" width="${5 * 142 + 6}" height="${rooms[0].h + 24}" rx="16" fill="#0B1233" stroke="${INK}" stroke-width="5"/>
     ${bulk}
-    <text x="${rooms[0].x - 6}" y="${top + hullH * 0.33}" font-family="Orbitron, sans-serif" font-weight="700" font-size="17" letter-spacing="10" fill="${INK}" opacity=".65">HORIZON</text></svg>`;
+    <text x="${rooms[0].x - 6}" y="${top + hullH * 0.298}" font-family="Orbitron, sans-serif" font-weight="700" font-size="17" letter-spacing="10" fill="${INK}" opacity=".65">HORIZON</text></svg>`;
   return { svg, rooms };
 }
 
@@ -76,11 +76,17 @@ export function hallScreen(env) {
       const c = r.c; const [x, y, rw, rh] = map(r); const lit = reached(c); const open = lit || c === next;
       const b = h('button', { type: 'button', class: `hroom${lit ? ' lit' : ' dust'}${c === next ? ' next' : ''}`, 'data-rect': `room:${c}`, 'aria-label': `${CHAPTER_NAMES[c]}, ${ROOM[c]}${open ? '' : ', not lit yet'}`, style: { left: px(x), top: px(y), width: px(rw), height: px(rh) } }, h('span', { class: 'rname' }, ROOM[c]));
       b.insertAdjacentHTML('afterbegin', roomArt(c, lit, Math.round(rw), Math.round(rh)));
-      b.addEventListener('pointerdown', (e) => { e.preventDefault(); env.sounds.play('key'); if (!open) return; if (env.roundDue(c)) env.go('round', { chapter: c }); else env.enterChapter(c); }); el.append(b);
+      b.addEventListener('pointerdown', (e) => { e.preventDefault(); env.sounds.play('key'); if (!open) { const bob = el.querySelector('.pipbob'); if (bob) { bob.classList.remove('hop'); void bob.offsetWidth; bob.classList.add('hop'); } env.say(HALL[1]); return; } if (env.roundDue(c)) env.go('round', { chapter: c }); else env.enterChapter(c); }); el.append(b);
       if (c === next) el.append(h('div', { class: 'pipbob', style: land ? { left: px(x + rw / 2 - 32), top: px(y - 78), width: '64px', height: '64px' } : { left: px(x - 76), top: px(y + rh / 2 - 32), width: '64px', height: '64px' }, html: pip('point') }));
     }
-    const ws = wideKey({ name: 'workshop', label: 'SKY WORKSHOP', icon: 'workshop', w: 264, h: 84, onPress: () => env.go('workshop') }); place(ws, [(w - 264) / 2, hh - 10 - inset.bottom - 84 - 10, 264, 84]);
-    el.append(ws, bezel(), ...hud(env, { hear: false })); env.plate = HALL[0].text;
+    const ws = wideKey({ name: 'workshop', label: 'SKY WORKSHOP', icon: 'workshop', w: 290, h: 84, onPress: () => env.go('workshop') }); place(ws, [(w - 290) / 2, hh - 10 - inset.bottom - 84 - 10, 290, 84]);
+    const done = Boolean(env.S.rounds.rings?.signed); const by = hh - 10 - inset.bottom - 84 - 10; el.append(ws);
+    if (done) {
+      const rk = wideKey({ name: 'report', label: 'RING REPORT', icon: 'sign', w: 290, h: 84, onPress: () => env.go('ending', { step: 1 }) });
+      if (land) { place(ws, [(w - 290 * 2 - 16) / 2, by, 290, 84]); place(rk, [(w - 290 * 2 - 16) / 2 + 306, by, 290, 84]); } else place(rk, [(w - 290) / 2, by - 100, 290, 84]);
+      el.append(rk);
+    }
+    el.append(bezel(), ...hud(env, { hear: false })); env.plate = HALL[0].text;
   };
   build(); env.say(next ? HALL[1] : HALL[0]);
   return { el, resize: build };

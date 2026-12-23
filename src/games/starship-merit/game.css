@@ -286,3 +286,4 @@
 .orbitview .osvg { position: relative; z-index: 8; } .fam-orbit .oconsole { z-index: 6; }
 
 .bloom { position: absolute; inset: 0; z-index: 12; pointer-events: none; background: radial-gradient(ellipse at 50% 46%, rgba(255,226,140,.55), rgba(255,160,60,.18) 45%, transparent 70%); mix-blend-mode: screen; animation: bloom 1.8s ease-out forwards; } @keyframes bloom { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+.pipbob.hop { animation: pihop .7s ease-out; } @keyframes pihop { 0% { transform: translateY(0); } 30% { transform: translateY(-34px) scale(1.12); } 60% { transform: translateY(0); } 80% { transform: translateY(-10px); } 100% { transform: translateY(0); } } .reduced .pipbob.hop { animation: none; }
