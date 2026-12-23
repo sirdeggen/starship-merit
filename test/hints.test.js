@@ -43,3 +43,8 @@ test('drift hints: every state within three pushes of the start still has a shor
   for (const pos of all) { const s = solved(g, pos, P[id].goals) ? { min: 0 } : solve(g, pos, P[id].goals, { extra: 0, maxDepth: 12 }); assert.ok(s, JSON.stringify(pos)); }
 });
 void label;
+
+test('the bead hint teaches the fewest beads: three tens for 30, one hundred and nine ones for 109', () => {
+  const fewest = (st) => { const tot = (s) => s.H + s.T + s.U; const m = Math.min(...st.solutions.map(tot)); return st.solutions.filter((s) => tot(s) === m); };
+  const [moon, sun] = data.puzzles['pea-seed'].stages; assert.deepEqual(fewest(moon), [{ H: 0, T: 3, U: 0 }]); assert.deepEqual(fewest(sun), [{ H: 1, T: 0, U: 9 }]);
+});
