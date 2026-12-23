@@ -14,8 +14,8 @@ export function confirmScreen(env) {
     const cw = land ? 640 : 600; const ch = land ? 380 : 480;
     const card = h('div', { class: 'ccard', role: 'dialog', 'aria-label': 'Start a new log?', style: { width: px(cw), height: px(ch), left: px((w - cw) / 2), top: px((hh - ch) / 2) } });
     card.append(h('div', { class: 'cpic', html: logPic() }), h('div', { class: 'cside' }, h('p', {}, LINE('new-ask').text),
-      wideKey({ name: 'startNew', label: 'START NEW LOG', icon: 'fresh', primary: true, w: 270, h: 84, onPress: () => { env.hush(); env.reset(); env.say(LINE('new-done')); env.go('title'); } }),
-      wideKey({ name: 'keepOld', label: 'KEEP OLD LOG', icon: 'keep', w: 270, h: 84, onPress: () => env.go('title') })));
+      wideKey({ name: 'keepOld', label: 'KEEP OLD LOG', icon: 'keep', primary: true, w: 270, h: 84, onPress: () => env.go('title') }),
+      wideKey({ name: 'startNew', label: 'START NEW LOG', icon: 'fresh', w: 270, h: 84, onPress: () => { env.hush(); env.reset(); env.say(LINE('new-done')); env.go('title'); } })));
     for (const k of card.querySelectorAll('.wide')) k.style.position = 'relative';
     card.append(h('div', { class: 'cpip', html: pip('thinking') }));
     el.append(card, bezel(), ...hud(env, { log: false, sound: false }));

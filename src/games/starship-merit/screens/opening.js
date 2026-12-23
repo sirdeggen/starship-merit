@@ -9,7 +9,7 @@ import M from '../measured.json' with { type: 'json' };
 
 export function openingScreen(env, { chapter, prologue }) {
   const el = h('div', { class: 'screen opening' });
-  const lines = prologue ? PROLOGUE : ST[chapter].intro; let i = Number(arguments[1]?.start || 0); let dead = false;
+  const lines = prologue ? PROLOGUE : ST[chapter].intro; let i = Number(arguments[1]?.start || 0); let dead = false; let lastAt = 0;
   const pictureIndex = (n) => (prologue ? [0, 1, 2, 3, 4, 5][n] : n);
   const build = () => {
     const { w, h: hh, inset } = env.size(); const land = w > hh; const line = lines[i];
@@ -24,7 +24,7 @@ export function openingScreen(env, { chapter, prologue }) {
     art.addEventListener('pointerdown', () => { if (env.settled) advance(); });
   };
   function advance() {
-    if (dead) return; env.hush();
+    if (dead) return; const now = performance.now(); if (now - lastAt < 600) return; lastAt = now; env.hush();
     if (i < lines.length - 1) { i++; build(); env.say(lines[i]); env.moves++; return; }
     env.update((s) => { s.started = true; if (!prologue && !s.seen.intros.includes(chapter)) s.seen.intros.push(chapter); if (prologue && !s.seen.intros.includes('deck-four')) s.seen.intros.push('deck-four'); });
     env.go('board', { chapter: prologue ? 'deck-four' : chapter });

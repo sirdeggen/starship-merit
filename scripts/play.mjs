@@ -20,7 +20,7 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
   let s = await until((t) => t.screen === 'title', 'title'); assert(!s.canContinue, 'a fresh game has no Continue'); await shot('title-fresh');
   await press('begin');
   s = await until((t) => t.screen === 'opening', 'prologue');
-  while (s.screen === 'opening') { const before = s.plate; await press('next'); s = await until((t) => t.screen !== 'opening' || t.plate !== before, 'next panel'); }
+  while (s.screen === 'opening') { const before = s.plate; await page.waitForTimeout(700); await press('next'); s = await until((t) => t.screen !== 'opening' || t.plate !== before, 'next panel'); }
   await until((t) => t.screen === 'board', 'chapter board'); await shot('board');
   await press('job:lamp-on'); await until((t) => t.screen === 'puzzle' && t.puzzle === 'lamp-on', 'lamp-on'); await solveHere(); await shot('lamp-on-solved');
   await press('nextJob'); await until((t) => t.screen === 'puzzle' && t.puzzle === 'two-lamps', 'two-lamps'); await solveHere(); await shot('two-lamps-solved');
