@@ -6,13 +6,14 @@ import { bust } from '../art/figure.js';
 import { CAST } from '../../../cast.js';
 import { ENDING, CHAPTERS as ST } from '../story.js';
 import { textOf } from '../lines.js';
-import { CREW_IDS } from '../save.js';
+import { CREW_IDS, CHAPTER_IDS } from '../save.js';
 import { PUZ, storyOf } from '../data.js';
 
 const L = (id) => ENDING.find((l) => l.id === id);
 export function endingScreen(env) {
   const el = h('div', { class: 'screen ending' }); let step = 0;
-  const trust = () => (Object.values(env.S.rounds).some((r) => r.corrected) ? L('end-trust-fix') : Object.values(env.S.rounds).some((r) => r.signed === 'truth' && r.checked.length < 3) ? L('end-trust-truth') : L('end-trust-clean'));
+  const allSigned = () => CHAPTER_IDS.every((c) => env.S.rounds[c]?.signed);
+  const trust = () => (!allSigned() ? L('end-trust-open') : Object.values(env.S.rounds).some((r) => r.corrected) ? L('end-trust-fix') : Object.values(env.S.rounds).some((r) => r.signed === 'truth' && r.checked.length < 3) ? L('end-trust-truth') : L('end-trust-clean'));
   const lines = () => [L('end-1'), L('end-2'), trust(), L('end-5')];
   const build = () => {
     const { w, h: hh, inset } = env.size(); el.replaceChildren(); const land = w > hh; const line = lines()[step];

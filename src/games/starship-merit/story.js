@@ -380,6 +380,7 @@ export const ENDING = [
   { id: 'end-2', who: 'mommy', text: 'The Ring Report is ready. Whose names go on it?' },
   { id: 'end-trust-clean', who: 'mommy', text: 'I read every line of this log. I trust it.' },
   { id: 'end-trust-truth', who: 'mommy', text: 'You wrote down what was missing. I trust this log.' },
+  { id: 'end-trust-open', who: 'mommy', text: 'I read your log. It is honest so far.' },
   { id: 'end-trust-fix', who: 'mommy', text: 'You corrected this log yourself. I trust it.' },
   { id: 'end-5', who: 'narrator', text: 'Earth is a blue lamp again, and Audrey keeps the log.' },
 ];

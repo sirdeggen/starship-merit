@@ -14,7 +14,9 @@ const ROOM = { 'deck-four': 'Engineering', moonlight: 'Observatory', 'red-dust':
 export function hallScreen(env) {
   const el = h('div', { class: 'screen hall' });
   const reached = (cid) => chapterRow(cid).puzzles.some((p) => env.S.solved[p]) || env.S.chapter > CHAPTER_IDS.indexOf(cid);
-  const next = CHAPTER_IDS.find((c) => !chapterRow(c).puzzles.every((p) => env.S.solved[p]) && (reached(c) || CHAPTER_IDS.indexOf(c) === 0 || reached(CHAPTER_IDS[CHAPTER_IDS.indexOf(c) - 1])));
+  const finished = (c) => env.jobsDone(c) && Boolean(env.S.rounds[c]?.signed);
+  const next = CHAPTER_IDS.find((c) => !finished(c));
+  const open0 = (c) => reached(c) || c === next;
   const build = () => {
     const { w, h: hh, inset } = env.size(); el.replaceChildren(); const land = w > hh;
     const bg = h('div', { class: 'layer' }); el.append(bg); spaceBackdrop(bg, { seed: 31, w, h: hh, sky: ['#05081C', '#13214F'], dpr: env.dpr, drift: !env.reduced, neb: [{ x: w * 0.2, y: hh * 0.25, size: Math.max(w, hh) * 0.8, a: '#6A4CC0', b: '#C2417D', c: '#2FD3E6', o: 0.7 }] });
@@ -28,8 +30,9 @@ export function hallScreen(env) {
     else { const sh = Math.min(hh - 260 - inset.bottom, 760); const sw2 = sh * 0.26; const cx = w / 2; const top = 128; hull = h('div', { class: 'abs', style: { left: px(cx - sh / 2), top: px(top + sh / 2 - sh * 0.15), width: px(sh), transform: 'rotate(-90deg)', transformOrigin: '50% 50%', filter: 'drop-shadow(0 18px 24px rgba(0,0,0,.5))' }, html: horizon({ windows: 'dim', glow: true }) }); const ch = (sh * 0.7) / 5; CHAPTER_IDS.slice().reverse().forEach((c, i) => rooms.push([c, cx - sw2 * 0.78, top + sh * 0.14 + i * ch, sw2 * 1.56, ch - 8])); }
     el.append(hull);
     for (const [c, x, y, rw, rh] of rooms) {
-      const lit = reached(c); const b = h('button', { type: 'button', class: `hroom${lit ? ' lit' : ' dust'}${c === next ? ' next' : ''}`, 'data-rect': `room:${c}`, 'aria-label': `${CHAPTER_NAMES[c]}, ${ROOM[c]}${lit ? '' : ', not lit yet'}`, style: { left: px(x), top: px(y), width: px(rw), height: px(rh) } }, h('img', { src: planetUrl(PLANET[c], 54, { sun: [-0.6, 0.5, 0.6], tilt: 12, roll: -8 }), alt: '', style: { width: px(Math.min(rh * 0.5, 56) * (PLANET[c] === 'saturn' ? 1.7 : 1)), height: px(Math.min(rh * 0.5, 56) * (PLANET[c] === 'saturn' ? 1.7 : 1)), opacity: lit ? 1 : 0.35 } }), h('span', { class: 'rname' }, ROOM[c]));
-      b.addEventListener('pointerdown', (e) => { e.preventDefault(); env.sounds.play('key'); env.enterChapter(c, true); }); el.append(b);
+      const lit = reached(c); const b = h('button', { type: 'button', class: `hroom${lit ? ' lit' : ' dust'}${c === next ? ' next' : ''}`, 'data-rect': `room:${c}`, 'aria-label': `${CHAPTER_NAMES[c]}, ${ROOM[c]}${open0(c) ? '' : ', not lit yet'}`, style: { left: px(x), top: px(y), width: px(rw), height: px(rh) } }, h('img', { src: planetUrl(PLANET[c], 54, { sun: [-0.6, 0.5, 0.6], tilt: 12, roll: -8 }), alt: '', style: { width: px(Math.min(rh * 0.5, 56) * (PLANET[c] === 'saturn' ? 1.7 : 1)), height: px(Math.min(rh * 0.5, 56) * (PLANET[c] === 'saturn' ? 1.7 : 1)), opacity: lit ? 1 : 0.35 } }), h('span', { class: 'rname' }, ROOM[c]));
+      const open = lit || c === next;
+      b.addEventListener('pointerdown', (e) => { e.preventDefault(); env.sounds.play('key'); if (!open) return; if (env.roundDue(c)) env.go('round', { chapter: c }); else env.enterChapter(c); }); el.append(b);
       if (c === next) { el.append(h('div', { class: 'pipbob', style: { left: px(x + rw / 2 - 32), top: px(y - 76), width: '64px', height: '64px' }, html: pip('point') })); }
     }
     const ws = wideKey({ name: 'workshop', label: 'SKY WORKSHOP', icon: 'workshop', w: 264, h: 84, onPress: () => env.go('workshop') }); place(ws, [(w - 264) / 2, hh - 10 - inset.bottom - 84 - 10, 264, 84]);
