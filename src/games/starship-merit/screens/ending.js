@@ -22,7 +22,7 @@ export function endingScreen(env, props = {}) {
     el.append(room.el, bezel());
     const crewIds = ['daddy', 'mia', 'luke', 'mommy'];
     if (step >= 1 && step <= 2) {
-      const cw = land ? Math.min(780, w - 60) : Math.min(720, w - 24); const card = h('div', { class: 'reportcard', style: { left: px((w - cw) / 2), top: px(land ? 108 : 116), width: px(cw) } });
+      const cw = land ? Math.min(640, w - 60) : Math.min(720, w - 24); const card = h('div', { class: 'reportcard', style: { left: px((w - cw) / 2), top: px(land ? 108 : 116), width: px(cw) } });
       card.append(h('h2', {}, 'Ring Report'), h('p', { class: 'rcount' }, 'Every discovery is in the log.'));
       const thumb = Math.max(40, Math.min(58, Math.floor((cw - 56) / 5 - 14)));
       const grid = h('div', { class: 'rgrid' }, ...CHAPTER_IDS.map((cid, i) => h('div', { class: 'rcol' }, h('span', { class: 'rch' }, h('b', {}, String(i + 1)), h('i', {}, CHAPTER_NAMES[cid])), ...chapterRow(cid).puzzles.map((pid) => h('span', { class: `rthumb${env.S.solved[pid] ? '' : ' open'}`, style: { width: px(thumb), height: px(thumb) }, html: puzzlePic(pid, env.S.solved[pid]?.made, thumb), 'aria-label': pid.replace(/-/g, ' ') })))));
