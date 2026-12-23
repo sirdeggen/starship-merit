@@ -13,7 +13,7 @@ export function boardScreen(env, { chapter }) {
     const room = roomScene({ chapter, w, h: hh, mode: started ? 'lit' : 'dust', done: new Set(Object.keys(env.S.solved)), dpr: env.dpr, who: { audrey: 'idle', crew: 'idle' }, pipState: 'idle', seed: 7 });
     el.append(room.el, bezel());
     const cw = Math.min(land ? 640 : 660, w - 24); const ch = 250; const cx = (w - cw) / 2; const cy = land ? 126 : 130;
-    const tab = h('div', { class: 'boardtab', style: { left: px(cx), top: px(cy), width: px(cw), height: px(ch) } });
+    const tab = h('div', { class: 'boardtab', style: { left: px(cx), top: px(cy), width: px(cw), minHeight: px(ch) } });
     tab.append(h('div', { class: 'bname' }, h('span', { class: 'bn' }, row.n), h('span', {}, CHAPTER_NAMES[chapter]), h('i', {}, story.place)));
     const next = row.puzzles.find((p) => !env.S.solved[p]);
     const lamps = h('div', { class: 'blamps' });
@@ -23,8 +23,10 @@ export function boardScreen(env, { chapter }) {
     });
     tab.append(lamps);
     const visit = wideKey({ name: 'visit', label: 'LOOK AROUND', icon: 'look', w: 280, h: 72, aria: 'Look around the room', onPress: () => env.go('room', { chapter }) }); visit.style.position = 'relative';
-    tab.append(h('div', { class: 'bvisit' }, visit));
-    const hallKey = key({ name: 'hall', label: 'HALL', icon: 'shipKey', size: 64, aria: 'The ship', onPress: () => env.go('hall') }); hallKey.style.left = px(cw - 64 - 14); hallKey.style.top = px(ch - 64 - 40); hallKey.style.position = 'absolute'; tab.append(hallKey);
+    const due = env.roundDue(chapter);
+    const night = due ? wideKey({ name: 'round', label: 'NIGHT ROUND', icon: 'sign', w: 280, h: 72, primary: true, aria: 'The night round', onPress: () => env.go('round', { chapter }) }) : null; if (night) night.style.position = 'relative';
+    const hallKey = key({ name: 'hall', label: 'HALL', icon: 'shipKey', size: 64, aria: 'The ship', onPress: () => env.go('hall') }); hallKey.style.position = 'relative'; hallKey.style.marginBottom = '22px';
+    tab.append(h('div', { class: 'bvisit' }, night, visit, hallKey));
     el.append(tab, ...hud(env, { hear: false }));
     env.say(story.title ? `${CHAPTER_NAMES[chapter]}.` : '');
   };

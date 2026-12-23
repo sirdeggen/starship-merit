@@ -132,7 +132,7 @@
 .blamps { display: flex; justify-content: center; gap: min(34px, 3vw); flex-wrap: nowrap; padding-top: 6px; }
 .bl { display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(120px, 22vw); } .bln { font: 700 15px/1.15 var(--body); text-align: center; letter-spacing: .02em; }
 .joblamp.big { position: relative !important; } .joblamp.next { outline: 4px solid var(--orange); outline-offset: 3px; }
-.bvisit { display: flex; justify-content: center; margin-top: auto; }
+.bvisit { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px 14px; margin-top: auto; }
 .decalplate { position: absolute; padding: 4px 16px; border-radius: 14px; background: var(--cream); color: var(--ink); border: 3px solid var(--ink); font: 700 28px/1.2 var(--display); box-shadow: 0 5px 0 var(--cream-deep), 0 5px 0 3px var(--ink); pointer-events: none; }
 .glowdisc { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(140,243,255,.7), rgba(47,211,230,.2) 55%, transparent 70%); }
 .plate.caption { z-index: 12; }
