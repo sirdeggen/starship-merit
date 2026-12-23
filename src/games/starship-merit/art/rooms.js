@@ -115,7 +115,7 @@ export function roomScene({ chapter, w, h, crewWho, bigWindow = false, lift = 0,
   const floorY = land ? h * 0.76 : h * 0.72; const bandY = floorY - 4; const u = Math.min(w, h) * (land ? 0.1 : 0.095);
   const spots = {}; let items = '';
   const slotX = night ? (land ? [0.3, 0.56, 0.82] : [0.2, 0.5, 0.8]) : null; let slotI = 0;
-  const put = (kind, x, y, o = {}, name = null, sc = 1) => { if (slotX && name && name.startsWith('tab:')) x = w * slotX[slotI++ % 3]; const [svg, box] = ITEMS[kind](u * sc, o); items += `<ellipse cx="${x}" cy="${y + 4}" rx="${box[2] * 0.5}" ry="${u * 0.14}" fill="rgba(0,0,0,.35)"/><g transform="translate(${x} ${y})" class="item item-${kind}">${svg}</g>`; if (name) spots[name] = [x + box[0], y + box[1], box[2], box[3]]; };
+  const put = (kind, x, y, o = {}, name = null, sc = 1) => { if (night && name && name.startsWith('object:')) return; if (slotX && name && name.startsWith('tab:')) x = w * slotX[slotI++ % 3]; const [svg, box] = ITEMS[kind](u * sc, o); items += `<ellipse cx="${x}" cy="${y + 4}" rx="${box[2] * 0.5}" ry="${u * 0.14}" fill="rgba(0,0,0,.35)"/><g transform="translate(${x} ${y})" class="item item-${kind}">${svg}</g>`; if (name) spots[name] = [x + box[0], y + box[1], box[2], box[3]]; };
   const R = (a, b) => [w * a, h * b];
   // composition per room: where the furniture stands
   const P = (la, lb, pa, pb) => (land ? R(la, lb) : R(pa, pb));
@@ -139,10 +139,10 @@ export function roomScene({ chapter, w, h, crewWho, bigWindow = false, lift = 0,
       break;
     }
     case 'red-dust': {
-      put('hatch', w * (land ? 0.8 : 0.5), floorY + 6, {}, 'object:hatch', 1.0);
-      put('clip', w * (land ? 0.52 : 0.2), floorY + 4, {}, 'tab:clip', 1.0);
-      put('ring', w * (land ? 0.6 : 0.8), floorY + 4, {}, 'tab:helmet', 0.9);
-      put('gauge', w * (land ? 0.67 : 0.62), floorY - u * 0.8, {}, 'tab:air', 0.9);
+      put('hatch', w * (land ? 0.69 : 0.5), floorY + 6, {}, 'object:hatch', 1.0);
+      put('clip', w * (land ? 0.3 : 0.2), floorY + 4, {}, 'tab:clip', 1.0);
+      put('ring', w * (land ? 0.43 : 0.8), floorY + 4, {}, 'tab:helmet', 0.9);
+      put('gauge', w * (land ? 0.55 : 0.62), floorY - u * 0.8, {}, 'tab:air', 0.9);
       break;
     }
     case 'giants': {
@@ -167,10 +167,11 @@ export function roomScene({ chapter, w, h, crewWho, bigWindow = false, lift = 0,
     <rect x="0" y="0" width="${w}" height="${h * 0.075}" fill="url(#${id}c)" stroke="${INK}" stroke-width="4"/>${pipe(-10, h * 0.105, w + 10, h * 0.105, h * 0.012, '#F4E9CE')}${pipe(-10, h * 0.14, w + 10, h * 0.14, h * 0.008, '#FF6A1F')}
     ${Array.from({ length: Math.round(w / 170) }, (_, i) => `<path d="M${(i + 0.5) * 170} ${h * 0.15} V${floorY}" stroke="${INK}" stroke-width="3" opacity=".28"/>`).join('')}
     ${decor(chapter, w, h, floorY, land, id, L, night)}
+    <g class="wainscot"><rect x="-4" y="${floorY - h * 0.095}" width="${w + 8}" height="${h * 0.095 + 2}" fill="url(#${id}c)" stroke="${INK}" stroke-width="4"/>${Array.from({ length: Math.round(w / 170) + 1 }, (_, i) => `<path d="M${i * 170} ${floorY - h * 0.095} V${floorY}" stroke="${INK}" stroke-width="2.5" opacity=".35"/>`).join('')}<path d="M0 ${floorY - h * 0.075} H${w}" stroke="#fff" stroke-width="3" opacity=".7"/><path d="M0 ${floorY - h * 0.02} H${w}" stroke="${L.fill}" stroke-width="3.5" opacity=".7"/></g>
     ${windowSvg(chapter, wx, wy, ww, wh, winR, id)}
     ${bolts(wx, wy + wh + 30, ww, 9)}
     <path d="M0 ${floorY} H${w} V${h} H0Z" fill="url(#${id}f)" stroke="${INK}" stroke-width="4"/>${Array.from({ length: 12 }, (_, i) => `<path d="M${w * (i / 11)} ${floorY} L${w * 0.5 + (w * (i / 11) - w * 0.5) * 2.6} ${h}" stroke="#3A4C94" stroke-width="2" opacity=".55"/>`).join('')}
-    <path d="M0 ${floorY + (h - floorY) * 0.28} H${w}" stroke="#FF6A1F" stroke-width="5" opacity=".85"/><path d="M0 ${floorY + 3} H${w}" stroke="#F4E9CE" stroke-width="4" opacity=".7"/>
+    <ellipse cx="${w * 0.5}" cy="${floorY + (h - floorY) * 0.45}" rx="${w * 0.5}" ry="${(h - floorY) * 0.5}" fill="${L.fill}" opacity="${night ? 0.07 : 0.2}"/><path d="M0 ${floorY + (h - floorY) * 0.28} H${w}" stroke="#FF6A1F" stroke-width="9" opacity="1"/><path d="M0 ${floorY + 3} H${w}" stroke="#F4E9CE" stroke-width="4" opacity=".7"/>
     ${calm ? '' : items}
     <rect width="${w}" height="${h}" fill="${tint}"/></svg>`;
   el.append(dom('div', { style: { position: 'absolute', inset: 0 }, html: svg }));

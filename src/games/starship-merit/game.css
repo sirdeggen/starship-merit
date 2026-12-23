@@ -261,3 +261,4 @@
 .rthumb { display: block; } .rthumb svg { width: 100%; height: 100%; display: block; } .rthumb.open { opacity: .45; }
 @media (max-width: 560px) { .rch i { display: none; } .rgrid { gap: 4px; } }
 @media (max-width: 520px) { .round .rlamps { display: none; } }
+@media (max-width: 520px) { .rest .cap-plate { top: -13px; left: auto; right: 16px; transform: none; } }
