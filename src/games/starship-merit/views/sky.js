@@ -69,12 +69,12 @@ export function createView(ctx) {
   }
   const clock = () => { const hr = Math.round(clockHour(phi)) % 24; return `${hr % 12 === 0 ? 12 : hr % 12}:00 ${hr < 12 ? 'am' : 'pm'}`.replace('12:00 am', '12:00 am'); };
   function porthole() {
-    const t = targets[round]; const sz = G.land ? 220 : 200; const x = G.land ? W - sz - 24 : (W - sz * 2 - 40) / 2; const y = G.land ? 20 : H - sz - 20;
+    const t = targets[round]; const sz = G.land ? 220 : 200; const cardW = G.land ? 250 : 270; const x = G.land ? W - Math.max(sz, cardW) - 16 + (Math.max(sz, cardW) - sz) / 2 : (W - sz - cardW - 24) / 2; const y = G.land ? 20 : H - sz - 20;
     const match = dist(mu, t.mu) <= tol;
     ov.append(h('div', { class: 'porthole', 'data-rect': 'porthole', style: { left: px(x), top: px(y), width: px(sz), height: px(sz) } }, h('canvas', { width: sz * 2, height: sz * 2, style: { width: '100%', height: '100%', borderRadius: '50%' } })));
     const c = ov.lastChild.firstChild.getContext('2d'); drawPlanet(c, 'moon', sz, sz, sz * 1.9, { sun: [Math.sin((mu * Math.PI) / 180), 0, -Math.cos((mu * Math.PI) / 180)], tilt: 0, spin: 0.03, dpr: 1 });
-    const cx = G.land ? x : x + sz + 24; const cy = G.land ? y + sz + 30 : y;
-    ov.append(h('div', { class: `tcard${match ? ' ok' : ''}`, style: { left: px(cx), top: px(cy), width: px(G.land ? sz : sz) } }, h('div', { class: 'tmoon', html: moonSvg(46, t.mu) }), h('b', {}, t.name.toUpperCase()), h('span', {}, textOf(story.notes[round]))));
+    const cx = G.land ? W - cardW - 16 : x + sz + 24; const cy = G.land ? y + sz + 26 : y;
+    ov.append(h('div', { class: `tcard${match ? ' ok' : ''}`, style: { left: px(cx), top: px(cy), width: px(cardW) } }, h('div', { class: 'tmoon', html: moonSvg(46, t.mu) }), h('b', {}, t.name.toUpperCase()), h('span', {}, textOf(story.notes[round]))));
   }
   const textOf = (l) => (typeof l === 'string' ? l : l?.text || '');
   function windowPanel() {
