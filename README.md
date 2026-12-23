@@ -14,7 +14,7 @@ The look is glossy mid-century space-age enamel on deep space: orange, cyan and 
 
 - **Doing the job when no one looks.** In the night round she checks three things nobody asked about; the crew find out kindly if she skipped one.
 - **Telling the truth in the log.** She signs what happened. If she writes a line that is not true, the crew help her cross it out and write what really happened; the struck line stays readable.
-- **Sharing the credit.** Crewmates who helped have blank stamps she can ink.
+- **Sharing the credit.** Crewmates who helped have blank stamps she can ink, and on the Ring Report she can ink any crewmate's name.
 
 There are no scores, stars, streaks, timers, buzzers or locked rooms.
 
@@ -34,4 +34,4 @@ Acceptance gate (from the studio repo): `npm run build && node qa/gate.mjs stars
 
 ## Credits
 
-Fonts: Orbitron and Space Grotesk, SIL Open Font Licence (licences in `public/fonts`). The voices are made by a computer (Supertonic 3). Planet facts checked against NASA sources.
+Fonts: Orbitron and Space Grotesk, SIL Open Font Licence (licences in `public/fonts`). The voices are made by a computer (Supertonic 3). Planet sizes and distances are rounded from published NASA figures.
