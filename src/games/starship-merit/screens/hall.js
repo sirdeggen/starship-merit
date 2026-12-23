@@ -29,7 +29,7 @@ export function hallScreen(env) {
     el.append(hull);
     for (const [c, x, y, rw, rh] of rooms) {
       const lit = reached(c); const b = h('button', { type: 'button', class: `hroom${lit ? ' lit' : ' dust'}${c === next ? ' next' : ''}`, 'data-rect': `room:${c}`, 'aria-label': `${CHAPTER_NAMES[c]}, ${ROOM[c]}${lit ? '' : ', not lit yet'}`, style: { left: px(x), top: px(y), width: px(rw), height: px(rh) } }, h('img', { src: planetUrl(PLANET[c], 54, { sun: [-0.6, 0.5, 0.6], tilt: 12, roll: -8 }), alt: '', style: { width: px(Math.min(rh * 0.5, 56) * (PLANET[c] === 'saturn' ? 1.7 : 1)), height: px(Math.min(rh * 0.5, 56) * (PLANET[c] === 'saturn' ? 1.7 : 1)), opacity: lit ? 1 : 0.35 } }), h('span', { class: 'rname' }, ROOM[c]));
-      b.addEventListener('pointerdown', (e) => { e.preventDefault(); env.sounds.play('key'); env.go('board', { chapter: c }); }); el.append(b);
+      b.addEventListener('pointerdown', (e) => { e.preventDefault(); env.sounds.play('key'); env.enterChapter(c, true); }); el.append(b);
       if (c === next) { el.append(h('div', { class: 'pipbob', style: { left: px(x + rw / 2 - 32), top: px(y - 76), width: '64px', height: '64px' }, html: pip('point') })); }
     }
     const ws = wideKey({ name: 'workshop', label: 'SKY WORKSHOP', icon: 'workshop', w: 264, h: 84, onPress: () => env.go('workshop') }); place(ws, [(w - 264) / 2, hh - 10 - inset.bottom - 84 - 10, 264, 84]);
