@@ -15,7 +15,7 @@ export function creditsScreen(env, { chapter }) {
   const el = h('div', { class: 'screen credits' }); let sel = null;
   const build = () => {
     const { w, h: hh, inset } = env.size(); el.replaceChildren(); const land = w > hh; const rows = helpedIn(env.S, chapter);
-    el.append(roomScene({ chapter, w, h: hh, mode: 'lit', calm: true, dim: 0.45, dpr: env.dpr, seed: 12 }).el);
+    el.append(roomScene({ chapter, w, h: hh, mode: 'lit', calm: true, dim: 0.3, dpr: env.dpr, seed: 12 }).el);
     const bw = Math.min(w - 40 - inset.left - inset.right, 760); const bx = (w - bw) / 2; const rowH = land ? 104 : 112; const top = 128;
     const book = h('div', { class: 'creditbook', style: { left: px(bx), top: px(top), width: px(bw), height: px(Math.min(hh - top - 120 - inset.bottom, rows.length * rowH + 80)) } }, h('h2', {}, `${CHAPTER_NAMES[chapter]}: whose name goes on it?`));
     rows.forEach(({ p, c }) => {
@@ -28,7 +28,6 @@ export function creditsScreen(env, { chapter }) {
     const done = key({ name: 'done', label: 'NEXT', icon: 'next', size: 84, aria: 'Done with the page', onPress: () => env.afterCredits(chapter) });
     ink.style.left = `${w - 10 - inset.right - 84 - 100}px`; ink.style.top = `${hh - 10 - inset.bottom - 84}px`; done.style.left = `${w - 10 - inset.right - 84}px`; done.style.top = ink.style.top;
     el.append(book, ink, done, bezel(), ...hud(env, { hear: false })); env.plate = textOf(STAMPS.ask);
-    book.append(h('div', { class: 'cask' }, STAMPS.ask));
   };
   build(); env.say({ who: 'narrator', text: STAMPS.ask });
   return { el, resize: build };

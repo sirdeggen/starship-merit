@@ -7,7 +7,8 @@ import { CAST } from '../../../cast.js';
 import { ENDING, CHAPTERS as ST } from '../story.js';
 import { textOf } from '../lines.js';
 import { CREW_IDS, CHAPTER_IDS } from '../save.js';
-import { PUZ, storyOf } from '../data.js';
+import { PUZ, storyOf, chapterRow, CHAPTER_NAMES } from '../data.js';
+import { puzzlePic } from '../art/pics.js';
 
 const L = (id) => ENDING.find((l) => l.id === id);
 export function endingScreen(env) {
@@ -21,8 +22,11 @@ export function endingScreen(env) {
     el.append(room.el, bezel());
     const crewIds = ['daddy', 'mia', 'luke', 'mommy'];
     if (step >= 1 && step <= 2) {
-      const cw = land ? Math.min(760, w - 60) : Math.min(700, w - 24); const ch = land ? 440 : 560; const card = h('div', { class: 'reportcard', style: { left: px((w - cw) / 2), top: px(land ? 110 : 120), width: px(cw), minHeight: px(ch) } });
+      const cw = land ? Math.min(780, w - 60) : Math.min(720, w - 24); const card = h('div', { class: 'reportcard', style: { left: px((w - cw) / 2), top: px(land ? 108 : 116), width: px(cw) } });
       const facts = env.S.facts.length; card.append(h('h2', {}, 'Ring Report'), h('p', { class: 'rcount' }, `${facts} discoveries made.`));
+      const thumb = Math.max(40, Math.min(58, Math.floor((cw - 56) / 5 - 14)));
+      const grid = h('div', { class: 'rgrid' }, ...CHAPTER_IDS.map((cid, i) => h('div', { class: 'rcol' }, h('span', { class: 'rch' }, h('b', {}, String(i + 1)), h('i', {}, CHAPTER_NAMES[cid])), ...chapterRow(cid).puzzles.map((pid) => h('span', { class: `rthumb${env.S.solved[pid] ? '' : ' open'}`, style: { width: px(thumb), height: px(thumb) }, html: puzzlePic(pid, env.S.solved[pid]?.made, thumb), 'aria-label': pid.replace(/-/g, ' ') })))));
+      card.append(grid);
       const stamps = h('div', { class: 'stampboard' });
       for (const c of [...crewIds, 'audrey']) { const earned = c === 'audrey' || Object.keys(env.S.solved).some((p) => env.S.solved[p].helped.includes(c)); const inked = c === 'audrey' || Object.values(env.S.stamps).some((s) => s[c]) || !earned; const b = h('button', { type: 'button', class: `stamp${inked ? ' inked' : ''}`, 'data-rect': `stamp:${c}`, 'aria-label': `${CAST[c].name}'s stamp, ${inked ? 'inked' : 'blank. Press to ink.'}`, html: inked ? `<b>${CAST[c].name}</b>` : bust(c, 'idle').replace('class="bust"', 'class="bust sm"') });
         b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (inked) return; env.update((s) => { for (const p of Object.keys(s.solved)) if (s.solved[p].helped.includes(c)) (s.stamps[p] ||= {})[c] = true; }); env.sounds.play('stamp'); build(); }); stamps.append(b); }
