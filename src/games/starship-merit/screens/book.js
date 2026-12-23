@@ -43,7 +43,7 @@ export function openBook(env) {
     const book = h('div', { class: 'bookbox', style: { left: px(bx), top: px(by), width: px(bw), height: px(bh) } });
     for (let s = 0; s < spread; s++) {
       const slice = list.slice((page * spread + s) * per, (page * spread + s + 1) * per); const pg = h('div', { class: 'bpage', style: { width: px(land ? (bw - 60) / 2 : bw - 44) } });
-      if (tab === 'log') pg.innerHTML = slice.map(rowHtml).join('') || (s === 0 && !list.length ? '<div class="lrow"><div class="ltext"><i>The log is empty. The first job is on deck four.</i></div></div>' : '');
+      if (tab === 'log') pg.innerHTML = slice.map(rowHtml).join('') || (s === 0 && !list.length ? '<div class="lrow"><div class="ltext"><i>The log is empty. The first job is on deck four.</i></div></div>' + [0, 1].map(() => '<div class="lrow ghost" aria-hidden="true"><div class="lpic"></div><div class="ltext"><span class="gl"></span><span class="gl s"></span></div><div class="lstamps"><span class="st"></span></div></div>').join('') : '');
       else slice.forEach(({ pid, f }) => { const img = planetUrl('earth', 70, { spin: 0.2 }); pg.append(h('button', { type: 'button', class: 'frow', 'aria-label': `Hear: ${f.text}`, html: `<span class="fpic"><b style="background:${{ wire: '#FFC93C', earth: '#2FD3E6', beads: '#E8B33A', phases: '#BFD8FF', window: '#FFA35C', drift: '#FF6A1F', chart: '#8CF3FF', evidence: '#5BE08A', orbit: '#F0D9A0' }[PUZ[pid].family]}"></b></span><span class="ftext">${f.text}</span><small>${CAST[f.who]?.name || 'Horizon'}</small>`, onpointerdown: (e) => { e.preventDefault(); env.say(f); } })); void img; });
       book.append(pg);
     }
