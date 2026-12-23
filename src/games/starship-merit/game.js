@@ -47,9 +47,11 @@ export function mount(root, { audio, onHome }) {
     if (old) { try { old.destroy?.(); } catch { /* ignore */ } old.el.remove(); }
     const make = SCREENS[name]; const made = make(env, props); made.name = name; made.props = props;
     env.screen = made; stage.insertBefore(made.el, iris);
+    env.hushUntil = Infinity;
     if (!instant || !old) hushPointers(400);
     if (old && !instant) await open();
-    env.hushUntil = performance.now() + 420;
+    const settle = () => { if (env.hushUntil === Infinity && mine === env.nav) env.hushUntil = performance.now() + 430; };
+    requestAnimationFrame(() => setTimeout(settle, 0)); setTimeout(settle, 1400);
     setTimeout(() => { if (mine === env.nav) env.settled = true; }, instant && old ? 30 : 430);
   };
   stage.addEventListener('pointerdown', () => { env.busyUntil = performance.now() + 380; env.sounds.unlock?.(); if (!env.bedOn && env.S.settings.sound && !document.hidden) { env.bedOn = true; env.sounds.bed(true); } }, { capture: true, passive: true });
