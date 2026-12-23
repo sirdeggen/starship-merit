@@ -5,6 +5,7 @@ import { candidates, taxi } from '../rules/probe.js';
 import { NOTES } from '../story.js';
 import { storyOf } from '../data.js';
 import { fill } from '../lines.js';
+import { instrumentPanel, rockShape } from '../art/panel.js';
 
 const INK = '#0A1030'; const NS = 'http://www.w3.org/2000/svg';
 const cellOf = (s) => [s.charCodeAt(0) - 65, Number(s.slice(1)) - 1];
@@ -29,13 +30,13 @@ export function createView(ctx) {
 
   function draw() {
     svg.replaceChildren(); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    svg.append(S('rect', { x: ox - 8, y: oy - 8, width: cs * g.w + 16, height: cs * g.h + 16, rx: 16, fill: '#0B1233', stroke: INK, 'stroke-width': 4 }), S('rect', { x: ox - 3, y: oy - 3, width: cs * g.w + 6, height: cs * g.h + 6, rx: 12, fill: '#0E1A44', stroke: '#2FD3E6', 'stroke-opacity': 0.5, 'stroke-width': 2 }));
+    instrumentPanel(S, svg, { ox, oy, cs, cols: g.w, rows: g.h, id: 'c', limb: 'neb', seed: 11 });
     // squares (each is a big target)
     for (let r = 0; r < g.h; r++) for (let c = 0; c < g.w; c++) {
       const lab = label(c, r); let tint = null; const all = [...given, ...(pings || [])];
       all.forEach((p, i) => { if (taxi(p.at, [c, r]) === p.d) tint = tint ? '#FFFFFF' : (p.given ? '#2FD3E6' : '#FFC93C'); });
       const q = S('g', { 'data-rect': `sq:${lab}`, class: 'csq', role: 'button', tabindex: 0, 'aria-label': `Square ${lab}` });
-      q.append(S('rect', { x: px0(c) + 1.5, y: py0(r) + 1.5, width: cs - 3, height: cs - 3, rx: 6, fill: tint || 'transparent', 'fill-opacity': tint ? 0.28 : 0, stroke: '#2FD3E6', 'stroke-opacity': 0.28, 'stroke-width': 1.6 }));
+      q.append(S('rect', { x: px0(c) + 1.5, y: py0(r) + 1.5, width: cs - 3, height: cs - 3, rx: 6, fill: tint || 'transparent', 'fill-opacity': tint ? 0.4 : 0, stroke: tint || 'transparent', 'stroke-opacity': 0.9, 'stroke-width': 2 }));
       if (selected && selected[0] === c && selected[1] === r) q.append(S('rect', { x: px0(c) + 5, y: py0(r) + 5, width: cs - 10, height: cs - 10, rx: 8, fill: 'none', stroke: '#FF6A1F', 'stroke-width': 4 }));
       if (flash && flash.sq === lab) q.append(S('rect', { x: px0(c) + 3, y: py0(r) + 3, width: cs - 6, height: cs - 6, rx: 8, fill: '#FFC93C', 'fill-opacity': 0.35, stroke: '#FFC93C', 'stroke-width': 4, class: 'pulse' }), S('text', { x: px0(c) + cs / 2, y: py0(r) + cs / 2 + 9, 'text-anchor': 'middle', 'font-family': 'Orbitron, sans-serif', 'font-weight': 700, 'font-size': cs * 0.3, fill: '#FFE9A8' }, lab));
       if (hintSq === lab) q.append(S('rect', { x: px0(c) + 2, y: py0(r) + 2, width: cs - 4, height: cs - 4, rx: 8, fill: 'none', stroke: '#FF6A1F', 'stroke-width': 5, class: 'ringpulse' }));
@@ -47,10 +48,10 @@ export function createView(ctx) {
     for (let r = 0; r < g.h; r++) { svg.append(S('rect', { x: ox - 52, y: py0(r) + cs / 2 - 16, width: 40, height: 32, rx: 8, fill: '#F4E9CE', stroke: INK, 'stroke-width': 3 }), S('text', { x: ox - 32, y: py0(r) + cs / 2 + 9, 'text-anchor': 'middle', 'font-family': 'Orbitron, sans-serif', 'font-weight': 700, 'font-size': 24, fill: INK }, String(r + 1))); }
     if (mode === 'plot') {
       if (placed.length > 1) svg.append(S('path', { d: `M${placed.map((s) => ctr(...cellOf(s)).join(' ')).join(' L')}`, fill: 'none', stroke: '#F4E9CE', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.9, 'pointer-events': 'none' }));
-      for (const s of placed) { const [x, y] = ctr(...cellOf(s)); svg.append(S('circle', { cx: x, cy: y, r: cs * 0.5, fill: 'url(#cglow)', 'pointer-events': 'none' }), star(x, y, cs * 0.3, true)); const t = S('text', { x, y: y + cs * 0.52 + 10, 'text-anchor': 'middle', 'font-family': 'Orbitron, sans-serif', 'font-weight': 700, 'font-size': 18, fill: '#F4E9CE', 'pointer-events': 'none' }, s); svg.append(t); }
+      for (const s of placed) { const [x, y] = ctr(...cellOf(s)); svg.append(S('circle', { cx: x, cy: y, r: cs * 0.5, fill: 'url(#cstar)', 'pointer-events': 'none' }), star(x, y, cs * 0.3, true)); const t = S('text', { x: px0(...cellOf(s).slice(0, 1)) + 8, y: py0(cellOf(s)[1]) + 21, 'text-anchor': 'start', 'font-family': 'Orbitron, sans-serif', 'font-weight': 700, 'font-size': 15, fill: '#F4E9CE', 'pointer-events': 'none' }, s); svg.append(t); }
     }
     if (mode === 'route') {
-      for (const k of g.rocks) { const [c, r] = k.split(',').map(Number); svg.append(S('g', { 'pointer-events': 'none' }, rock(...ctr(c, r), cs * 0.4))); }
+      for (const k of g.rocks) { const [c, r] = k.split(',').map(Number); svg.append(rockShape(S, ...ctr(c, r), cs * 0.4)); }
       g.buoys.forEach((b, i) => { if (!got.has(i)) svg.append(S('g', { 'pointer-events': 'none' }, buoy(...ctr(b[0], b[1]), cs * 0.2))); });
       svg.append(S('g', { 'pointer-events': 'none' }, port(...ctr(g.port[0], g.port[1]), cs * 0.32)));
       if (legs.length) { const cells = [g.start, ...legs.map(cellOf)]; svg.append(S('path', { d: `M${cells.map((p) => ctr(...p).join(' ')).join(' L')}`, fill: 'none', stroke: '#8CF3FF', 'stroke-width': 3, 'stroke-dasharray': '2 9', 'stroke-linecap': 'round', opacity: 0.8, 'pointer-events': 'none' })); }
@@ -60,7 +61,7 @@ export function createView(ctx) {
       for (const p of [...given, ...pings]) { const [x, y] = ctr(...p.at); svg.append(S('circle', { cx: x, cy: y, r: cs * 0.22, fill: p.given ? '#2FD3E6' : '#FFC93C', stroke: INK, 'stroke-width': 3, 'pointer-events': 'none' }), S('text', { x, y: y + cs * 0.1, 'text-anchor': 'middle', 'font-family': 'Orbitron, sans-serif', 'font-weight': 900, 'font-size': cs * 0.3, fill: INK, 'pointer-events': 'none' }, String(p.d))); }
       if (found) { const [x, y] = ctr(...cellOf(P.probe)); svg.append(S('g', { 'pointer-events': 'none', transform: `translate(${x} ${y})` }, S('circle', { r: cs * 0.3, fill: '#F4E9CE', stroke: INK, 'stroke-width': 3.4 }), S('circle', { r: cs * 0.14, fill: '#FF6A1F', stroke: INK, 'stroke-width': 2.4 }), S('path', { d: `M${-cs * 0.3} 0 H${-cs * 0.5} M${cs * 0.3} 0 H${cs * 0.5}`, stroke: INK, 'stroke-width': 4 }))); }
     }
-    const defs = S('defs', {}, S('radialGradient', { id: 'cglow' }, S('stop', { offset: 0, 'stop-color': '#FFC93C', 'stop-opacity': 0.6 }), S('stop', { offset: 1, 'stop-color': '#FFC93C', 'stop-opacity': 0 }))); svg.prepend(defs);
+    const defs = S('defs', {}, S('radialGradient', { id: 'cstar' }, S('stop', { offset: 0, 'stop-color': '#FFC93C', 'stop-opacity': 0.6 }), S('stop', { offset: 1, 'stop-color': '#FFC93C', 'stop-opacity': 0 }))); svg.prepend(defs);
   }
   let shipPos = null;
   function snap() { undo.push({ placed: [...placed], at: at && [...at], legs: [...legs], got: new Set(got), round, pings: pings && pings.map((p) => ({ ...p })), selected }); }
