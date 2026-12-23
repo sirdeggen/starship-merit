@@ -1,6 +1,7 @@
 import { consoleLayout, rectsOverlap, TOP, CHAR } from './layout.mjs';
 import { readFileSync } from 'node:fs';
 import * as S from './story.mjs';
+const M = JSON.parse(readFileSync(new URL('./measured.json', import.meta.url), 'utf8'));
 const J = JSON.parse(readFileSync(new URL('./puzzles.json', import.meta.url), 'utf8')).puzzles;
 const SIZES = [[1024, 768], [768, 1024], [1366, 1024], [1024, 1366], [1133, 744], [744, 1133], [1180, 820], [820, 1180]];
 // minimum board needed per puzzle, [landscape w, h], [portrait w, h], at 64 px cells
@@ -24,8 +25,8 @@ let bad = 0; const rows = []; const audMin = {};
 function nh0(id, w, h) { return need[id][w > h ? 0 : 1][1]; }
 for (const [w, h] of SIZES) {
   for (const id of Object.keys(need)) {
-    const strs = strings(id, chapterOf[id]); const longest = Math.max(...strs.map((t) => t.length));
-    const l0 = consoleLayout(w, h, { lines: 1 }); const cpl = l0.charsPerLine; const lines = Math.max(1, Math.ceil(longest / cpl));
+    const strs = strings(id, chapterOf[id]); const longest = Math.max(...strs.map((t) => M.plate26[t] ?? t.length * 13.5));
+    const l0 = consoleLayout(w, h, { lines: 1 }); const usable = l0.plate[2] - 40; /* 20 px padding each side */ const lines = Math.max(1, Math.ceil((longest * 1.03) / usable));
     const L = consoleLayout(w, h, { lines: lines, needH: nh0(id, w, h) });
     const [nw, nh] = need[id][L.landscape ? 0 : 1]; const [bw, bh] = [L.board[2], L.board[3]];
     const ok = bw >= nw && bh >= nh; { const a = L.audrey[3] / h; audMin[`${w}x${h}`] = Math.min(audMin[`${w}x${h}`] ?? 9, a); }
@@ -42,10 +43,12 @@ for (const [w, h] of SIZES) {
   }
   for (const [k, v] of Object.entries(items)) if (v[0] < 0 || v[1] < 0 || v[0] + v[2] > w || v[1] + v[3] > h) { bad++; rows.push(`${w}x${h}: ${k} leaves the viewport`); }
   const aud = L.audrey[3] / h;
-  console.log(`${w}x${h} (${L.landscape ? 'landscape' : 'portrait'}): board (2-line plate) ${items.board.map(Math.round).join(', ')}; plate ${items.plate.map(Math.round).join(', ')} ${L.charsPerLine} chars a line; Audrey over all puzzles: at least ${Math.round(audMin[`${w}x${h}`] * 100)} percent of the height, ${Math.round(L.audrey[3])} px with no puzzle needs`);
+  console.log(`${w}x${h} (${L.landscape ? 'landscape' : 'portrait'}): board (2-line plate) ${items.board.map(Math.round).join(', ')}; plate ${items.plate.map(Math.round).join(', ')} ${Math.round(L.plate[2])} px plate; Audrey over all puzzles: at least ${Math.round(audMin[`${w}x${h}`] * 100)} percent of the height, ${Math.round(L.audrey[3])} px with no puzzle needs`);
 }
 // longest strings per puzzle
-let longest = { n: 0 }; for (const id of Object.keys(need)) for (const t of strings(id, chapterOf[id])) if (t.length > longest.n) longest = { n: t.length, t, id };
-console.log(`longest plate string: ${longest.n} characters (${longest.id}): ${longest.t}`);
+let longest = { n: 0 }; for (const id of Object.keys(need)) for (const t of strings(id, chapterOf[id])) if ((M.plate26[t] ?? 0) > longest.n) longest = { n: M.plate26[t], t, id };
+console.log(`longest plate string: ${Math.round(longest.n)} px at 26 px (${longest.id}): ${longest.t}`);
+for (const [k, v] of Object.entries(M.inner15)) if (v > 70) { bad++; console.log('inner label too wide for the 70 px face band', k, v); }
+console.log(`inner labels at most ${Math.max(...Object.values(M.inner15))} px (face band 70), hanging labels at most ${Math.max(...Object.values(M.hanging15))} px (plate adds 20), wide labels at most ${Math.max(...Object.values(M.wide22))} px`);
 console.log(rows.length ? 'SHORT:\n' + rows.join('\n') : 'every puzzle fits at every size');
 process.exit(bad ? 1 : 0);

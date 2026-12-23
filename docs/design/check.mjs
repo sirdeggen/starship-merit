@@ -81,6 +81,14 @@ for (const [id, p] of Object.entries(SRC).filter(([, p]) => p.family === 'drift'
   let pos = p.walkers.map((x) => [...x]);
   for (const mv of s.path) pos = push(g, pos, Number(mv[0]), mv[1]);
   ok(p.goals.every((ch, i) => g.rows[pos[i][1]][pos[i][0]] === ch), `${id} replay`);
+  {
+    const key = (q) => q.map((z) => z.join(',')).join(';'); const seen = new Map([[key(p.walkers), p.walkers]]); const edges = new Map(); let fr = [p.walkers];
+    while (fr.length) { const nx = []; for (const q of fr) for (let i = 0; i < q.length; i++) for (const d of ['U', 'R', 'D', 'L']) { const np = push(g, q, i, d); if (!np) continue; const k = key(np); const ek = key(q); if (!edges.has(ek)) edges.set(ek, []); edges.get(ek).push(k); if (!seen.has(k)) { seen.set(k, np); nx.push(np); } } fr = nx; }
+    const good = new Set([...seen].filter(([, q]) => p.goals.every((ch, i) => g.rows[q[i][1]][q[i][0]] === ch)).map(([k]) => k));
+    for (let ch = true; ch;) { ch = false; for (const [k] of seen) if (!good.has(k) && (edges.get(k) || []).some((t) => good.has(t))) { good.add(k); ch = true; } }
+    const dead = seen.size - good.size; ok(dead === 0, `${id} has ${dead} dead-end states`);
+    say(`  ${seen.size} reachable states, every one can still reach a solved state (dead ends: ${dead}), so a hint always has a next push`);
+  }
   if (p.needs) {
     const without = solve(g, p.walkers, p.goals, { maxDepth: 16, noRails: p.needs === 'rails', ghost: p.needs === 'buddy' });
     ok(!without, `${id}: still solvable without the ${p.needs}, so the idea is not forced`);
@@ -158,7 +166,8 @@ for (const id of ['falling-around', 'slingshot-home']) {
   for (let n = 1; n <= 10; n++) for (let a = 0; a < 360; a++) { const r = orbitFly(p, a, n); if (r.result !== 'goal') continue; for (const [x, y] of r.path) box = [Math.min(box[0], x), Math.min(box[1], y), Math.max(box[2], x), Math.max(box[3], y)]; }
   ok(box[0] >= p.view[0] && box[1] >= p.view[1] && box[2] <= p.view[2] && box[3] <= p.view[3], `${id} winning paths leave the view`);
   say(`  view ${JSON.stringify(p.view)} (${p.view[2] - p.view[0]} units square); all winning paths fit: bounding box ${box.map(Math.round).join(', ')}`);
-  out[id] = { ...p, solutions };
+  const windowList = Object.entries(w).flatMap(([n, ws]) => ws.map((x) => ({ notch: Number(n), from: x[0], to: x[1] })));
+  out[id] = { ...p, solutions, windows: windowList };
 }
 
 // ------------------------------------------------------------------ write

@@ -874,6 +874,18 @@
      "notch": 6,
      "angle": 270
     }
+   ],
+   "windows": [
+    {
+     "notch": 6,
+     "from": 79,
+     "to": 101
+    },
+    {
+     "notch": 6,
+     "from": 259,
+     "to": 281
+    }
    ]
   },
   "slingshot-home": {
@@ -925,6 +937,118 @@
     {
      "notch": 4,
      "angle": 141
+    }
+   ],
+   "windows": [
+    {
+     "notch": 3,
+     "from": 110,
+     "to": 112
+    },
+    {
+     "notch": 3,
+     "from": 115,
+     "to": 115
+    },
+    {
+     "notch": 3,
+     "from": 177,
+     "to": 177
+    },
+    {
+     "notch": 3,
+     "from": 180,
+     "to": 181
+    },
+    {
+     "notch": 4,
+     "from": 92,
+     "to": 94
+    },
+    {
+     "notch": 4,
+     "from": 131,
+     "to": 150
+    },
+    {
+     "notch": 4,
+     "from": 302,
+     "to": 331
+    },
+    {
+     "notch": 5,
+     "from": 83,
+     "to": 85
+    },
+    {
+     "notch": 5,
+     "from": 105,
+     "to": 107
+    },
+    {
+     "notch": 5,
+     "from": 352,
+     "to": 356
+    },
+    {
+     "notch": 6,
+     "from": 3,
+     "to": 6
+    },
+    {
+     "notch": 6,
+     "from": 77,
+     "to": 79
+    },
+    {
+     "notch": 6,
+     "from": 95,
+     "to": 96
+    },
+    {
+     "notch": 7,
+     "from": 10,
+     "to": 13
+    },
+    {
+     "notch": 7,
+     "from": 73,
+     "to": 75
+    },
+    {
+     "notch": 7,
+     "from": 89,
+     "to": 89
+    },
+    {
+     "notch": 8,
+     "from": 15,
+     "to": 18
+    },
+    {
+     "notch": 8,
+     "from": 70,
+     "to": 72
+    },
+    {
+     "notch": 9,
+     "from": 19,
+     "to": 21
+    },
+    {
+     "notch": 9,
+     "from": 67,
+     "to": 69
+    },
+    {
+     "notch": 10,
+     "from": 22,
+     "to": 24
+    },
+    {
+     "notch": 10,
+     "from": 65,
+     "to": 67
     }
    ]
   }
