@@ -247,6 +247,15 @@ export function createView(ctx) {
     hintRing = { c: st.c, r: st.r, strong: rung >= 2 }; if (rung === 3) { hintRing = null; doStep(st); return null; }
     draw(); const [x, y] = cellXY(st.c, st.r); const b = el.getBoundingClientRect(); return { x: b.left + x, y: b.top + y, text: st.kind === 'place' ? `Place a ${NAMES[st.type].toLowerCase()} tile here.` : st.kind === 'turn' ? 'Turn this tile.' : 'Take this tile back.' };
   }
+  /** A ghost tile slides from the tray to the cell the next step wants: it shows what to do without a word. */
+  function demo() {
+    const st = nextStep(); if (!st || st.kind !== 'place' || ghost || drag) return;
+    const from = el.querySelector(`[data-rect="tray:${st.type}"]`)?.getBoundingClientRect(); if (!from) return; const b = el.getBoundingClientRect(); const [tx, ty] = cellXY(st.c, st.r);
+    const gh = h('div', { class: 'wghost demo' }); const g = S('svg', { viewBox: `${-geo.cs / 2} ${-geo.cs / 2} ${geo.cs} ${geo.cs}`, width: geo.cs, height: geo.cs }); g.append(tileShape(st.type, st.rot, geo.cs)); gh.append(g);
+    Object.assign(gh.style, { width: `${geo.cs}px`, height: `${geo.cs}px`, opacity: '0.7', transition: 'transform 1s cubic-bezier(.4,0,.2,1), opacity .4s', transform: `translate(${from.left - b.left + from.width / 2 - geo.cs / 2}px, ${from.top - b.top + from.height / 2 - geo.cs / 2}px)` }); el.append(gh);
+    requestAnimationFrame(() => requestAnimationFrame(() => { gh.style.transform = `translate(${tx - geo.cs / 2}px, ${ty - geo.cs / 2}px)`; }));
+    setTimeout(() => { gh.style.opacity = '0'; }, 1500); setTimeout(() => gh.remove(), 2000);
+  }
   function doStep(st) {
     ctx.acted();
     if (st.kind === 'place') placeFrom(st.type, st.c, st.r, st.rot);
@@ -269,5 +278,5 @@ export function createView(ctx) {
   function undo() { const s = undoStack.pop(); if (!s) return; placed = s.placed; sw = s.sw; hintRing = null; ctx.sfx('back'); ctx.moveMade(); draw(); note(); save(); }
   function restart() { if (!placed.length && !Object.values(sw).some(Boolean)) return; stay(() => { placed = []; for (const k of Object.keys(sw)) sw[k] = false; }); hintRing = null; selected = null; draw(); note(); save(); }
   const counted = () => placed.length;
-  return { el, resize(r) { layout(r.w, r.h, r.portrait); draw(); }, restore, state, undo, restart, nextStep, hint, testPlan, counted, destroy() { ghost?.remove(); }, needH: (portrait) => (portrait ? board.h * 64 + 118 + 40 : board.h * 64 + 40) };
+  return { el, resize(r) { layout(r.w, r.h, r.portrait); draw(); }, restore, state, undo, restart, nextStep, hint, demo, testPlan, counted, destroy() { ghost?.remove(); }, needH: (portrait) => (portrait ? board.h * 64 + 118 + 40 : board.h * 64 + 40) };
 }

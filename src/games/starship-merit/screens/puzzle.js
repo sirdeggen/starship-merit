@@ -133,10 +133,11 @@ export function puzzleScreen(env, { id }) {
   }
   function idleLoop() {
     if (dead) return; const t = performance.now();
-    if (!done && !busy && !env.mode && !env.reduced && t - idleAt > IDLE_MS && idleCount < 3 && t - lastIdle > 60000 && !document.hidden && rung === 0) {
+    const idleMs = id === 'lamp-on' && !env.S.solved[id] ? 8000 : IDLE_MS;
+    if (!done && !busy && !env.mode && !env.reduced && t - idleAt > idleMs && idleCount < 3 && t - lastIdle > 60000 && !document.hidden && rung === 0) {
       idleCount++; lastIdle = t; idleAt = t; const hv = view.hint?.(0);
       if (hv?.x != null) { const b = el.getBoundingClientRect(); positionPip({ x: hv.x - b.left + 38, y: hv.y - b.top - 42 }); }
-      pipEl.classList.add('wiggle'); setTimeout(() => pipEl.classList.remove('wiggle'), 900);
+      pipEl.classList.add('wiggle'); setTimeout(() => pipEl.classList.remove('wiggle'), 900); view.demo?.();
     }
     setTimeout(idleLoop, 1500);
   }
