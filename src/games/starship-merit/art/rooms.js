@@ -26,7 +26,7 @@ function herWork(chapter, solved, w, h, land) {
   if (!solved) return '';
   if (chapter === 'red-dust') {
     const ids = ['push-off', 'handrails', 'buddy-line'].filter((p) => solved[p]?.made?.pushes?.length); if (!ids.length) return '';
-    const px0 = land ? w * 0.6 : w * 0.08; const py0 = land ? h * 0.22 : h * 0.5; const pw = land ? w * 0.37 : w * 0.84; const ph = land ? h * 0.24 : h * 0.16; const cw = pw / 3;
+    const px0 = land ? w * 0.6 : w * 0.08; const py0 = land ? h * 0.285 : h * 0.5; const pw = land ? w * 0.37 : w * 0.84; const ph = land ? h * 0.2 : h * 0.16; const cw = pw / 3;
     let o = `<rect x="${px0}" y="${py0}" width="${pw}" height="${ph}" rx="14" fill="#0B1233" stroke="${INK}" stroke-width="4"/><rect x="${px0 + 5}" y="${py0 + 5}" width="${pw - 10}" height="${ph - 10}" rx="10" fill="none" stroke="#2FD3E6" stroke-opacity=".5" stroke-width="2"/>`;
     ids.forEach((pid, k) => {
       const P = PUZ[pid]; const g = parseDrift(P.rows.map((r) => r.replace(/[AL]/g, '.'))); const cs = Math.min((cw - 22) / g.w, (ph - 24) / g.h); const ox = px0 + k * cw + (cw - cs * g.w) / 2; const oy = py0 + (ph - cs * g.h) / 2;
