@@ -31,7 +31,7 @@ export function createView(ctx) {
   const left = (type) => board.tray[type] - placed.filter((t) => t.type === type).length;
 
   function layout(w, hh, portrait) {
-    W = w; H = hh; const land = !portrait; const m = 14; const trayW = land ? 132 : 0; const trayH = land ? 0 : 118;
+    W = w; H = hh; const land = !portrait; const m = 14; const trayW = land ? 132 : 0; const trayH = land ? 0 : w < 520 ? 104 : 118;
     const gw = w - trayW - m * 2; const gh = hh - trayH - m * 2; const cs = Math.max(40, Math.min(128, Math.floor(Math.min(gw / board.w, gh / board.h))));
     const ox = m + (gw - cs * board.w) / 2; const oy = m + (gh - cs * board.h) / 2;
     const tray = land ? [w - trayW - 2, m, trayW, hh - m * 2] : [m, hh - trayH - 2, w - m * 2, trayH];

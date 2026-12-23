@@ -101,7 +101,7 @@ export function puzzleScreen(env, { id }) {
     else bg.replaceChildren(roomScene({ chapter: cid, w, h: hh, mode: 'lit', calm: true, dim: 0.4, dpr: env.dpr, seed: 3, plainSky: cid === 'moonlight' && ['earth', 'phases', 'window', 'beads'].includes(P.family) }).el);
     place(strip, [0, 0, w, 112 + inset.top]); place(plateEl, L.plate); place(boardEl, view?.fullBleed ? [0, 0, w, hh] : L.board);
     place(audreyEl, L.audrey); setAudrey(audreyState === 'idle' || audreyState === 'lean' ? restPose() : audreyState);
-    place(bustEl, L.bust); bustEl.innerHTML = bust(crew, 'idle');
+    place(bustEl, L.bust); bustEl.innerHTML = w < 520 ? bust(crew, 'idle').replace('class="bust"', 'class="bust sm"') : bust(crew, 'idle');
     for (const [name, r] of Object.entries(L.keys)) place(keys[name] || { style: {} }, r);
     if (keys.primary) place(keys.primary, L.keys.primary);
     plateEl.style.height = `${L.plate[3]}px`; plateEl.style.fontSize = '26px';
@@ -153,17 +153,17 @@ export function puzzleScreen(env, { id }) {
       for (const f of factsNow) if (!s.facts.includes(f.key)) s.facts.push(f.key);
       s.chapter = Math.max(s.chapter, chapterRow(cid) ? chapterRow(cid).n : 1); s.current = null; if (s.drafts) delete s.drafts[id]; s.started = true;
     });
-    ctx.sfx('solved', cid); setAudrey('glad'); void first;
+    ctx.sfx('solved', cid); setAudrey('glad'); void first; if (!env.reduced) el.append(h('div', { class: 'bloom' }));
     const sol = (id === 'two-lamps' ? (made?.dim ? story.solvedDim : story.solvedBright) : story.solvedStages ? story.solvedStages.at(-1) : story.solved) || story.solved;
     const line = id === 'two-lamps' || !story.solvedEach ? sol : story.solved; ctx.plate(line, 'solved'); env.say(line);
-    setTimeout(() => { if (!dead) showCard(made, factsNow); }, env.reduced ? 80 : 900);
+    setTimeout(() => { if (!dead) showCard(made, factsNow); }, env.reduced ? 80 : 1600);
   }
 
   function showCard(made, facts) {
     if (dead) return; el.classList.add('carding'); env.mode = 'discovery'; env.settled = false; ctx.sfx('card'); const log = story.log;
-    const { w, h: hh } = env.size(); const land = w > hh; const cw = Math.min(land ? 600 : 640, w - 24); const ch = land ? 340 : 400;
-    const card = h('div', { class: 'dcard', role: 'dialog', 'aria-label': 'Discovery', style: { width: px(cw), minHeight: px(ch) } });
-    const pic = h('div', { class: 'dpic', html: puzzlePic(id, made, 150) });
+    const { w, h: hh } = env.size(); const land = w > hh; const cw = Math.min(land ? 940 : 700, w - 24);
+    const card = h('div', { class: `dcard${land ? '' : ' port'}`, role: 'dialog', 'aria-label': 'Discovery', style: { width: px(cw) } });
+    const pic = h('div', { class: 'dpic', html: puzzlePic(id, made, land ? 190 : 170) });
     const who = facts[0]?.line.who || crew;
     const list = h('div', { class: 'dfacts' }, ...facts.map((f) => { const b = h('button', { type: 'button', class: 'dfact', 'aria-label': `Hear: ${f.line.text}` }, h('span', { html: icon('hear', 22) }), f.line.text); b.addEventListener('pointerdown', (e) => { e.preventDefault(); env.say(f.line); }); return b; }));
     const entry = h('div', { class: 'dlog' }, h('b', {}, 'LOG'), h('span', {}, fill(log, { route: (made?.legs || []).join(' ') }).text));
@@ -172,7 +172,7 @@ export function puzzleScreen(env, { id }) {
     const ship = wideKey({ name: 'ship', label: 'SHIP', icon: 'shipKey', w: 220, h: 84, aria: 'Back to the ship', onPress: () => { env.flush(); env.go('board', { chapter: cid }); } });
     const keysRow = h('div', { class: 'dkeys' }, nj, ship);
     card.append(keysRow);
-    const veil = h('div', { class: 'veil' }, card); el.append(veil); env.say(facts[0]?.line);
+    const veil = h('div', { class: 'veil dveil' }, card); el.append(veil); env.say(facts[0]?.line);
     setTimeout(() => { env.settled = true; }, 360);
   }
   function nextTarget() {

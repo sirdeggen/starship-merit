@@ -101,18 +101,21 @@
 .joblamp .num { font: 700 26px/1 var(--display); color: var(--cream); } .joblamp.on .num { color: var(--ink); }
 .veil { position: absolute; inset: 0; z-index: 30; background: rgba(5,8,28,.62); display: grid; place-items: center; animation: fadein .28s ease-out; }
 @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
-.dcard { position: relative; display: grid; grid-template-columns: 160px 1fr; grid-template-rows: auto auto auto; gap: 10px 18px; padding: 26px 26px 22px; border-radius: 28px; border: 3px solid var(--ink); color: var(--ink);
-  background: linear-gradient(160deg, #FFF6DD 0%, #F4E9CE 55%, #E4D3A8 100%); box-shadow: 0 10px 0 var(--cream-deep), 0 10px 0 3px var(--ink), 0 24px 40px rgba(0,0,0,.55); animation: slideup .28s ease-out; }
+.veil.dveil { background: transparent; place-items: end center; padding-bottom: 14px; pointer-events: auto; }
+.dcard { position: relative; display: grid; grid-template-columns: 190px 1fr 232px; grid-template-rows: 1fr auto; gap: 8px 22px; padding: 22px 26px 22px; border-radius: 28px; border: 3px solid var(--ink); color: var(--cream);
+  background: linear-gradient(180deg, #2C418F 0%, #1A2A6E 10%, #121E56 70%, #0B1440 100%); box-shadow: 0 9px 0 #050A24, 0 9px 0 3px var(--ink), 0 -10px 50px rgba(255,201,60,.18), 0 24px 40px rgba(0,0,0,.55), inset 0 0 0 4px #D9C9A3, inset 0 0 0 6px var(--ink); animation: slideup .5s cubic-bezier(.2,.8,.2,1); }
+.dcard.port { grid-template-columns: 170px 1fr; grid-template-rows: auto auto auto; }
+.dcard.port .dkeys { grid-column: 1 / 3; grid-row: auto; flex-direction: row; justify-content: center; } .dcard.port .dlog { grid-column: 1 / 3; }
 @keyframes slideup { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 .reduced .dcard, .reduced .veil { animation: none; }
-.dcard .dbust { position: absolute; right: 14px; top: -34px; transform: scale(.72); transform-origin: top right; }
-.dcard .dpic { grid-row: 1 / 3; align-self: start; padding-top: 24px; }
-.dcard .dfacts { padding-top: 44px; display: flex; flex-direction: column; gap: 8px; }
-.dfact { display: flex; gap: 10px; text-align: left; align-items: flex-start; font: 500 24px/1.25 var(--body); color: var(--ink); padding: 4px 0; min-height: 44px; }
-.dfact svg path, .dfact svg { color: var(--ink); } .dfact span { flex: none; margin-top: 3px; }
-.dlog { grid-column: 1 / 3; display: flex; gap: 12px; align-items: baseline; border-top: 3px dashed var(--cream-deep); padding-top: 10px; font: 500 24px/1.25 var(--body); }
-.dlog b { font: 700 15px/1 var(--body); background: var(--ink); color: var(--cream); padding: 3px 9px; border-radius: 8px; letter-spacing: .08em; }
-.dkeys { grid-column: 1 / 3; display: flex; justify-content: center; gap: 26px; padding-top: 6px; }
+.dcard .dbust { position: absolute; right: 18px; top: -62px; transform: scale(.6); transform-origin: top right; }
+.dcard .dpic { grid-row: 1 / 3; align-self: center; padding: 8px 0; filter: drop-shadow(0 0 14px rgba(47,211,230,.35)); } .dcard.port .dpic { grid-row: 1; align-self: start; }
+.dcard .dfacts { padding-top: 6px; display: flex; flex-direction: column; gap: 6px; }
+.dfact { display: flex; gap: 10px; text-align: left; align-items: flex-start; font: 500 24px/1.25 var(--body); color: var(--cream); padding: 4px 0; min-height: 44px; }
+.dfact svg path, .dfact svg { color: var(--cyan-glow); } .dfact span { flex: none; margin-top: 3px; }
+.dlog { grid-column: 2; display: flex; gap: 12px; align-items: baseline; border-top: 3px dashed rgba(217,201,163,.55); padding-top: 10px; font: 500 24px/1.25 var(--body); color: var(--sun); }
+.dlog b { font: 700 15px/1 var(--body); background: var(--cream); color: var(--ink); padding: 3px 9px; border-radius: 8px; letter-spacing: .08em; }
+.dkeys { grid-column: 3; grid-row: 1 / 3; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
 .dkeys .wide { position: relative; }
 .wtray { position: absolute; display: flex; align-items: center; justify-content: space-evenly; gap: 10px; padding: 8px; border-radius: 20px; background: linear-gradient(180deg, #1C2B66, #101C45); border: 3px solid var(--ink); box-shadow: inset 0 0 0 3px #2B3C7A; }
 .bin { position: relative; border-radius: 18px; border: 3px solid var(--ink); background: radial-gradient(circle at 50% 40%, #4B6CB4, #2C4585); display: grid; place-items: center; box-shadow: 0 5px 0 #0A1030, inset 0 2px 0 rgba(255,255,255,.18); }
@@ -281,3 +284,5 @@
 @media (max-width: 480px) { .tool { padding: 4px 6px 24px; } .tool .tname { font-size: 15px; bottom: 3px; } .tool svg { max-height: 40px; width: auto; } .ebin { padding: 5px 7px; gap: 2px; } .ebin .bname { font-size: 18px; } .ebin .rows em { font-size: 15px; padding: 2px 8px; } .ebin .rows { gap: 3px; } .rules.row .rulecard { min-height: 52px; font-size: 16px; } .rules.row { padding: 4px 6px 6px; } .rules b { font-size: 15px; } }
 .gpage { position: absolute; z-index: 6; pointer-events: none; text-align: center; font: 700 18px/1 var(--display); color: var(--cream); }
 .orbitview .osvg { position: relative; z-index: 8; } .fam-orbit .oconsole { z-index: 6; }
+
+.bloom { position: absolute; inset: 0; z-index: 12; pointer-events: none; background: radial-gradient(ellipse at 50% 46%, rgba(255,226,140,.55), rgba(255,160,60,.18) 45%, transparent 70%); mix-blend-mode: screen; animation: bloom 1.8s ease-out forwards; } @keyframes bloom { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
