@@ -36,6 +36,6 @@ export function endingScreen(env) {
     }
     el.append(...hud(env, { hear: false })); env.plate = textOf(line);
   };
-  build(); env.say(lines()[0]); void ST; void PUZ; void storyOf; void CREW_IDS;
+  build(); env.say(lines()[0]); env.sounds.play('ending'); void ST; void PUZ; void storyOf; void CREW_IDS;
   return { el, resize: build };
 }

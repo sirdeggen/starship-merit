@@ -114,6 +114,7 @@ export function createView(ctx) {
     const defs = S('defs'); const gr = S('radialGradient', { id: 'wglow' }); gr.append(S('stop', { offset: 0, 'stop-color': '#FFE08A', 'stop-opacity': 0.95 }), S('stop', { offset: 0.5, 'stop-color': '#FFB347', 'stop-opacity': 0.4 }), S('stop', { offset: 1, 'stop-color': '#FF8A3D', 'stop-opacity': 0 })); defs.append(gr); svg.prepend(defs);
     drawTray();
     wireCells();
+    ctx.hum(Object.values(sim.lamp).some(lit) || info.short, info.short);
   }
 
   // the tray: three bins with counts

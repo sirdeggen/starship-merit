@@ -47,7 +47,7 @@ export function falloutScreen(env, { chapter, then }) {
     falseLine.addEventListener('pointerdown', (e) => { if (strikeDone) return; e.preventDefault(); const b = falseLine.getBoundingClientRect(); sx = e.clientX; const mv = (ev) => { const f = Math.min(1, Math.abs(ev.clientX - sx) / (b.width * 0.6)); falseLine.querySelector('.gold').style.width = `${f * 100}%`; if (f >= 1) { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); struck(); } }; const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); }; window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); });
   }
   function advance() { env.mode = null; if (i >= steps.length - 1) { finish(); return; } i++; env.moves++; strikeDone = false; render(); }
-  env.mode = null; env.moves = 0; render();
+  env.mode = null; env.moves = 0; render(); env.sounds.play('fallout');
   return { el, resize() { waiting = true; render(); }, destroy() { mendUi?.destroy(); env.mode = null; } };
 }
 void figure; void bust; void CAST;

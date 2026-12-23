@@ -95,6 +95,18 @@ export function createSounds(audio) {
   };
   api.setEnabled = (v) => { api.enabled = v; if (!v) api.bed(false); };
   api.unlock = () => { try { audio?.unlockFromGesture?.(); } catch { /* sound is optional */ } };
-  api.hum = () => {};
+  let hum = null;
+  /** The low hum of anything powered; on a short circuit it detunes into a slow beating pair (never above gain 0.01). */
+  api.hum = (on, short = false) => {
+    if (!on || !api.enabled) { if (hum) { try { hum.stop(); } catch { /* already stopped */ } hum = null; } return; }
+    if (hum && hum.short === short) return; if (hum) { try { hum.stop(); } catch { /* already stopped */ } hum = null; }
+    withMix(audio, (ctx, out, t) => {
+      const g = ctx.createGain(); g.gain.value = 0.0001; g.gain.exponentialRampToValueAtTime(short ? 0.009 : 0.006, t + 0.4); g.connect(out);
+      const a = ctx.createOscillator(); a.type = 'sine'; a.frequency.value = 110; const b = ctx.createOscillator(); b.type = short ? 'sine' : 'triangle'; b.frequency.value = short ? 116 : 220;
+      const lfo = ctx.createOscillator(); lfo.frequency.value = 0.2; const lg = ctx.createGain(); lg.gain.value = 0.002; lfo.connect(lg); lg.connect(g.gain);
+      a.connect(g); b.connect(g); a.start(t); b.start(t); lfo.start(t);
+      hum = { short, stop() { g.gain.cancelScheduledValues(ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.3); a.stop(ctx.currentTime + 0.4); b.stop(ctx.currentTime + 0.4); lfo.stop(ctx.currentTime + 0.4); } };
+    });
+  };
   return api;
 }

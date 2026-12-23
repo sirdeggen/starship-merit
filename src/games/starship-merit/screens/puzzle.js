@@ -45,6 +45,7 @@ export function puzzleScreen(env, { id }) {
     plate(line, kind = 'prompt') { plateLine = line; plateKind = line ? kind : 'prompt'; renderPlate(); },
     sfx: (n, a) => env.sounds.play(n, a), say: (l) => env.say(l),
     busy(v) { env.viewBusy = v; },
+    hum(on, short) { env.sounds.hum(on, short); },
     moveMade() { moves++; env.moves++; touch(); },
     acted() { touch(); rung = 0; clearPip(); },
     helped(w) { helped.add(w); },
@@ -196,7 +197,7 @@ export function puzzleScreen(env, { id }) {
   setTimeout(idleLoop, 1500);
   view.afterMount?.();
   return {
-    el, view, resize() { layout(); placeLamps(); }, destroy() { dead = true; view.destroy?.(); env.mode = null; env.viewBusy = false; },
+    el, view, resize() { layout(); placeLamps(); }, destroy() { dead = true; env.sounds.hum(false); view.destroy?.(); env.mode = null; env.viewBusy = false; },
     helpers: { get moves() { return moves; }, view },
   };
 }

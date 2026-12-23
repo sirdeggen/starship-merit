@@ -27,8 +27,8 @@ export function restScreen(env, { chapter }) {
     const cap = h('div', { class: 'plate restplate', role: 'status', 'aria-live': 'polite' }, h('span', { class: 'ptext', style: { textAlign: 'center', paddingLeft: '0' } }, text)); place(cap, [(w - Math.min(w - 40, 700)) / 2, 126, Math.min(w - 40, 700), 78]);
     el.append(cap, ...keys, ...hud(env, { hear: false })); env.plate = text;
   };
-  build(); env.say(ST[chapter].rest[0]);
+  build(); env.say(ST[chapter].rest[0]); env.sounds.play('rest');
   const blanks = blanksIn(env.S, chapter); if (blanks.length && !env.lateSaid?.has(chapter)) { (env.lateSaid ||= new Set()).add(chapter); setTimeout(() => env.say(fill(STAMPS.late, { name: CAST[blanks[0].c].name })), 2500); }
-  if (pause) { env.pauseSaid = true; setTimeout(() => env.say(TITLE.find((l) => l.id === 'pause')), 5200); }
+  if (pause) { env.pauseSaid = true; setTimeout(() => { env.sounds.play('pause'); env.say(TITLE.find((l) => l.id === 'pause')); }, 5200); }
   return { el, resize: build };
 }
