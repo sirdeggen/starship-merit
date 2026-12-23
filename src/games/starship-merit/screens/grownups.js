@@ -3,17 +3,20 @@ import { h, key, bezel, place, px } from '../ui.js';
 import { hud } from '../hud.js';
 import { GROWNUPS } from '../story.js';
 import { VOICE_CREDIT } from '../../../sound.js';
+import { icon } from '../icons.js';
+import { pip } from '../art/figure.js';
 
 export function grownupsScreen(env) {
   const el = h('div', { class: 'screen grownups' }); let page = 0;
   const build = () => {
     const { w, h: hh, inset } = env.size(); el.replaceChildren(); const land = w > hh;
     const narrow = w < 520; const sheet = h('div', { class: w >= 700 ? 'gsheet' : 'gsheet one', style: { left: px(24 + inset.left), top: px(128), right: px(24 + inset.right), bottom: px(narrow ? 146 + inset.bottom : 24 + inset.bottom) } });
-    const F = (t, body) => h('section', {}, h('h3', {}, t), h('p', {}, body));
+    const ICO = { 'What this teaches': 'facts', 'Talk about it': 'hear', 'Away from the screen': 'look', 'The honest log': 'sign', 'Good to know': 'check', Credits: 'stamp' };
+    const F = (t, body) => h('section', {}, h('h3', {}, h('i', { html: icon(ICO[t] || 'check', 20) }), t), h('p', {}, body));
     const secs = [F('What this teaches', GROWNUPS.teaches), F('Talk about it', GROWNUPS.ask), F('Away from the screen', GROWNUPS.away), F('The honest log', GROWNUPS.honesty),
       F('Good to know', 'Horizon is a made-up ship, in an orbit like the real space station. The sky pictures in the Moon puzzles are simplified: they show the sky from the equator at the equinox.'), F('Credits', `${GROWNUPS.credits} ${VOICE_CREDIT || ''}`)];
     const per = narrow ? 2 : secs.length; const pages = Math.ceil(secs.length / per); page = Math.min(page, pages - 1);
-    sheet.append(h('h2', {}, 'For grown-ups'), ...secs.slice(page * per, page * per + per));
+    sheet.append(h('h2', {}, 'For grown-ups'), h('div', { class: 'gpip', html: pip('idle') }), ...secs.slice(page * per, page * per + per));
     el.append(h('div', { class: 'layer gbg' }), sheet);
     if (narrow) {
       const pv = key({ name: 'gprev', label: 'PAGE', icon: 'back', size: 72, aria: 'Previous page', onPress: () => { page = Math.max(0, page - 1); build(); } }); pv.style.left = px(30 + inset.left); pv.style.top = px(hh - 132 - inset.bottom); pv.style.opacity = page === 0 ? '.4' : '1';
