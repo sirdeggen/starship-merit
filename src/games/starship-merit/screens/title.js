@@ -2,7 +2,7 @@
 import { h, key, wideKey, bezel, place, px } from '../ui.js';
 import { hud } from '../hud.js';
 import { spaceBackdrop } from '../art/space.js';
-import { drawPlanet, glAvailable } from '../art/planets.js';
+import { drawPlanet, glAvailable, planetUrl } from '../art/planets.js';
 import { figure, pip } from '../art/figure.js';
 import { horizon } from '../art/ship.js';
 import { hasProgress, continueCaption } from '../save.js';
@@ -21,8 +21,9 @@ function lettering() {
     ${burst}
     <path d="M6 10 H340 L352 24 H6Z" fill="#F4E9CE" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M26 10 L40 24 M66 10 L80 24 M106 10 L120 24 M146 10 L160 24 M186 10 L200 24 M226 10 L240 24 M266 10 L280 24 M306 10 L320 24" stroke="#FF6A1F" stroke-width="9"/><path d="M6 10 H340 L352 24 H6Z" fill="none" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
     <path d="M60 24 V54 M300 24 V54" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="24" r="4" fill="#FF6A1F" stroke="${INK}" stroke-width="2"/><circle cx="300" cy="24" r="4" fill="#FF6A1F" stroke="${INK}" stroke-width="2"/>
-    <text x="14" y="84" font-family="Orbitron, sans-serif" font-weight="700" font-size="44" textLength="400" lengthAdjust="spacing" fill="#2FD3E6" filter="url(#tg)" opacity=".9">STARSHIP</text>
-    <text x="14" y="84" font-family="Orbitron, sans-serif" font-weight="700" font-size="44" textLength="400" lengthAdjust="spacing" fill="#8CF3FF" stroke="${INK}" stroke-width="2.4" paint-order="stroke" stroke-linejoin="round">STARSHIP</text>
+    <text x="14" y="84" font-family="Orbitron, sans-serif" font-weight="900" font-size="46" textLength="420" lengthAdjust="spacing" fill="#2FD3E6" filter="url(#tg)" opacity="1">STARSHIP</text>
+    <text x="14" y="84" font-family="Orbitron, sans-serif" font-weight="900" font-size="46" textLength="420" lengthAdjust="spacing" fill="#FFFBEC" stroke="${INK}" stroke-width="5" paint-order="stroke" stroke-linejoin="round">STARSHIP</text>
+    <text x="14" y="84" font-family="Orbitron, sans-serif" font-weight="900" font-size="46" textLength="420" lengthAdjust="spacing" fill="none" stroke="#8CF3FF" stroke-width="1.2" opacity=".9">STARSHIP</text>
     ${ext}
     <text x="14" y="208" font-family="Orbitron, sans-serif" font-weight="900" font-size="124" textLength="436" lengthAdjust="spacing" fill="url(#cm)" stroke="${INK}" stroke-width="5" paint-order="stroke" stroke-linejoin="round">MERIT</text>
     <g clip-path="url(#mc)"><rect x="0" y="126" width="560" height="9" fill="#fff" opacity=".7"/><rect x="0" y="178" width="560" height="26" fill="#C9B98C" opacity=".35"/></g>
@@ -45,20 +46,24 @@ export function titleScreen(env) {
     const narrow = w < 520; const s = narrow ? w / W0 : Math.max(w / W0, hh / H0); const ox = (w - W0 * s) / 2; const oy = narrow ? 44 : (hh - H0 * s) / 2; const dpr = env.dpr;
     el.replaceChildren();
     const bg = h('div', { class: 'layer' }); el.append(bg);
+    if (narrow) { // the picture runs the full height: a sky behind it all and the limb of Earth under the keys
+      spaceBackdrop(bg, { seed: 11, w, h: hh, sky: ['#05081C', '#0F1A44'], dpr, drift: !env.reduced, neb: [{ x: w * 0.3, y: hh * 0.22, size: 700, a: '#6A4CC0', b: '#C2417D', c: '#2FD3E6', o: 0.8 }, { x: w * 0.8, y: hh * 0.72, size: 620, a: '#13214F', b: '#6A4CC0', c: '#8CF3FF', o: 0.55 }] });
+      const ed = Math.round(w * 2.4); bg.append(h('img', { class: 'earthlimb', alt: '', src: planetUrl('earth', ed, { sun: [-0.5, 0.7, 0.45], tilt: 12, spin: 0.3 }), style: { left: px(w / 2 - ed / 2), top: px(hh - 190), width: px(ed), height: px(ed) } }));
+    }
     const art = h('div', { class: 'art', style: { width: px(W0), height: px(H0), transform: `translate(${px(ox)}, ${px(oy)}) scale(${s})` } }); el.append(art); artRef = art;
     // sky: nebula top-left, a second warm one low right
     const sky = h('div', { class: 'abs', style: { left: 0, top: 0, width: px(W0), height: px(H0), overflow: 'hidden' } });
     art.append(sky);
-    spaceBackdrop(sky, { seed: 11, w: W0, h: H0, sky: ['#05081C', '#0F1A44'], dpr: dpr * s, drift: !env.reduced, neb: [{ x: land ? 150 : 150, y: land ? 160 : 200, size: 840, a: '#6A4CC0', b: '#C2417D', c: '#2FD3E6', o: 0.8 }, { x: land ? 820 : 600, y: land ? 650 : 880, size: 620, a: '#13214F', b: '#6A4CC0', c: '#8CF3FF', o: 0.5 }] });
+    if (!narrow) spaceBackdrop(sky, { seed: 11, w: W0, h: H0, sky: ['#05081C', '#0F1A44'], dpr: dpr * s, drift: !env.reduced, neb: [{ x: land ? 150 : 150, y: land ? 160 : 200, size: 840, a: '#6A4CC0', b: '#C2417D', c: '#2FD3E6', o: 0.8 }, { x: land ? 820 : 600, y: land ? 650 : 880, size: 620, a: '#13214F', b: '#6A4CC0', c: '#8CF3FF', o: 0.5 }] });
     // Saturn
     const cv = h('canvas', { width: Math.round(W0 * s * dpr), height: Math.round(H0 * s * dpr), style: { left: 0, top: 0, width: px(W0), height: px(H0) }, 'aria-hidden': 'true' }); art.append(cv);
     canvasCtx = cv.getContext('2d');
     const sat = land ? { x: 690, y: 330, d: 500 } : { x: 470, y: 520, d: 470 };
     cv.dataset.sat = JSON.stringify({ ...sat, s, dpr });
     paintSaturn(sat, s, dpr);
-    art.append(h('div', { class: 'abs decals', style: { left: 0, top: 0, width: px(W0), height: px(H0), opacity: 0.18 }, html: `<svg viewBox="0 0 ${W0} ${H0}" width="${W0}" height="${H0}" aria-hidden="true"><g fill="none" stroke="#F4E9CE" stroke-width="2"><ellipse cx="${land ? 880 : 640}" cy="${land ? 130 : 130}" rx="60" ry="22" transform="rotate(-24 ${land ? 880 : 640} 130)"/><ellipse cx="${land ? 880 : 640}" cy="130" rx="60" ry="22" transform="rotate(36 ${land ? 880 : 640} 130)"/><path d="M${land ? 60 : 40} ${land ? 380 : 440} Q${land ? 300 : 300} ${land ? 330 : 380} ${land ? 420 : 520} ${land ? 400 : 520}" stroke-dasharray="3 12" stroke-linecap="round"/></g><g fill="#F4E9CE"><path d="M${land ? 330 : 380} ${land ? 360 : 380} l4 11 11 4 -11 4 -4 11 -4 -11 -11 -4 11 -4Z"/><path d="M${land ? 960 : 700} ${land ? 560 : 330} l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z"/></g></svg>` }));
+    art.append(h('div', { class: 'abs decals', style: { left: 0, top: 0, width: px(W0), height: px(H0), opacity: 0.18 }, html: `<svg viewBox="0 0 ${W0} ${H0}" width="${W0}" height="${H0}" aria-hidden="true"><g fill="none" stroke="#F4E9CE" stroke-width="2"><path d="M${land ? 60 : 40} ${land ? 380 : 440} Q${land ? 300 : 300} ${land ? 330 : 380} ${land ? 420 : 520} ${land ? 400 : 520}" stroke-dasharray="3 12" stroke-linecap="round"/></g><g fill="#F4E9CE"><path d="M${land ? 330 : 380} ${land ? 360 : 380} l4 11 11 4 -11 4 -4 11 -4 -11 -11 -4 11 -4Z"/><path d="M${land ? 960 : 700} ${land ? 560 : 330} l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z"/></g></svg>` }));
     // Horizon crossing in front of Saturn
-    const hz = land ? { x: 396, y: 372, w: 620, rot: -8 } : { x: 90, y: 600, w: 640, rot: -7 };
+    const hz = land ? { x: 340, y: 336, w: 620, rot: -8 } : { x: 262, y: 500, w: 480, rot: -7 };
     art.append(h('div', { class: 'abs ship-wrap', style: { left: px(hz.x), top: px(hz.y), width: px(hz.w), transform: `rotate(${hz.rot}deg)`, filter: 'drop-shadow(0 18px 24px rgba(0,0,0,.55))' }, html: horizon() }));
     // lettering
     const lt = land ? { x: 50, y: 118, w: 560 } : { x: 52, y: 110, w: 640 };

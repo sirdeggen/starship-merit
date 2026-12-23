@@ -4,7 +4,7 @@ let n = 0;
 /** Side view, nose right, viewBox 0 0 640 190. opts: { windows: 'lit' | 'dim', glow: bool, name } */
 export function horizon({ windows = 'lit', glow = true, uid = `h${n++}` } = {}) {
   const win = windows === 'lit' ? '#FFC93C' : '#3A4A7A';
-  const ws = Array.from({ length: 12 }, (_, i) => { const x = 138 + i * 33; return `<rect x="${x}" y="70" width="19" height="26" rx="9" fill="${win}" stroke="${INK}" stroke-width="3"/>${windows === 'lit' ? `<rect x="${x + 4}" y="74" width="5" height="9" rx="2.5" fill="#FFF3C4"/>` : ''}`; }).join('');
+  const ws = Array.from({ length: 11 }, (_, i) => { const x = 138 + i * 33; return `<rect x="${x}" y="70" width="19" height="26" rx="9" fill="${win}" stroke="${INK}" stroke-width="3"/>${windows === 'lit' ? `<rect x="${x + 4}" y="74" width="5" height="9" rx="2.5" fill="#FFF3C4"/>` : ''}`; }).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 190" class="ship" aria-hidden="true" focusable="false"><defs>
     <linearGradient id="${uid}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFBEC"/><stop offset=".45" stop-color="#F4E9CE"/><stop offset="1" stop-color="#C9B98C"/></linearGradient>
     <linearGradient id="${uid}o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFA35C"/><stop offset=".5" stop-color="#FF6A1F"/><stop offset="1" stop-color="#C9460A"/></linearGradient>
