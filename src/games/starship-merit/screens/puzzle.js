@@ -11,6 +11,7 @@ import { textOf, fill, as } from '../lines.js';
 import { VIEWS } from '../views/index.js';
 import M from '../measured.json' with { type: 'json' };
 import { icon } from '../icons.js';
+import { puzzlePic } from '../art/pics.js';
 
 const IDLE_MS = 25000;
 const prettify = (id) => id.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
@@ -157,7 +158,7 @@ export function puzzleScreen(env, { id }) {
     if (dead) return; env.mode = 'discovery'; env.settled = false; ctx.sfx('card'); const log = story.log;
     const { w, h: hh } = env.size(); const land = w > hh; const cw = Math.min(land ? 600 : 640, w - 24); const ch = land ? 340 : 400;
     const card = h('div', { class: 'dcard', role: 'dialog', 'aria-label': 'Discovery', style: { width: px(cw), minHeight: px(ch) } });
-    const pic = h('div', { class: 'dpic', html: discoveryPic(id, made) });
+    const pic = h('div', { class: 'dpic', html: puzzlePic(id, made, 150) });
     const who = facts[0]?.line.who || crew;
     const list = h('div', { class: 'dfacts' }, ...facts.map((f) => { const b = h('button', { type: 'button', class: 'dfact', 'aria-label': `Hear: ${f.line.text}` }, h('span', { html: icon('hear', 22) }), f.line.text); b.addEventListener('pointerdown', (e) => { e.preventDefault(); env.say(f.line); }); return b; }));
     const entry = h('div', { class: 'dlog' }, h('b', {}, 'LOG'), h('span', {}, fill(log, { route: (made?.legs || []).join(' ') }).text));
@@ -200,8 +201,3 @@ export function puzzleScreen(env, { id }) {
   };
 }
 
-/** A small picture of the thing, for the Discovery card. */
-function discoveryPic(id, made) {
-  const fam = PUZ[id].family; const col = { wire: '#FFC93C', earth: '#2FD3E6', beads: '#E8B33A', phases: '#BFD8FF', window: '#FFA35C', drift: '#FF6A1F', chart: '#8CF3FF', evidence: '#5BE08A', orbit: '#F0D9A0' }[fam];
-  return `<svg viewBox="0 0 150 150" width="150" height="150" aria-hidden="true"><circle cx="75" cy="75" r="62" fill="#13214F" stroke="#0A1030" stroke-width="4"/><circle cx="75" cy="75" r="46" fill="${col}" opacity=".18"/><circle cx="75" cy="75" r="${made?.dim ? 18 : 26}" fill="${col}" stroke="#0A1030" stroke-width="4"/><path d="M75 8 v14 M75 128 v14 M8 75 h14 M128 75 h14 M28 28 l10 10 M112 112 l10 10 M122 28 l-10 10 M28 122 l10 -10" stroke="${col}" stroke-width="5" stroke-linecap="round"/></svg>`;
-}
