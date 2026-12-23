@@ -59,28 +59,29 @@ export function createView(ctx) {
     if (fam !== 'earth') ov.append(h('div', { class: 'grab', 'data-rect': 'moon', 'aria-label': 'Moon. Drag round Earth to move it.', role: 'slider', tabindex: 0, style: { left: px(G.mx - 56), top: px(G.my - 56), width: '112px', height: '112px', borderRadius: '50%' } }));
     if (hintOn) ov.append(h('div', { class: 'hintring', style: { left: px(hintOn.x - 46), top: px(hintOn.y - 46), width: '92px', height: '92px' } }));
     // the window or the porthole
-    if (fam === 'earth') { const ww = 200; const wx = G.land ? W - ww - 20 : (W - ww) / 2; const wy = G.land ? H - 214 : H - 214;
-      ov.append(h('div', { class: 'skywin', style: { left: px(wx), top: px(wy), width: `${ww}px` }, html: `${skyWindowSvg(phi, null, ww, 150)}<div class="clock" aria-label="Clock ${clock()}">${clock()}</div>` })); }
+    if (fam === 'earth') { const nr = W < 480; const ww = nr ? 150 : 200; const wx = nr ? W - ww - 6 : G.land ? W - ww - 20 : (W - ww) / 2; const wy = nr ? H - 160 : H - 214;
+      ov.append(h('div', { class: 'skywin', style: { left: px(wx), top: px(wy), width: `${ww}px` }, html: `${skyWindowSvg(phi, null, ww, nr ? 112 : 150)}<div class="clock" aria-label="Clock ${clock()}">${clock()}</div>` })); }
     if (fam === 'phases') porthole();
     if (fam === 'window') windowPanel();
     // key positions
     if (turnKeys.length) { const y = fam === 'earth' ? G.cy - 36 : G.cy + G.ringR + 40; const L = fam === 'earth' ? G.cx - G.R - 100 : 14; const Rr = fam === 'earth' ? G.cx + G.R + 28 : 14 + 128;
-      turnKeys[0].style.left = `${L}px`; turnKeys[0].style.top = `${fam === 'earth' ? y : Math.min(H - 110, y)}px`; turnKeys[1].style.left = `${Rr}px`; turnKeys[1].style.top = turnKeys[0].style.top; }
+      turnKeys[0].style.left = `${L}px`; turnKeys[0].style.top = `${fam === 'earth' ? y : Math.min(H - 110, y)}px`; turnKeys[1].style.left = `${Rr}px`; turnKeys[1].style.top = turnKeys[0].style.top;
+      if (fam === 'earth' && W < 480) { turnKeys[0].style.left = '8px'; turnKeys[1].style.left = '92px'; turnKeys[0].style.top = turnKeys[1].style.top = `${H - 112}px`; } }
   }
   const clock = () => { const hr = Math.round(clockHour(phi)) % 24; return `${hr % 12 === 0 ? 12 : hr % 12}:00 ${hr < 12 ? 'am' : 'pm'}`.replace('12:00 am', '12:00 am'); };
   function porthole() {
-    const t = targets[round]; const sz = G.land ? 220 : 200; const cardW = G.land ? 250 : 270; const x = G.land ? W - Math.max(sz, cardW) - 16 + (Math.max(sz, cardW) - sz) / 2 : (W - sz - cardW - 24) / 2; const y = G.land ? 20 : H - sz - 20;
+    const nr = W < 480; const t = targets[round]; const sz = nr ? 116 : G.land ? 220 : 200; const cardW = nr ? W - sz - 24 : G.land ? 250 : 270; const x = nr ? 6 : G.land ? W - Math.max(sz, cardW) - 16 + (Math.max(sz, cardW) - sz) / 2 : (W - sz - cardW - 24) / 2; const y = nr ? H - sz - 6 : G.land ? 20 : H - sz - 20;
     const match = dist(mu, t.mu) <= tol;
     ov.append(h('div', { class: 'porthole', 'data-rect': 'porthole', style: { left: px(x), top: px(y), width: px(sz), height: px(sz) } }, h('canvas', { width: sz * 2, height: sz * 2, style: { width: '100%', height: '100%', borderRadius: '50%' } })));
     const c = ov.lastChild.firstChild.getContext('2d'); drawPlanet(c, 'moon', sz, sz, sz * 1.9, { sun: [Math.sin((mu * Math.PI) / 180), 0, -Math.cos((mu * Math.PI) / 180)], tilt: 0, spin: 0.03, dpr: 1 });
-    const cx = G.land ? W - cardW - 16 : x + sz + 24; const cy = G.land ? y + sz + 26 : y;
-    ov.append(h('div', { class: `tcard${match ? ' ok' : ''}`, style: { left: px(cx), top: px(cy), width: px(cardW) } }, h('div', { class: 'tmoon', html: moonSvg(46, t.mu) }), h('b', {}, t.name.toUpperCase()), h('span', {}, textOf(story.notes[round]))));
+    const cx = nr ? x + sz + 12 : G.land ? W - cardW - 16 : x + sz + 24; const cy = nr ? H - 150 : G.land ? y + sz + 26 : y;
+    ov.append(h('div', { class: `tcard${match ? ' ok' : ''}${nr ? ' narrow' : ''}`, style: { left: px(cx), top: px(cy), width: px(cardW) } }, h('div', { class: 'tmoon', html: moonSvg(nr ? 26 : 46, t.mu) }), h('b', {}, t.name.toUpperCase()), h('span', {}, textOf(story.notes[round]))));
   }
   const textOf = (l) => (typeof l === 'string' ? l : l?.text || '');
   function windowPanel() {
-    const t = targets[round]; const ww = G.land ? 300 : 280; const wh = G.land ? 340 : 300; const x = G.land ? W - ww - 214 - 30 : 14; const y = G.land ? 16 : H - wh - 14;
+    const nr = W < 480; const t = targets[round]; const ww = nr ? 150 : G.land ? 300 : 280; const wh = nr ? 200 : G.land ? 340 : 300; const x = nr ? 6 : G.land ? W - ww - 214 - 30 : 14; const y = nr ? H - wh - 6 : G.land ? 16 : H - wh - 14;
     ov.append(h('div', { class: 'skywin big', 'data-rect': 'window', style: { left: px(x), top: px(y), width: px(ww) }, html: `${skyWindowSvg(phi, mu, ww, wh - 50)}<div class="clock">${clock()}</div>` }));
-    const cx = x + ww + 16; const cw = G.land ? 200 : W - ww - 44;
+    const cx = x + ww + (nr ? 10 : 16); const cw = nr ? W - cx - 6 : G.land ? 200 : W - ww - 44;
     const ok = dist(phi, t.phi) <= P.tolPhi && dist(mu, t.mu) <= P.tolMu;
     ov.append(h('div', { class: `tcard${ok ? ' ok' : ''}`, style: { left: px(cx), top: px(y), width: px(cw) } }, h('div', { class: 'twin', html: skyWindowSvg(t.phi, t.mu, Math.min(cw - 20, 180), 150) }), h('span', {}, t.name)));
   }

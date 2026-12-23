@@ -18,7 +18,7 @@ export function consoleLayout(w, h, { lines = 2, needH = 0, inset = { top: 0, ri
   } else {
     const plateTop = B - P; const narrow = w < 520; const keysTop = plateTop - GAP - KEY; const stripBottom = narrow ? keysTop - GAP : plateTop - GAP;
     const avail = stripBottom - (T + TOP + GAP) - GAP; // board plus strip
-    const ah = Math.max(120, Math.min(0.29 * h, avail - needH - GAP)); const strip = Math.max(narrow ? ah + 6 : CREW_H, ah + 6);
+    const ah = Math.max(120, Math.min(0.29 * h, avail - needH - GAP)); const strip = Math.max(narrow ? 148 : CREW_H, ah + 6);
     const stripTop = stripBottom - strip;
     out.plate = [L, plateTop, R - L, P];
     out.crew = [L, stripTop, R - L, strip];

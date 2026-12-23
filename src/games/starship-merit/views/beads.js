@@ -18,12 +18,13 @@ export function createView(ctx) {
     if (t === 'T') return `<svg viewBox="0 0 ${s * 10} ${s}" width="${s * 10}" height="${s}"><path d="M2 ${s / 2} H${s * 10 - 2}" stroke="${INK}" stroke-width="3"/>${Array.from({ length: 10 }, (_, i) => bead(s / 2 + i * s, s / 2, s / 2 - 2)).join('')}</svg>`;
     return `<svg viewBox="0 0 ${s * 10} ${s * 10}" width="${s * 10}" height="${s * 10}"><rect x="2" y="2" width="${s * 10 - 4}" height="${s * 10 - 4}" rx="8" fill="#B98A1E" stroke="${INK}" stroke-width="3"/>${Array.from({ length: 10 }, (_, r) => Array.from({ length: 10 }, (_, c) => bead(s / 2 + c * s, s / 2 + r * s, s / 2 - 2.5)).join('')).join('')}</svg>`;
   }
-  function layout(w, hh) { W = w; H = hh; draw(); }
+  let portraitFlag = false;
+  function layout(w, hh, portrait) { W = w; H = hh; portraitFlag = Boolean(portrait); draw(); }
   function draw() {
-    el.replaceChildren(); const land = W > H; const target = st().target; const tray = st().tray; const over = total() > target;
+    el.replaceChildren(); const land = W > H && !portraitFlag; const target = st().target; const tray = st().tray; const over = total() > target;
     if (stage === 0) { // the gap between Earth and the Moon, as rows of ten: a ten-bar fills a row exactly
       const eD = Math.min(150, W * 0.17); const mD = eD * 0.27; const availW = W - 28 - eD - 16 - mD - 20 - (land ? 200 : 8);
-      const pitch = Math.max(26, Math.min(62, Math.floor(availW / 10))); const rows = Math.max(Math.ceil(target / 10), Math.ceil(total() / 10)); const rowH = pitch + 14;
+      const pitch = Math.max(W < 480 ? 18 : 26, Math.min(62, Math.floor(availW / 10))); const rows = Math.max(Math.ceil(target / 10), Math.ceil(total() / 10)); const rowH = pitch + 14;
       const gx = 28 + eD + 16; const gy = Math.max(96, (H - rows * rowH) / 2 - (land ? 10 : 30));
       const lane = h('div', { class: 'lane gap', 'data-rect': 'lane', style: { left: px(gx - 10), top: px(gy - 10), width: px(10 * pitch + 20), height: px(rows * rowH + 6) } }); el.append(lane);
       const earth = h('div', { class: 'earthpea', style: { left: '14px', top: px(gy + (rows * rowH - eD) / 2), width: px(eD), height: px(eD), background: `center/cover url(${planetUrl('earth', Math.round(eD), { sun: [-0.7, 0.5, 0.5], tilt: 12, spin: 0.3 })})` } });
@@ -74,7 +75,7 @@ export function createView(ctx) {
   function testPlan() { const sol = fewest()[0]; const steps = []; for (const k of ['H', 'T', 'U']) { for (let i = 0; i < cnt(k) - sol[k]; i++) steps.push({ type: 'tap', from: `placed:${k}`, note: 'take back' }); } for (const k of ['H', 'T', 'U']) for (let i = 0; i < sol[k] - cnt(k); i++) steps.push({ type: 'tap', from: `tray:${k}`, note: 'add' }); return steps; }
   const state = () => ({ stage, tokens: { U: cnt('U'), T: cnt('T'), H: cnt('H') } });
   function restore(s) { if (!s) return; stage = s.stage; tokens = ['H', 'T', 'U'].flatMap((k) => Array(s.tokens[k]).fill(k)); ctx.setRound(stage); draw(); }
-  return { el, resize: (r) => layout(r.w, r.h), restore, state, hint, testPlan, nextStep, counted: () => stage * 1000 + tokens.length, roundIndex: () => stage,
+  return { el, resize: (r) => layout(r.w, r.h, r.portrait), restore, state, hint, testPlan, nextStep, counted: () => stage * 1000 + tokens.length, roundIndex: () => stage,
     undo() { const u = undo.pop(); if (!u) return; stage = u.stage; tokens = u.tokens; ctx.sfx('back'); ctx.setRound(stage); draw(); ctx.save(state()); },
     restart() { if (!tokens.length && stage === 0) return; snapshot(); tokens = []; stage = 0; ctx.setRound(0); draw(); ctx.save(state()); }, needH: () => 400 };
 }
