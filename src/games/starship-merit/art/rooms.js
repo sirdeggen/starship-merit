@@ -140,7 +140,7 @@ const ITEMS = {
 /**
  * The scene. opts: { chapter, w, h, mode: 'lit' | 'night' | 'dust', done: Set of solved puzzle ids, flags: { drip, dew, ... }, dim: 0..1, who: { crew: state, audrey: state }, pip: state | false }
  */
-export function roomScene({ chapter, w, h, crewWho, bigWindow = false, plainSky = false, solved = null, lift = 0, calm = false, mode = 'lit', done = new Set(), flags = {}, dim = 0, who = {}, pipState = false, dpr = 1, seed = 5 }) {
+export function roomScene({ chapter, w, h, crewWho, bigWindow = false, plainSky = false, noWindow = false, solved = null, lift = 0, calm = false, mode = 'lit', done = new Set(), flags = {}, dim = 0, who = {}, pipState = false, dpr = 1, seed = 5 }) {
   const L = LIGHT[chapter]; const land = w > h; const id = `r${uid++}`; const night = mode === 'night'; const dust = mode === 'dust';
   const el = dom('div', { class: `room ${mode}`, style: { position: 'absolute', inset: 0, overflow: 'hidden' } });
   const bg = dom('div', { style: { position: 'absolute', inset: 0 } }); el.append(bg);
@@ -203,15 +203,15 @@ export function roomScene({ chapter, w, h, crewWho, bigWindow = false, plainSky 
   }
   const [wx, wy, ww, wh] = win;
   const tint = night ? 'rgba(6,10,40,.5)' : dust ? 'rgba(20,30,70,.55)' : 'transparent';
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" class="roomsvg" aria-hidden="true"><defs>${['#FFC93C', '#2FD3E6'].map((c) => `<radialGradient id="gw${c.slice(1)}"><stop offset="0" stop-color="${c}" stop-opacity=".9"/><stop offset=".5" stop-color="${c}" stop-opacity=".3"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('')}<linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${L.floor[0]}"/><stop offset="1" stop-color="${L.floor[1]}"/></linearGradient>
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" class="roomsvg" aria-hidden="true"><defs><radialGradient id="${id}nb" cx=".5" cy=".5" r=".7"><stop offset="0" stop-color="#1E2E78"/><stop offset=".6" stop-color="#0E1850"/><stop offset="1" stop-color="#070D30"/></radialGradient>${['#FFC93C', '#2FD3E6'].map((c) => `<radialGradient id="gw${c.slice(1)}"><stop offset="0" stop-color="${c}" stop-opacity=".9"/><stop offset=".5" stop-color="${c}" stop-opacity=".3"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('')}<linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${L.floor[0]}"/><stop offset="1" stop-color="${L.floor[1]}"/></linearGradient>
     <linearGradient id="${id}c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4E9CE"/><stop offset="1" stop-color="#C9B98C"/></linearGradient><linearGradient id="${id}beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${L.fill}" stop-opacity=".22"/><stop offset="1" stop-color="${L.fill}" stop-opacity="0"/></linearGradient><radialGradient id="${id}pool"><stop offset="0" stop-color="${L.key}" stop-opacity=".4"/><stop offset="1" stop-color="${L.key}" stop-opacity="0"/></radialGradient></defs>
     <rect x="0" y="0" width="${w}" height="${h * 0.075}" fill="url(#${id}c)" stroke="${INK}" stroke-width="4"/>${pipe(-10, h * 0.105, w + 10, h * 0.105, h * 0.012, '#F4E9CE')}${pipe(-10, h * 0.14, w + 10, h * 0.14, h * 0.008, '#FF6A1F')}
     ${Array.from({ length: Math.round(w / 170) }, (_, i) => `<path d="M${(i + 0.5) * 170} ${h * 0.15} V${floorY}" stroke="${INK}" stroke-width="3" opacity=".28"/>`).join('')}
     ${decor(chapter, w, h, floorY, land, id, L, night)}
     ${!night && !dust && !calm ? herWork(chapter, solved, w, h, land) : ''}
     <g class="wainscot"><rect x="-4" y="${floorY - h * 0.095}" width="${w + 8}" height="${h * 0.095 + 2}" fill="url(#${id}c)" stroke="${INK}" stroke-width="4"/>${Array.from({ length: Math.round(w / 170) + 1 }, (_, i) => `<path d="M${i * 170} ${floorY - h * 0.095} V${floorY}" stroke="${INK}" stroke-width="2.5" opacity=".35"/>`).join('')}<path d="M0 ${floorY - h * 0.075} H${w}" stroke="#fff" stroke-width="3" opacity=".7"/><path d="M0 ${floorY - h * 0.02} H${w}" stroke="${L.fill}" stroke-width="3.5" opacity=".7"/></g>
-    ${windowSvg(chapter, wx, wy, ww, wh, winR, id, plainSky)}
-    ${bolts(wx, wy + wh + 30, ww, 9)}
+    ${noWindow ? `<rect x="0" y="${h * 0.11}" width="${w}" height="${floorY - h * 0.11}" fill="url(#${id}nb)"/>${Array.from({ length: 46 }, (_, i) => `<circle cx="${((i * 7919) % 1000) / 1000 * w}" cy="${h * 0.12 + (((i * 104729) % 1000) / 1000) * (floorY - h * 0.16)}" r="${i % 6 === 0 ? 2 : 1.1}" fill="#F4E9CE" opacity="${0.35 + (i % 5) * 0.1}"/>`).join('')}` : `${windowSvg(chapter, wx, wy, ww, wh, winR, id, plainSky)}
+    ${bolts(wx, wy + wh + 30, ww, 9)}`}
     <path d="M0 ${floorY} H${w} V${h} H0Z" fill="url(#${id}f)" stroke="${INK}" stroke-width="4"/>${Array.from({ length: 12 }, (_, i) => `<path d="M${w * (i / 11)} ${floorY} L${w * 0.5 + (w * (i / 11) - w * 0.5) * 2.6} ${h}" stroke="#3A4C94" stroke-width="2" opacity=".55"/>`).join('')}
     <ellipse cx="${w * 0.5}" cy="${floorY + (h - floorY) * 0.45}" rx="${w * 0.5}" ry="${(h - floorY) * 0.5}" fill="${L.fill}" opacity="${night ? 0.07 : 0.2}"/><path d="M0 ${floorY + (h - floorY) * 0.28} H${w}" stroke="#FF6A1F" stroke-width="9" opacity="1"/><path d="M0 ${floorY + 3} H${w}" stroke="#F4E9CE" stroke-width="4" opacity=".7"/>
     ${calm ? '' : items}
