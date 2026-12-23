@@ -39,6 +39,20 @@ Shot and play scripts live outside the repo, in `sparkle-studio/qa/tmp/starship-
 - [x] 14 Icons, favicon, manifest, hub tile, README, tests
 - [x] 15 Full playthrough of every chapter in both orientations, WebKit and reduced motion, the defect sweep, the full gate
 
+## Round 2 review (what changed after two critics)
+
+Reproduced and fixed, in order of weight:
+
+- **Correction scene.** The log page selector was misspelled (`.l.gpage`), so the page was unstyled behind the Home key and a drag from the line's left end pressed Home. It is `.logpage` now, and the false line takes pointer events.
+- **Continue** opens a chapter's story panels first when the chapter has not been entered; its caption on a waiting fallout reads "what the crew found".
+- **Night round cards** need a second press at least 900 ms after the first, so a double tap only hears.
+- **Rest pause** is cancelled when she leaves the rest scene. **New game** resets the session flags (hellos, chapter count, pause).
+- **falling-around** starts at angle 0, notch 3. **lamp-on** is a 2x3 board with four corners. A replay of a solved job no longer becomes Continue's target.
+- **Art.** Keys are navy enamel with a cream bezel and a lit lens (no cream pills). The chapter board is a navy console plate below the window; windows fill with their planet (Mars and a Phobos ground, Jupiter's limb and the belt). The Discovery card is a navy strip along the bottom, after a 1.6 s warm bloom, with a real picture per puzzle (`art/pics.js` draws all 17). Drift boards are a lit Phobos surface under Mars; chart boards sit before Jupiter's limb. Moon puzzles lose the empty porthole. The grown-ups note is an enamel panel. Free play shows ghost slots and a comet, and worlds drop at their kind's size. The log shows ghost entries when empty. Children's heads are 10% larger; adults wear a mission patch.
+- **Hall** answers a tap on a dark room (Pip hops to the glowing one) and offers the Ring Report again.
+
+Not done, and why: full-bleed bespoke scenes for every chapter board beyond the window and plate (the rooms share one furniture generator); the portrait wire board is still limited by the 25% Audrey rule in the layout test; the phone Moon-window layout (the critic marked phone below iPad priority).
+
 ## 0. The game in one paragraph
 
 *Horizon* is a survey ship leaving Earth orbit for Saturn's rings and home again. Audrey is its cadet. She is not given a rank. She is given a log, a book that says what she writes, and a captain who reads it. Over five chapters (Deck Four, Moonlight, Red Dust, Giants, Rings; 17 designed puzzles) she builds circuits, turns the Earth, measures the sky in Earths, makes the Moon's faces, drifts through Phobos, plots stars on a grid, finds a lost probe by echoes, sorts ring samples by evidence, throws a probe round Saturn and bends its path home. At the end of every chapter the crew goes to bed and the **night round** is hers: three checks, nobody looking. What she signs in the log is what she did, and a crewmate finds out kindly if it was not. The room she has worked in stays lit, with her own work on its walls.
@@ -800,7 +814,7 @@ Then Mommy reads the log (the book opens, pages turn) and says exactly one line,
 
 A false claim in an earlier round can never still be standing here: its scene plays when the next chapter is entered and cannot be left except by finishing it (about twenty seconds, no way to fail; if she goes Home or reloads in the middle, Continue returns to it). Only **round 5's scene** belongs to the ending, and it plays **before the Ring Report**, as the table in 2.2 A says: for a fault-truth or fault scene the bow lamp is dark (Mommy says `rings.round.falloutTruth` or `rings.round.fallout`, "The bow lamp is dark. Ships could not see us.") and the mend and the correction ritual play as in any chapter; for a clear scene Mommy looks at the log with her (`LOOK.together`, `LOOK.done`) and the correction follows; if round 5 needed no scene, the Ring Report comes straight away. The trust line is then chosen as above.
 
-Last narrator line: `end-5`, "Earth is a blue lamp again, and Audrey keeps the log." Pip does a glad hop. The final picture is the Hall with all five rooms lit. Then the three keys of a rest scene: **Look around**, **Start the voyage again** (the New game confirm, S2; Start new log lands on the title with **Begin** after the line `title.new-done`), **Sky workshop**.
+Last narrator line: `end-5`, "Earth is a blue lamp again, and Audrey keeps the log." Pip does a glad hop. The final picture is the Hall with all five rooms lit. Then two keys in a tray strip under the line, with the figures standing above them: **Look around** and **Sky workshop**. New game is not offered here; it lives on the title. The **Ring Report** can be visited again from a **Ring report** key in the Hall once the last round is signed.
 
 
 ## 3. Core interaction
@@ -904,7 +918,7 @@ Seventeen designed puzzles in five chapters. All data is in `docs/design/puzzles
 
 | # | id | chapter | family | diff | the one new idea | what she must do | solutions |
 |---|---|---|---|---|---|---|---|
-| 1 | `lamp-on` | Deck Four | wire | 1 | a circuit is a closed loop | wire a loop from the battery through the lamp and back | 1 tidy layout, 6 tiles |
+| 1 | `lamp-on` | Deck Four | wire | 1 | a circuit is a closed loop | wire a loop from the battery through the lamp and back (a 2x3 board, four corner pieces) | 1 tidy layout, 4 tiles |
 | 2 | `two-lamps` | Deck Four | wire | 3 | lamps in a row share the push; there is a brighter way | light two lamps from one battery | 12 tidy layouts; 11 light them dimly (in a row), 1 brightly (side by side) |
 | 3 | `bright-lamps` | Deck Four | wire | 5 | a T-piece splits a wire; a switch is a gap you can close | both lamps bright, and a switch that turns off only the second | 9 tidy layouts (the same shape wiggled), 9 tiles, found by solver |
 | 4 | `spin-earth` | Moonlight | earth | 2 | turning toward the Sun is day, away is night | show noon, sunset, midnight, sunrise at the pin | 4 rounds, +-20 degrees |
@@ -950,14 +964,14 @@ Why these are interesting and not just a worksheet:
 Everything below is generated by `node docs/design/render.mjs` from `puzzles.json`.
 
 #### lamp-on
-Board 3x3; B? = battery with + on that side; L = lamp (v/h); X = switch. Tray {"C":4,"S":2,"T":0}.
+Board 2x3 (round 2 made the first job smaller: four identical corners and no straights, so the loop is met before rotation and placement are both needed); B? = battery with + on that side; L = lamp (v/h); X = switch. Tray {"C":4,"S":0,"T":0}.
 ```
-start            stored solution (6 pieces)
- ·  ·  ·            ┌  ─  ┐ 
-BN  · Lv           BN  · Lv 
- ·  ·  ·            └  ─  ┘ 
+start            stored solution (4 pieces)
+ ·  ·            ┌  ┐
+BN Lv            BN Lv
+ ·  ·            └  ┘
 ```
-Stored placements (c, r, type, rot): (0,0,C,1) (1,0,S,1) (2,0,C,2) (0,2,C,0) (1,2,S,1) (2,2,C,3)
+Stored placements (c, r, type, rot): (0,0,C,1) (1,0,C,2) (0,2,C,0) (1,2,C,3)
 
 #### two-lamps
 Board 5x4; B? = battery with + on that side; L = lamp (v/h); X = switch. Tray {"C":5,"S":6,"T":2}.
@@ -1099,7 +1113,7 @@ New samples, with the tray each belongs in (secret rule: floats):
 | n6 | iron | brown chunk | B |
 
 #### falling-around
-View [0,0,1000,1000]. Pad [500,300]. Bodies: Saturn at (500, 500) radius 90 mu 1610000. Beacons: [[700,500],[500,700],[300,500]] radius 40, any order. Stored solutions (compass angle, power notch): 90 deg at notch 6 and 270 deg at notch 6.
+View [0,0,1000,1000]. Pad [500,300]. Bodies: Saturn at (500, 500) radius 90 mu 1610000. Beacons: [[700,500],[500,700],[300,500]] radius 40, any order. Stored solutions (compass angle, power notch): 90 deg at notch 6 and 270 deg at notch 6. The launcher starts at angle 0, notch 3 (`start` in the puzzle data), straight up and slow, so that sideways speed is her discovery; slingshot-home keeps the default start, angle 90 and notch 5.
 
 #### slingshot-home
 View [-200,-200,1200,1200]. Pad [110,880]. Bodies: Saturn at (480, 520) radius 100 mu 1610000; Titan at (790, 610) radius 34 mu 320000. Beacons: [[880,130]] radius 60. Stored solutions (compass angle, power notch): 317 deg at notch 4 and 141 deg at notch 4.
@@ -1107,7 +1121,7 @@ View [-200,-200,1200,1200]. Pad [110,880]. Bodies: Saturn at (480, 520) radius 1
 #### Solver output (`docs/design/report.txt`, verbatim)
 
 ```
-wire lamp-on: board 3x3, tray {"C":4,"S":2,"T":0}; 1 tidy solving layout(s), fewest pieces 6; 1 tidy layouts light every lamp when all switches are closed
+wire lamp-on: board 2x3, tray {"C":4,"S":0,"T":0}; 1 tidy solving layout(s), fewest pieces 4; 1 tidy layouts light every lamp when all switches are closed
   tidy layouts that short the battery (wires glow hot, lamps dark): 0
 wire two-lamps: board 5x4, tray {"C":5,"S":6,"T":2}; 12 tidy solving layout(s), fewest pieces 7; 12 tidy layouts light every lamp when all switches are closed
   tidy layouts that short the battery (wires glow hot, lamps dark): 4
