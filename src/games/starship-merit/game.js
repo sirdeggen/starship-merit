@@ -43,7 +43,8 @@ export function mount(root, { audio, onHome }) {
     const mine = ++env.nav; env.settled = false; env.hush();
     if (env.screen && !instant) await close();
     if (mine !== env.nav) return;
-    const old = env.screen; if (old) { try { old.destroy?.(); } catch { /* ignore */ } old.el.remove(); }
+    const old = env.screen; if (old && old.name !== name && old.name !== 'confirm') env.prev = { name: old.name, props: old.props };
+    if (old) { try { old.destroy?.(); } catch { /* ignore */ } old.el.remove(); }
     const make = SCREENS[name]; const made = make(env, props); made.name = name; made.props = props;
     env.screen = made; stage.insertBefore(made.el, iris);
     if (!instant || !old) hushPointers(400);
@@ -57,7 +58,7 @@ export function mount(root, { audio, onHome }) {
   const onVis = () => { stage.classList.toggle('hidden', document.hidden); if (document.hidden) { env.flush(); env.sounds.bed(false); env.bedOn = false; } };
   document.addEventListener('visibilitychange', onVis); window.addEventListener('pagehide', env.flush);
   const q = new URLSearchParams(location.search); const at = q.get('at');
-  if (at && SCREENS[at]) { env.flush = () => {}; env.go(at, Object.fromEntries(q)); } else env.go('title');
+  if (import.meta.env.DEV && at && SCREENS[at]) { env.flush = () => {}; env.go(at, Object.fromEntries(q)); } else env.go('title');
   installTestHook(env);
   return { destroy() { observer.disconnect(); document.removeEventListener('visibilitychange', onVis); env.flush(); stage.remove(); } };
 }

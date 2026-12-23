@@ -32,7 +32,8 @@ export function workshopScreen(env) {
     KINDS.forEach((kd) => { const b = h('button', { type: 'button', class: 'wpocket', 'data-rect': `world:${kd}`, 'aria-label': `${kd} world. Drag it into the sky.`, html: `<img alt="" src="${planetUrl(PLANET[kd], 52, { sun: [-0.5, 0.5, 0.7], tilt: 10, roll: -8 })}" width="${52 * planetFrame(PLANET[kd]) * 0.8}" height="${52 * planetFrame(PLANET[kd]) * 0.8}">` }); b.addEventListener('pointerdown', (e) => trayDown(e, kd)); tray.append(b); });
     el.append(tray);
     const shelf = key({ name: 'shelf', label: 'NEW', icon: 'log', size: 72, aria: 'The shelf of saved systems', onPress: () => openShelf(false) }); shelf.querySelector('.hang').textContent = 'SHELF'; shelf.style.left = `${w - 10 - inset.right - 72 - 128 * 2}px`; shelf.style.top = '10px';
-    const name = key({ name: 'name', label: 'NAME', icon: 'name', size: 72, aria: 'Name the system', onPress: openName }); name.style.left = `${w - 10 - inset.right - 72 - 128 * 3}px`; name.style.top = '10px'; el.append(shelf, name);
+    const name = key({ name: 'name', label: 'NAME', icon: 'name', size: 72, aria: 'Name the system', onPress: openName }); name.style.left = `${w - 10 - inset.right - 72 - 128 * 3}px`; name.style.top = '10px'; const back = key({ name: 'workshopBack', label: 'BACK', icon: 'back', size: 72, aria: 'Leave the sky workshop', onPress: () => { env.flush(); const p = env.prev && env.prev.name !== 'workshop' ? env.prev : { name: 'title', props: {} }; env.go(p.name, p.props); } }); back.style.left = `${w - 10 - inset.right - 72 - 128 * 4}px`; back.style.top = '10px';
+    el.append(shelf, name, back);
     el.append(bezel(), ...hud(env, { hear: false }));
     renderPanel(); env.plate = textOf(FREEPLAY[0]);
   }
