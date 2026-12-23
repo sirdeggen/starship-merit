@@ -1,0 +1,1056 @@
+{
+ "chapters": [
+  {
+   "id": "deck-four",
+   "n": 1,
+   "puzzles": [
+    "lamp-on",
+    "two-lamps",
+    "bright-lamps"
+   ]
+  },
+  {
+   "id": "moonlight",
+   "n": 2,
+   "puzzles": [
+    "spin-earth",
+    "pea-seed",
+    "moon-faces",
+    "moon-window"
+   ]
+  },
+  {
+   "id": "red-dust",
+   "n": 3,
+   "puzzles": [
+    "push-off",
+    "handrails",
+    "buddy-line"
+   ]
+  },
+  {
+   "id": "giants",
+   "n": 4,
+   "puzzles": [
+    "which-square",
+    "safe-lane",
+    "lost-probe"
+   ]
+  },
+  {
+   "id": "rings",
+   "n": 5,
+   "puzzles": [
+    "ring-samples",
+    "falling-around",
+    "mystery-trays",
+    "slingshot-home"
+   ]
+  }
+ ],
+ "puzzles": {
+  "lamp-on": {
+   "family": "wire",
+   "difficulty": 1,
+   "board": {
+    "w": 3,
+    "h": 3,
+    "parts": [
+     {
+      "t": "battery",
+      "id": "b",
+      "c": 0,
+      "r": 1,
+      "plus": "N"
+     },
+     {
+      "t": "lamp",
+      "id": "a",
+      "c": 2,
+      "r": 1,
+      "axis": "v"
+     }
+    ],
+    "tray": {
+     "C": 4,
+     "S": 2,
+     "T": 0
+    }
+   },
+   "goal": {
+    "states": [
+     {
+      "sw": {},
+      "lit": [
+       "a"
+      ]
+     }
+    ]
+   },
+   "solution": [
+    {
+     "c": 0,
+     "r": 0,
+     "type": "C",
+     "rot": 1
+    },
+    {
+     "c": 1,
+     "r": 0,
+     "type": "S",
+     "rot": 1
+    },
+    {
+     "c": 2,
+     "r": 0,
+     "type": "C",
+     "rot": 2
+    },
+    {
+     "c": 0,
+     "r": 2,
+     "type": "C",
+     "rot": 0
+    },
+    {
+     "c": 1,
+     "r": 2,
+     "type": "S",
+     "rot": 1
+    },
+    {
+     "c": 2,
+     "r": 2,
+     "type": "C",
+     "rot": 3
+    }
+   ]
+  },
+  "two-lamps": {
+   "family": "wire",
+   "difficulty": 3,
+   "board": {
+    "w": 5,
+    "h": 4,
+    "parts": [
+     {
+      "t": "battery",
+      "id": "b",
+      "c": 0,
+      "r": 2,
+      "plus": "S"
+     },
+     {
+      "t": "lamp",
+      "id": "a",
+      "c": 2,
+      "r": 3,
+      "axis": "h"
+     },
+     {
+      "t": "lamp",
+      "id": "c",
+      "c": 2,
+      "r": 1,
+      "axis": "h"
+     }
+    ],
+    "tray": {
+     "C": 5,
+     "S": 6,
+     "T": 2
+    }
+   },
+   "goal": {
+    "states": [
+     {
+      "sw": {},
+      "lit": [
+       "a",
+       "c"
+      ]
+     }
+    ]
+   },
+   "solution": [
+    {
+     "c": 0,
+     "r": 1,
+     "type": "C",
+     "rot": 1
+    },
+    {
+     "c": 1,
+     "r": 1,
+     "type": "S",
+     "rot": 1
+    },
+    {
+     "c": 3,
+     "r": 1,
+     "type": "C",
+     "rot": 2
+    },
+    {
+     "c": 3,
+     "r": 2,
+     "type": "S",
+     "rot": 0
+    },
+    {
+     "c": 0,
+     "r": 3,
+     "type": "C",
+     "rot": 0
+    },
+    {
+     "c": 1,
+     "r": 3,
+     "type": "S",
+     "rot": 1
+    },
+    {
+     "c": 3,
+     "r": 3,
+     "type": "C",
+     "rot": 3
+    }
+   ]
+  },
+  "bright-lamps": {
+   "family": "wire",
+   "difficulty": 5,
+   "board": {
+    "w": 6,
+    "h": 4,
+    "parts": [
+     {
+      "t": "battery",
+      "id": "b",
+      "c": 0,
+      "r": 1,
+      "plus": "S"
+     },
+     {
+      "t": "lamp",
+      "id": "a",
+      "c": 2,
+      "r": 1,
+      "axis": "v"
+     },
+     {
+      "t": "lamp",
+      "id": "c",
+      "c": 3,
+      "r": 2,
+      "axis": "h"
+     },
+     {
+      "t": "switch",
+      "id": "x",
+      "c": 3,
+      "r": 0,
+      "axis": "h"
+     }
+    ],
+    "tray": {
+     "C": 6,
+     "S": 6,
+     "T": 2
+    }
+   },
+   "goal": {
+    "states": [
+     {
+      "sw": {
+       "x": true
+      },
+      "bright": [
+       "a",
+       "c"
+      ]
+     },
+     {
+      "sw": {
+       "x": false
+      },
+      "bright": [
+       "a"
+      ],
+      "dark": [
+       "c"
+      ]
+     }
+    ]
+   },
+   "solution": [
+    {
+     "c": 0,
+     "r": 0,
+     "type": "C",
+     "rot": 1
+    },
+    {
+     "c": 1,
+     "r": 0,
+     "type": "S",
+     "rot": 1
+    },
+    {
+     "c": 2,
+     "r": 0,
+     "type": "T",
+     "rot": 0
+    },
+    {
+     "c": 4,
+     "r": 0,
+     "type": "C",
+     "rot": 2
+    },
+    {
+     "c": 4,
+     "r": 1,
+     "type": "S",
+     "rot": 0
+    },
+    {
+     "c": 0,
+     "r": 2,
+     "type": "C",
+     "rot": 0
+    },
+    {
+     "c": 1,
+     "r": 2,
+     "type": "S",
+     "rot": 1
+    },
+    {
+     "c": 2,
+     "r": 2,
+     "type": "T",
+     "rot": 2
+    },
+    {
+     "c": 4,
+     "r": 2,
+     "type": "C",
+     "rot": 3
+    }
+   ]
+  },
+  "spin-earth": {
+   "family": "earth",
+   "difficulty": 2,
+   "start": {
+    "phi": 300
+   },
+   "targets": [
+    {
+     "name": "noon",
+     "phi": 0
+    },
+    {
+     "name": "sunset",
+     "phi": 90
+    },
+    {
+     "name": "midnight",
+     "phi": 180
+    },
+    {
+     "name": "sunrise",
+     "phi": 270
+    }
+   ],
+   "tol": 20,
+   "solution": [
+    0,
+    90,
+    180,
+    270
+   ]
+  },
+  "moon-faces": {
+   "family": "phases",
+   "difficulty": 4,
+   "start": {
+    "mu": 135
+   },
+   "targets": [
+    {
+     "name": "full",
+     "mu": 180
+    },
+    {
+     "name": "new",
+     "mu": 0
+    },
+    {
+     "name": "first quarter",
+     "mu": 90
+    },
+    {
+     "name": "last quarter",
+     "mu": 270
+    },
+    {
+     "name": "waxing crescent",
+     "mu": 45
+    },
+    {
+     "name": "waning gibbous",
+     "mu": 225
+    }
+   ],
+   "tol": 15,
+   "solution": [
+    180,
+    0,
+    90,
+    270,
+    45,
+    225
+   ]
+  },
+  "moon-window": {
+   "family": "window",
+   "difficulty": 6,
+   "start": {
+    "phi": 300,
+    "mu": 135
+   },
+   "targets": [
+    {
+     "name": "full moon high at midnight",
+     "phi": 180,
+     "mu": 180
+    },
+    {
+     "name": "half moon overhead at sunset",
+     "phi": 90,
+     "mu": 90
+    },
+    {
+     "name": "full moon rising as the sun sets",
+     "phi": 90,
+     "mu": 180
+    },
+    {
+     "name": "thin crescent low in the west after sunset",
+     "phi": 110,
+     "mu": 40
+    }
+   ],
+   "tolPhi": 15,
+   "tolMu": 15,
+   "solution": [
+    [
+     180,
+     180
+    ],
+    [
+     90,
+     90
+    ],
+    [
+     90,
+     180
+    ],
+    [
+     110,
+     40
+    ]
+   ]
+  },
+  "pea-seed": {
+   "family": "beads",
+   "difficulty": 3,
+   "stages": [
+    {
+     "id": "moon",
+     "target": 30,
+     "tray": {
+      "U": 12,
+      "T": 4,
+      "H": 0
+     },
+     "solutions": [
+      {
+       "H": 0,
+       "T": 2,
+       "U": 10
+      },
+      {
+       "H": 0,
+       "T": 3,
+       "U": 0
+      }
+     ]
+    },
+    {
+     "id": "sun",
+     "target": 109,
+     "tray": {
+      "U": 12,
+      "T": 12,
+      "H": 1
+     },
+     "solutions": [
+      {
+       "H": 0,
+       "T": 10,
+       "U": 9
+      },
+      {
+       "H": 1,
+       "T": 0,
+       "U": 9
+      }
+     ]
+    }
+   ]
+  },
+  "push-off": {
+   "family": "drift",
+   "difficulty": 3,
+   "rows": [
+    "......",
+    ".....H",
+    "......"
+   ],
+   "walkers": [
+    [
+     0,
+     2
+    ]
+   ],
+   "goals": [
+    "H"
+   ],
+   "min": 2,
+   "solutions": 1,
+   "solution": [
+    "0R",
+    "0U"
+   ]
+  },
+  "handrails": {
+   "family": "drift",
+   "difficulty": 5,
+   "needs": "rails",
+   "rows": [
+    "....r..",
+    "......#",
+    "...#r#.",
+    "..#H...",
+    "...r..."
+   ],
+   "walkers": [
+    [
+     5,
+     0
+    ]
+   ],
+   "goals": [
+    "H"
+   ],
+   "min": 5,
+   "solutions": 3,
+   "solution": [
+    "0D",
+    "0L",
+    "0D",
+    "0R",
+    "0U"
+   ]
+  },
+  "buddy-line": {
+   "family": "drift",
+   "difficulty": 7,
+   "needs": "buddy",
+   "rows": [
+    ".......",
+    "....a..",
+    "..r.r..",
+    "..#.b#.",
+    ".#..#.#"
+   ],
+   "walkers": [
+    [
+     6,
+     3
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "goals": [
+    "a",
+    "b"
+   ],
+   "min": 8,
+   "solutions": 3,
+   "solution": [
+    "0U",
+    "1R",
+    "1D",
+    "1R",
+    "0D",
+    "0L",
+    "1L",
+    "1D"
+   ]
+  },
+  "which-square": {
+   "family": "chart",
+   "difficulty": 3,
+   "mode": "plot",
+   "w": 5,
+   "h": 4,
+   "calls": [
+    "A3",
+    "B1",
+    "C3",
+    "D1",
+    "E3"
+   ],
+   "draws": "Cassiopeia",
+   "solution": [
+    "A3",
+    "B1",
+    "C3",
+    "D1",
+    "E3"
+   ]
+  },
+  "safe-lane": {
+   "family": "chart",
+   "difficulty": 5,
+   "mode": "route",
+   "rows": [
+    "...#.P",
+    ".#....",
+    "...b#.",
+    ".#b...",
+    ".#.###",
+    "S..##."
+   ],
+   "min": 6,
+   "solutions": 6,
+   "solution": [
+    "A4",
+    "D4",
+    "C4",
+    "C3",
+    "F3",
+    "F6"
+   ]
+  },
+  "lost-probe": {
+   "family": "chart",
+   "difficulty": 8,
+   "mode": "probe",
+   "n": 8,
+   "probe": "G4",
+   "pings": [
+    {
+     "at": "D2",
+     "d": 5
+    },
+    {
+     "at": "H6",
+     "d": 3
+    }
+   ],
+   "candidates": [
+    "E6",
+    "F5",
+    "G4",
+    "H3"
+   ],
+   "solution": {
+    "thirdPing": "A6"
+   }
+  },
+  "ring-samples": {
+   "family": "evidence",
+   "difficulty": 5,
+   "bins": [
+    "ice",
+    "rock",
+    "iron"
+   ],
+   "samples": [
+    {
+     "id": "s1",
+     "material": "ice",
+     "color": "white",
+     "shape": "chunk"
+    },
+    {
+     "id": "s2",
+     "material": "ice",
+     "color": "grey",
+     "shape": "flake"
+    },
+    {
+     "id": "s3",
+     "material": "rock",
+     "color": "white",
+     "shape": "pebble"
+    },
+    {
+     "id": "s4",
+     "material": "rock",
+     "color": "brown",
+     "shape": "chunk"
+    },
+    {
+     "id": "s5",
+     "material": "iron",
+     "color": "grey",
+     "shape": "pebble"
+    },
+    {
+     "id": "s6",
+     "material": "iron",
+     "color": "brown",
+     "shape": "flake"
+    }
+   ],
+   "solution": {
+    "s1": "ice",
+    "s2": "ice",
+    "s3": "rock",
+    "s4": "rock",
+    "s5": "iron",
+    "s6": "iron"
+   }
+  },
+  "mystery-trays": {
+   "family": "evidence",
+   "difficulty": 9,
+   "rule": "floats",
+   "trays": {
+    "A": [
+     {
+      "id": "a1",
+      "material": "ice",
+      "color": "white",
+      "shape": "chunk"
+     },
+     {
+      "id": "a2",
+      "material": "pumice",
+      "color": "grey",
+      "shape": "pebble"
+     },
+     {
+      "id": "a3",
+      "material": "ice",
+      "color": "grey",
+      "shape": "flake"
+     }
+    ],
+    "B": [
+     {
+      "id": "b1",
+      "material": "rock",
+      "color": "brown",
+      "shape": "chunk"
+     },
+     {
+      "id": "b2",
+      "material": "iron",
+      "color": "grey",
+      "shape": "pebble"
+     },
+     {
+      "id": "b3",
+      "material": "rock",
+      "color": "white",
+      "shape": "flake"
+     }
+    ]
+   },
+   "samples": [
+    {
+     "id": "n1",
+     "material": "pumice",
+     "color": "white",
+     "shape": "chunk"
+    },
+    {
+     "id": "n2",
+     "material": "iron",
+     "color": "white",
+     "shape": "chunk"
+    },
+    {
+     "id": "n3",
+     "material": "ice",
+     "color": "brown",
+     "shape": "pebble"
+    },
+    {
+     "id": "n4",
+     "material": "rock",
+     "color": "grey",
+     "shape": "flake"
+    },
+    {
+     "id": "n5",
+     "material": "pumice",
+     "color": "brown",
+     "shape": "flake"
+    },
+    {
+     "id": "n6",
+     "material": "iron",
+     "color": "brown",
+     "shape": "chunk"
+    }
+   ],
+   "solution": {
+    "n1": "A",
+    "n2": "B",
+    "n3": "A",
+    "n4": "B",
+    "n5": "A",
+    "n6": "B"
+   }
+  },
+  "falling-around": {
+   "family": "orbit",
+   "difficulty": 6,
+   "pad": [
+    500,
+    300
+   ],
+   "bodies": [
+    {
+     "name": "Saturn",
+     "x": 500,
+     "y": 500,
+     "R": 90,
+     "mu": 1610000
+    }
+   ],
+   "orbitAround": [
+    500,
+    500
+   ],
+   "gates": [
+    [
+     700,
+     500
+    ],
+    [
+     500,
+     700
+    ],
+    [
+     300,
+     500
+    ]
+   ],
+   "gateR": 40,
+   "anyOrder": true,
+   "view": [
+    0,
+    0,
+    1000,
+    1000
+   ],
+   "solutions": [
+    {
+     "notch": 6,
+     "angle": 90
+    },
+    {
+     "notch": 6,
+     "angle": 270
+    }
+   ],
+   "windows": [
+    {
+     "notch": 6,
+     "from": 79,
+     "to": 101
+    },
+    {
+     "notch": 6,
+     "from": 259,
+     "to": 281
+    }
+   ]
+  },
+  "slingshot-home": {
+   "family": "orbit",
+   "difficulty": 10,
+   "pad": [
+    110,
+    880
+   ],
+   "bodies": [
+    {
+     "name": "Saturn",
+     "x": 480,
+     "y": 520,
+     "R": 100,
+     "mu": 1610000
+    },
+    {
+     "name": "Titan",
+     "x": 790,
+     "y": 610,
+     "R": 34,
+     "mu": 320000
+    }
+   ],
+   "orbitAround": [
+    480,
+    520
+   ],
+   "gates": [
+    [
+     880,
+     130
+    ]
+   ],
+   "gateR": 60,
+   "anyOrder": false,
+   "view": [
+    -200,
+    -200,
+    1200,
+    1200
+   ],
+   "solutions": [
+    {
+     "notch": 4,
+     "angle": 317
+    },
+    {
+     "notch": 4,
+     "angle": 141
+    }
+   ],
+   "windows": [
+    {
+     "notch": 3,
+     "from": 110,
+     "to": 112
+    },
+    {
+     "notch": 3,
+     "from": 115,
+     "to": 115
+    },
+    {
+     "notch": 3,
+     "from": 177,
+     "to": 177
+    },
+    {
+     "notch": 3,
+     "from": 180,
+     "to": 181
+    },
+    {
+     "notch": 4,
+     "from": 92,
+     "to": 94
+    },
+    {
+     "notch": 4,
+     "from": 131,
+     "to": 150
+    },
+    {
+     "notch": 4,
+     "from": 302,
+     "to": 331
+    },
+    {
+     "notch": 5,
+     "from": 83,
+     "to": 85
+    },
+    {
+     "notch": 5,
+     "from": 105,
+     "to": 107
+    },
+    {
+     "notch": 5,
+     "from": 352,
+     "to": 356
+    },
+    {
+     "notch": 6,
+     "from": 3,
+     "to": 6
+    },
+    {
+     "notch": 6,
+     "from": 77,
+     "to": 79
+    },
+    {
+     "notch": 6,
+     "from": 95,
+     "to": 96
+    },
+    {
+     "notch": 7,
+     "from": 10,
+     "to": 13
+    },
+    {
+     "notch": 7,
+     "from": 73,
+     "to": 75
+    },
+    {
+     "notch": 7,
+     "from": 89,
+     "to": 89
+    },
+    {
+     "notch": 8,
+     "from": 15,
+     "to": 18
+    },
+    {
+     "notch": 8,
+     "from": 70,
+     "to": 72
+    },
+    {
+     "notch": 9,
+     "from": 19,
+     "to": 21
+    },
+    {
+     "notch": 9,
+     "from": 67,
+     "to": 69
+    },
+    {
+     "notch": 10,
+     "from": 22,
+     "to": 24
+    },
+    {
+     "notch": 10,
+     "from": 65,
+     "to": 67
+    }
+   ]
+  }
+ }
+}

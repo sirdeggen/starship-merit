@@ -1,88 +1,33 @@
-/**
- * Screen geometry, kept in step with game.css so tests can check sizes on every iPad.
- * Landscape puts a narrow two-column tray at the right; portrait puts it along the bottom.
- */
-
-export const BAR = 84;
-export const PAD_Y = 12;
-export const PAD_X = 14;
-export const GAP = 12;
-export const FRAME = 9;
-export const TRAY_W = 232;
-export const PAD_TRAY_W = 292;
-export const TRAY_H = 96;
-export const PAD_TRAY_H = 284;
-export const TAP = 84;
-
-export const IPADS = [
-  [1024, 768],
-  [768, 1024],
-  [1133, 744],
-  [744, 1133],
-  [1366, 1024],
-  [1024, 1366],
-  [1180, 820],
-  [820, 1180],
-];
-
-/** Stage size for a viewport. `pad` is the docking tray; `inset` is the safe area. */
-export function layoutFor(width, height, { pad = false, inset = {} } = {}) {
-  const top = inset.top || 0;
-  const bottom = inset.bottom || 0;
-  const left = inset.left || 0;
-  const right = inset.right || 0;
-  const landscape = width > height;
-  const innerW = width - PAD_X * 2 - left - right;
-  const innerH = height - PAD_Y * 2 - top - bottom - BAR - GAP;
-  let stageW;
-  let stageH;
+// The console layout: pure, so it can be tested at every iPad size. Port as src/games/starship-merit/layout.js.
+export const EDGE = 10; export const TOP = 112; export const GAP = 6; export const KEY = 84; export const KEY_GAP = 8;
+export const CREW_W = 176; export const CREW_H = 176; export const CHAR = 13.5; // px per character at 26 px Space Grotesk 500 (measured average, kept conservative)
+export const plateH = (lines) => Math.max(72, lines * 32 + 30);
+/** needH: the least board height the puzzle can use (portrait gives Audrey whatever is left, up to a quarter of the screen). */
+export function consoleLayout(w, h, { lines = 2, needH = 0, inset = { top: 0, right: 0, bottom: 0, left: 0 } } = {}) {
+  const L = EDGE + (inset.left || 0); const R = w - EDGE - (inset.right || 0); const B = h - EDGE - (inset.bottom || 0); const T = inset.top || 0;
+  const landscape = w > h; const P = plateH(lines); const out = { landscape, P };
+  const rightKeysW = 3 * KEY + 2 * KEY_GAP;
   if (landscape) {
-    stageW = innerW - (pad ? PAD_TRAY_W : TRAY_W) - GAP - FRAME * 2;
-    stageH = innerH - FRAME * 2;
+    const row = Math.max(KEY, P); const rowTop = B - row;
+    out.keys = { pip: [L, B - KEY, KEY, KEY], primary: [R - KEY, B - KEY, KEY, KEY], again: [R - 2 * KEY - KEY_GAP, B - KEY, KEY, KEY], undo: [R - 3 * KEY - 2 * KEY_GAP, B - KEY, KEY, KEY] };
+    out.plate = [L + KEY + GAP, B - row + (row - P) / 2, R - rightKeysW - GAP - (L + KEY + GAP), P];
+    out.board = [L + CREW_W + GAP, T + TOP + GAP, R - (L + CREW_W + GAP), rowTop - GAP - (T + TOP + GAP)];
+    out.crew = [L, T + TOP + GAP, CREW_W, rowTop - GAP - (T + TOP + GAP)];
+    out.bust = [L + (CREW_W - 112) / 2, T + TOP + GAP, 112, 112];
+    const ah = Math.max(0.25 * h, 192); out.audrey = [L + (CREW_W - ah * 0.556) / 2, rowTop - GAP - ah, ah * 0.556, ah];
   } else {
-    stageW = innerW - FRAME * 2;
-    stageH = innerH - (pad ? PAD_TRAY_H : TRAY_H) - GAP - FRAME * 2;
+    const plateTop = B - P; const stripBottom = plateTop - GAP;
+    const avail = stripBottom - (T + TOP + GAP) - GAP; // board plus strip
+    const ah = Math.max(120, Math.min(0.25 * h, avail - needH - GAP)); const strip = Math.max(CREW_H, ah + 6);
+    const stripTop = stripBottom - strip;
+    out.plate = [L, plateTop, R - L, P];
+    out.crew = [L, stripTop, R - L, strip];
+    const kb = stripBottom; out.keys = { pip: [R - 4 * KEY - 3 * KEY_GAP, kb - KEY, KEY, KEY], undo: [R - 3 * KEY - 2 * KEY_GAP, kb - KEY, KEY, KEY], again: [R - 2 * KEY - KEY_GAP, kb - KEY, KEY, KEY], primary: [R - KEY, kb - KEY, KEY, KEY] };
+    out.board = [L, T + TOP + GAP, R - L, stripTop - GAP - (T + TOP + GAP)];
+    out.bust = [L + ah * 0.556 + 16, stripBottom - 112 - 20, 112, 112];
+    out.audrey = [L + 4, stripBottom - ah, ah * 0.556, ah];
   }
-  return { landscape, stage: { w: stageW, h: stageH }, square: Math.min(stageW, stageH) };
+  out.charsPerLine = Math.floor(out.plate[2] / CHAR);
+  return out;
 }
-
-/** Pixels per board unit (boards are 0..100 squares). */
-export function unitPx(square) {
-  return square / 100;
-}
-
-/**
- * Spacewalk layout in stage pixels: plate slots along the boom (one column per rung),
- * a second row below when a column holds two plates, and the brass rungs under them.
- */
-export function walkLayout(mission, W, H) {
-  const panels = mission.panels;
-  const rungs = mission.rungs || 0;
-  const cols = Math.max(rungs, ...panels.map((panel) => (panel.col || 0) + 1));
-  const rows = Math.max(1, ...panels.map((panel) => (panel.row || 0) + 1));
-  const land = W > H * 1.1;
-  const spacing = 0.3;
-  const fit = (W * 0.78) / (cols + (cols - 1) * spacing);
-  const size = Math.round(Math.max(88, Math.min(124, fit, H * (rows > 1 ? 0.2 : 0.24))));
-  const gap = size * spacing;
-  const total = cols * size + (cols - 1) * gap;
-  // leave room at the right for the painted solar wing at the end of the boom
-  const x0 = Math.max(size * 0.7, Math.min(W - total - size * 0.25 - Math.min(W, H) * 0.09, W * 0.55 - total / 2));
-  const top = H * (land ? 0.27 : 0.3);
-  const rowY = Array.from({ length: rows }, (_, row) => Math.round(top + row * size * 1.24));
-  const colX = Array.from({ length: cols }, (_, col) => Math.round(x0 + size / 2 + col * (size + gap)));
-  const slots = {};
-  for (const panel of panels) slots[panel.id] = { x: colX[panel.col || 0], y: rowY[panel.row || 0] };
-  const rungY = Math.round(rowY[rows - 1] + size * 0.5 + 64);
-  return {
-    size,
-    cols,
-    rows,
-    colX,
-    rowY,
-    slots,
-    rungY,
-    rungs: rungs ? colX.slice(0, rungs).map((x) => ({ x, y: rungY })) : [],
-    mast: { x: Math.round(x0 - size * 0.55), y: rowY[0] },
-  };
-}
+export const rectsOverlap = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];

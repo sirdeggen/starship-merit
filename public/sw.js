@@ -14,7 +14,10 @@ const KEEP = [VOICE_CACHE, CLIP_CACHE];
 const REQUIRED = [
   '/',
   '/index.html',
-  '/fonts/fredoka-700.woff2',
+  '/fonts/orbitron-900.woff2',
+  '/fonts/orbitron-700.woff2',
+  '/fonts/space-grotesk-500.woff2',
+  '/fonts/space-grotesk-700.woff2',
   /* ASSETS */
 ];
 
