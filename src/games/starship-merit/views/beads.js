@@ -2,6 +2,7 @@
 import { h, px } from '../ui.js';
 import { storyOf } from '../data.js';
 import { NOTES } from '../story.js';
+import { planetUrl } from '../art/planets.js';
 
 const GOLD = '#E8B33A'; const INK = '#0A1030';
 const VAL = { U: 1, T: 10, H: 100 };
@@ -20,14 +21,24 @@ export function createView(ctx) {
   function layout(w, hh) { W = w; H = hh; draw(); }
   function draw() {
     el.replaceChildren(); const land = W > H; const target = st().target; const tray = st().tray; const over = total() > target;
-    if (stage === 0) {
-      const laneW = W - 56 - (land ? 200 : 0); const bead = Math.min(laneW / target, 34); const laneY = H * (land ? 0.26 : 0.2);
-      const lane = h('div', { class: 'lane', 'data-rect': 'lane', style: { left: '28px', top: px(laneY), width: px(target * bead), height: px(bead * 1.6) } });
-      let x = 0; for (const t of tokens) { const sz = t === 'U' ? bead : t === 'T' ? bead * 10 : bead * 100; const tk = h('button', { type: 'button', class: 'btok', 'aria-label': `${NAMES[t]}, take it back`, 'data-rect': `placed:${t}`, style: { left: px(x), top: '0', height: px(bead * 1.6) }, html: tokenSvg(t, bead).replace('<svg ', `<svg style="margin-top:${bead * 0.3}px" `) }); tk.addEventListener('pointerdown', (e) => { e.preventDefault(); remove(t); }); lane.append(tk); x += (t === 'U' ? 1 : t === 'T' ? 10 : 100) * bead; }
-      if (over) lane.append(h('div', { class: 'poke', style: { left: px(target * bead - 4) } }));
-      el.append(lane, h('div', { class: 'earthpea', style: { left: '14px', top: px(laneY - bead * 0.9), width: px(bead * 1.8), height: px(bead * 1.8) } }), h('div', { class: 'moonseed', style: { left: px(28 + target * bead - bead * 0.3), top: px(laneY + bead * 0.1), width: px(bead * 0.6), height: px(bead * 0.7) } }));
-      el.append(h('div', { class: 'counter', 'data-rect': 'counter', style: { left: '28px', top: px(laneY - 78) } }, h('b', {}, String(total())), ' Earths'));
-      el.append(h('div', { class: 'laneticks', style: { left: '28px', top: px(laneY + bead * 1.7), width: px(target * bead) } }, ...[0, 10, 20, 30].map((n) => h('i', { style: { left: px(n * bead) } }, String(n)))));
+    if (stage === 0) { // the gap between Earth and the Moon, as rows of ten: a ten-bar fills a row exactly
+      const eD = Math.min(150, W * 0.17); const mD = eD * 0.27; const availW = W - 28 - eD - 16 - mD - 20 - (land ? 200 : 8);
+      const pitch = Math.max(26, Math.min(62, Math.floor(availW / 10))); const rows = Math.max(Math.ceil(target / 10), Math.ceil(total() / 10)); const rowH = pitch + 14;
+      const gx = 28 + eD + 16; const gy = Math.max(96, (H - rows * rowH) / 2 - (land ? 10 : 30));
+      const lane = h('div', { class: 'lane gap', 'data-rect': 'lane', style: { left: px(gx - 10), top: px(gy - 10), width: px(10 * pitch + 20), height: px(rows * rowH + 6) } }); el.append(lane);
+      const earth = h('div', { class: 'earthpea', style: { left: '14px', top: px(gy + (rows * rowH - eD) / 2), width: px(eD), height: px(eD), background: `center/cover url(${planetUrl('earth', Math.round(eD), { sun: [-0.7, 0.5, 0.5], tilt: 12, spin: 0.3 })})` } });
+      const moon = h('div', { class: 'moonseed', style: { left: px(gx + 10 * pitch + 14), top: px(gy + (rows * rowH - mD) / 2), width: px(mD), height: px(mD), background: `center/cover url(${planetUrl('moon', Math.round(mD), { sun: [-0.7, 0.5, 0.5] })})` } }); el.append(earth, moon);
+      for (let k = 0; k < Math.max(target, rows * 10); k++) lane.append(h('i', { class: `slot${k >= target ? ' over' : ''}`, style: { left: px(10 + (k % 10) * pitch + pitch / 2 - 5), top: px(10 + Math.floor(k / 10) * rowH + pitch / 2 - 5) } }));
+      let slot = 0;
+      for (const t of tokens) {
+        const n = t === 'U' ? 1 : t === 'T' ? 10 : 100; const row0 = Math.floor(slot / 10); const col0 = slot % 10; const inRow = Math.min(n, 10 - col0);
+        const tk = h('button', { type: 'button', class: 'btok', 'aria-label': `${NAMES[t]}, take it back`, 'data-rect': `placed:${t}`, style: { left: px(10 + col0 * pitch), top: px(10 + row0 * rowH), width: px(inRow * pitch), height: px(pitch) }, html: tokenSvg(t === 'H' ? 'T' : t, pitch).replace(/width="\d+" height="\d+"/, `width="${inRow * pitch}" height="${pitch}"`) });
+        tk.addEventListener('pointerdown', (e) => { e.preventDefault(); remove(t); }); lane.append(tk);
+        if (col0 + n > 10) { const rest = n - inRow; const rows2 = Math.ceil(rest / 10); for (let q = 0; q < rows2; q++) { const cn = Math.min(10, rest - q * 10); lane.append(h('div', { class: 'btok tail', style: { left: px(10), top: px(10 + (row0 + 1 + q) * rowH), width: px(cn * pitch), height: px(pitch), pointerEvents: 'none' }, html: tokenSvg('T', pitch).replace(/width="\d+" height="\d+"/, `width="${cn * pitch}" height="${pitch}"`) })); } }
+        slot += n;
+      }
+      el.append(h('div', { class: 'counter', 'data-rect': 'counter', style: { left: px(gx - 10), top: px(Math.max(14, gy - 70)) } }, h('b', {}, String(total())), ' Earths'));
+      el.append(h('div', { class: 'laneticks', style: { left: px(gx), top: px(gy + rows * rowH + 6), width: px(10 * pitch) } }, ...[0, 5, 10].map((n) => h('i', { style: { left: px(n * pitch) } }, n === 0 ? 'row of 10' : ''))).cloneNode(false));
     } else {
       const mw = Math.min(170, (W - (land ? 230 : 40)) / 3 - 10); const my = H * (land ? 0.3 : 0.26); const mh = land ? H * 0.58 : H * 0.34;
       el.append(h('div', { class: 'numeral', 'data-rect': 'counter', style: { left: '16px', top: px(land ? 6 : 6) } }, String(total())));
