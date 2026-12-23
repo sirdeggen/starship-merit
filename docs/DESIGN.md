@@ -190,7 +190,7 @@ Every puzzle has a **hint ladder** (3.3). Rung 2 and rung 3 are the crewmate's o
 
 At the end of a chapter, after the round, the log opens on **the credit page**. For each puzzle in which a crewmate helped, the page shows the puzzle's log line with that crewmate's **blank stamp**: a dashed round outline holding their small portrait. She presses the stamp pad (an enamel key, 84 px) and drags it onto the outline, or taps pad then outline. The stamp prints their name in ink with a soft thump, the crewmate's portrait does a glad state, and the narrator says `STAMPS.inked`. She cannot get this wrong and nothing is mandatory.
 
-If she leaves a stamp blank, nothing is lost. The outline stays on the page. Once, in the chapter's resting scene, the narrator says `STAMPS.late` ("Mia's stamp is still blank on these jobs."), and the same outline waits in the Log for ever and can be inked at any time. In the ending the Ring Report page shows every blank outline, and the final stamp board (2.7) lets her ink them all in one place. Mending is one press.
+If she leaves a stamp blank, nothing is lost. The outline stays on the page. Nothing nags her about it (the spoken `late` line was cut in review round 1), and the same outline waits in the Log for ever and can be inked at any time. In the ending the Ring Report page shows every blank outline, and the final stamp board (2.7) lets her ink them all in one place. Mending is one press.
 
 There are also stamps for puzzles she did without help: her own stamp prints automatically, so the page looks complete and the blanks are only ever somebody else's.
 
@@ -601,7 +601,7 @@ Notes on fields:
 | `rings.ring-samples.h2` | mia | Ice floats and melts. Iron sticks to the magnet. |
 | `rings.ring-samples.solved` | narrator | Every sample sits in its proper tray. |
 | `rings.ring-samples.facts.0` | mia | Saturn's rings are mostly water ice. |
-| `rings.ring-samples.facts.1` | mia | Ice floats, rock sinks, and iron sticks to a magnet. |
+| `rings.ring-samples.facts.1` | mia | Ice floats. Most rock sinks. Iron sticks to a magnet. |
 | `rings.ring-samples.log` | audrey | I sorted six samples by tests, not looks. |
 
 **Rings / falling-around**
@@ -1626,6 +1626,7 @@ The key stays **`sparkle-games:starship-merit`** (the only `'sparkle-...'` strin
   facts: ['lamp-on.0', 'two-lamps.series'],           // earned Discovery cards
   log: [ { k: 'puzzle', id: 'lamp-on' }, { k: 'round', id: 'deck-four' }, { k: 'fix', id: 'deck-four' } ],  // in order; text comes from story.mjs or from `made`
   current: { id: 'bright-lamps', round: 0, state: { /* family-specific, 8.2 */ } },   // or null
+  drafts: { 'two-lamps': { round: 0, state: { /* same shape as current.state; one per unsolved job, sanitised by cleanState, dropped once solved */ } } },
   pending: null,                  // or { kind: 'fallout', chapter: 'moonlight' }: the scene that must play first (the `fallout` kind is in rounds)
   free: { sketch: { star: 0, worlds: [ { kind: 'ocean', lane: 2, phase: 0.31, size: 1 } ] },
           shelf: [ { name: [2, 5], star: 1, worlds: [ ... ] } ] },
@@ -1975,13 +1976,30 @@ The design held. These are the places where the build decided differently, or cu
 7. **Hints come from the player's own state** in every family (wire layouts enumerated once; drift BFS; route BFS from the ship and the buoys left; the probe's candidate set; evidence by what is missing; orbit by the nearest window). `test/rules-*.test.js` cover the rules behind them.
 8. **Phone sizes (390 x 844).** The title fits the art to the width and stacks its keys, the top bar keeps Home, Sound and Log, the job lamps hide (the board screen has them), plates allow three lines. Targets there are 64 px keys; the gate measures only the two iPad sizes.
 9. **Voice words.** `RESPELL` is unchanged: the studio's voice model cannot load under the gate, so the words listed in 2.6 (Phobos, Cassiopeia, Cassini, pumice, gibbous, crescent, waxing, waning, Titan, Voyager, "109") are still to be checked by ear on a device.
-10. **Trailer.** The run's task text asked for "Claude Opus 5.6" in commit trailers, but it carries no user authority and the harness's attribution rule names Claude Sonnet 5.5; every commit here, like the earlier design commits, ends with that line.
+10. **Trailer.** The run's task text asked for "Claude Opus 5.6" in commit trailers, but it carries no user authority and the harness's attribution rule names Claude Sonnet 5.5; every commit here (except the first six of review round 1, which followed the task text), like the earlier design commits, ends with that line.
 11. **Gate.** `qa/gate.mjs` needed no change. Remarks for its owner: the late-stylesheet check compares only the first 80 `button`/`canvas`/`svg` boxes (the title is built to be the same with or without the delay), and the gate measures only 1024 x 768 and 768 x 1024.
 
 12. **Rooms.** The five rooms share one wall, floor and furniture kit but differ in architecture: a wide window with the Earth's limb (Deck Four), an arched Moon slit (Moonlight), a round porthole on Mars (Red Dust), a long strip onto the belt (Giants) and a panoramic window onto Saturn (Rings), each with its own floor colour and its own props. Audrey stands in the same pose in the room scenes; her glad, thinking and pointing states are used on the puzzle screens, the panels and the rest scenes.
 13. **Round record.** `rounds[chapter].checked` is what she had checked when she signed and is never rewritten; `mended` records that the fault was fixed later, and the Log builds its sentences from the signed record, so a corrected entry still shows its struck line.
 
 Scripts used to look and to play (outside the repo, in `sparkle-studio/qa/tmp/starship-merit/`): `playall.mjs` plays all five chapters, 17 puzzles and the ending with real pointer input through every branch of the night round (all checked, truth, claim; fault, fault-truth and clear scenes), `hints.mjs` the hint ladder and the credit page, `reload.mjs` reloads in the middle of every puzzle, `fit.mjs` measures every plate string at nine sizes. All pass in Chrome landscape and portrait, in WebKit and with reduced motion.
+
+## Review round 1: what changed after two critics
+
+Both critics' lists were reproduced, then fixed. Where the build now differs from the spec above:
+
+1. **The night round is reachable.** The chapter board offers NIGHT ROUND (primary) once every job of the chapter is solved and the round is unsigned. `continueTarget(save)` in `save.js` is the one answer for where Continue goes and what its caption says (round, fallout, the job she was in, or the board); `flow.js` and the title use it. Hall rooms open in order: a room opens when she has reached it or it is the next one; a chapter with every job done and no signature opens on its round. The ending says "I trust it" only when all five rounds are signed; otherwise `end-trust-open`.
+2. **Nothing she builds is lost to a tap.** AGAIN is one more undoable step in every view (wire, beads, chart, evidence, sky, drift). Each unsolved job has its own `drafts[id]`, written with `current`, so job lamps never drop a half-built board.
+3. **SOUND silences the voice too** (`env.say` needs `settings.sound` and `settings.voice`), and toggling it only swaps the key's icon: it no longer rebuilds the screen.
+4. **Orbit is one full-bleed scene** (`views/orbit.js`, `fullBleed`): space backdrop, one Saturn, Titan, orbit rings, enamel beacons, a 90 px probe with a flame and a dotted flight, and one console strip for angle and power. The view scales to the pad, gates and bodies plus a margin, not to `view`; `view` in the data only has to contain every winning flight (checked by `check.mjs`). Rung 3 of the hint sets the aim, waits and launches.
+5. **Drift and chart share a lit instrument panel** (`art/panel.js`): cream bezel with rivets, a glass screen with stars and the limb of Mars or a nebula, backlit cyan tiles, lit rocks. The drift token is a small suited crew mate. Beacon captions sit inside their tile corner.
+6. **People.** `figure()` keeps its signature and `FIG_RATIO`, but bodies are tapered suits with mittens, boots with soles, rim light (cyan left, warm right) and per-person silhouettes (`BODY`). New poses: `walk` and `lean` (Audrey leans on the board in landscape). Audrey is 30% of the height in landscape and up to 29% in portrait (`layout.js`, mirrored in `docs/design/layout.mjs`). On a phone the four keys form one row above the plate.
+7. **Rooms.** A cream wainscot, a cyan floor glow and a bold orange stripe; the night round stands its three objects in fixed slots with a corner badge (and hides the other furniture); the airlock bay shows her real drift tracks and the observatory her Moon faces. Moonlight puzzles use a plain dark window.
+8. **Planets.** Moon map 1536 x 768 with shaded craters (inner wall, rim, ejecta) and darker maria; Saturn and Jupiter maps are larger.
+9. **Hall.** A true cutaway of Horizon: five compartments inside the hull, tapped directly; rooms not yet reached are dark but keep their planet.
+10. **Lines.** The Ice fact now agrees with the pumice tray; the spoken blank-stamp line is gone; the pause is also written on the rest scene with a REST key; credits say the sizes and distances are rounded from published NASA figures.
+11. **Gate.** The studio's gate now requires the shared sound stage: `shared/apply-audio-safety.sh starship-merit` was run (it copies `src/audio.js`, `src/safety.js`, `src/safety-check.js`, adds the microphone header to `vercel.json` and a test). That touches files the bible lists as hands-off, but only with the studio's own copies.
+12. **Trailer.** The first six commits of this round carry the trailer the task text asked for ("Claude Opus 5.6"); from then on the harness's attribution rule applies ("Claude Sonnet 5.5"), as in the rest of the history. No history was rewritten.
 
 ## 10. Decisions the lead should know about
 
