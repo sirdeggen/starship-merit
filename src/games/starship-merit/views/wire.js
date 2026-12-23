@@ -84,8 +84,8 @@ export function createView(ctx) {
         const cur = sim.lamp[p.id] || 0; const on = lit(cur); const br = bright(cur); const R = cs * 0.3;
         g.append(S('rect', { x: -R * 0.9, y: R * 0.55, width: R * 1.8, height: R * 0.8, rx: 5, fill: '#D9C9A3', stroke: INK, 'stroke-width': 3, transform: horiz ? `rotate(0)` : '' }));
         if (on) g.append(S('circle', { r: R * (br ? 2.5 : 1.35), fill: 'url(#wglow)', opacity: br ? 0.95 : 0.55 }));
-        g.append(S('circle', { r: R, fill: on ? (br ? '#FFF1B0' : '#E8B33A') : '#26325F', stroke: INK, 'stroke-width': 3 }), S('circle', { r: R * 0.55, fill: on ? '#FFC93C' : '#1B2750', opacity: on ? (br ? 1 : 0.65) : 1 }), S('path', { d: `M${-R * 0.4} ${-R * 0.55} Q${-R * 0.1} ${-R * 0.85} ${R * 0.35} ${-R * 0.65}`, fill: 'none', stroke: '#fff', 'stroke-width': 3, 'stroke-linecap': 'round', opacity: on ? 0.9 : 0.35 }));
-        g.append(S('path', { d: `M${-R * 0.35} ${R * 0.35} L${-R * 0.15} ${-R * 0.1} L0 ${R * 0.2} L${R * 0.15} ${-R * 0.1} L${R * 0.35} ${R * 0.35}`, fill: 'none', stroke: on ? '#FF8A3D' : '#46568C', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }));
+        g.append(S('circle', { r: R, fill: on ? (br ? '#FFF1B0' : '#E8B33A') : '#EDE6D2', stroke: INK, 'stroke-width': 3 }), S('circle', { r: R * 0.55, fill: on ? '#FFC93C' : '#D9D2BC', opacity: on ? (br ? 1 : 0.65) : 1 }), S('path', { d: `M${-R * 0.4} ${-R * 0.55} Q${-R * 0.1} ${-R * 0.85} ${R * 0.35} ${-R * 0.65}`, fill: 'none', stroke: '#fff', 'stroke-width': 3, 'stroke-linecap': 'round', opacity: on ? 0.9 : 0.35 }));
+        g.append(S('path', { d: `M${-R * 0.35} ${R * 0.35} L${-R * 0.15} ${-R * 0.1} L0 ${R * 0.2} L${R * 0.15} ${-R * 0.1} L${R * 0.35} ${R * 0.35}`, fill: 'none', stroke: on ? '#FF8A3D' : '#7C86AE', 'stroke-width': 2.4, 'stroke-linejoin': 'round' }));
       } else if (p.t === 'switch') {
         const closed = sw[p.id]; const W2 = cs * 0.62;
         g.append(S('rect', { x: -W2 / 2, y: -W2 / 2, width: W2, height: W2, rx: 10, fill: '#F4E9CE', stroke: INK, 'stroke-width': 3 }), S('rect', { x: -W2 / 2 + 5, y: -W2 / 2 + 5, width: W2 - 10, height: W2 - 10, rx: 7, fill: '#E4D3A8' }));
@@ -97,7 +97,7 @@ export function createView(ctx) {
         const plus = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] }[p.plus]; const len = cs * 0.34;
         const bw = cs * 0.52; const bh = cs * 0.6;
         g.append(S('g', { transform: `rotate(${horiz ? (plus[0] > 0 ? 90 : -90) : (plus[1] < 0 ? 0 : 180)})` },
-          S('rect', { x: -bw / 2, y: -bh / 2, width: bw, height: bh, rx: 9, fill: '#F4E9CE', stroke: INK, 'stroke-width': 3 }), S('rect', { x: -bw / 2 + 4, y: -bh / 2 + 4, width: 7, height: bh - 8, rx: 3.5, fill: '#fff', opacity: 0.7 }),
+          S('rect', { x: -bw / 2, y: -bh / 2, width: bw, height: bh, rx: 9, fill: '#FF8A3D', stroke: INK, 'stroke-width': 3 }), S('rect', { x: -bw / 2 + 4, y: -bh / 2 + 4, width: 7, height: bh - 8, rx: 3.5, fill: '#fff', opacity: 0.7 }),
           S('rect', { x: -bw * 0.22, y: -bh / 2 - 9, width: bw * 0.44, height: 11, rx: 3, fill: '#2FD3E6', stroke: INK, 'stroke-width': 3 }), S('rect', { x: -bw * 0.3, y: bh / 2 - 2, width: bw * 0.6, height: 11, rx: 3, fill: '#FF6A1F', stroke: INK, 'stroke-width': 3 }),
           S('rect', { x: -bw / 2, y: bh * 0.05, width: bw, height: bh * 0.3, fill: '#13214F', opacity: 0.22 })));
         const pp = { x: plus[0] * (bh / 2 + len * 0.35), y: plus[1] * (bh / 2 + len * 0.35) }; const mm = { x: -pp.x, y: -pp.y };

@@ -11,7 +11,7 @@ export const CHAPTERS = [
 export const SRC = {
   'lamp-on': {
     family: 'wire', difficulty: 1,
-    board: { w: 3, h: 3, parts: [{ t: 'battery', id: 'b', c: 0, r: 1, plus: 'N' }, { t: 'lamp', id: 'a', c: 2, r: 1, axis: 'v' }], tray: { C: 4, S: 2, T: 0 } },
+    board: { w: 2, h: 3, parts: [{ t: 'battery', id: 'b', c: 0, r: 1, plus: 'N' }, { t: 'lamp', id: 'a', c: 1, r: 1, axis: 'v' }], tray: { C: 4, S: 0, T: 0 } },
     goal: { states: [{ sw: {}, lit: ['a'] }] },
   },
   'two-lamps': {

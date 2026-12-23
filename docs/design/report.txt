@@ -1,4 +1,4 @@
-wire lamp-on: board 3x3, tray {"C":4,"S":2,"T":0}; 1 tidy solving layout(s), fewest pieces 6; 1 tidy layouts light every lamp when all switches are closed
+wire lamp-on: board 2x3, tray {"C":4,"S":0,"T":0}; 1 tidy solving layout(s), fewest pieces 4; 1 tidy layouts light every lamp when all switches are closed
   tidy layouts that short the battery (wires glow hot, lamps dark): 0
 wire two-lamps: board 5x4, tray {"C":5,"S":6,"T":2}; 12 tidy solving layout(s), fewest pieces 7; 12 tidy layouts light every lamp when all switches are closed
   tidy layouts that short the battery (wires glow hot, lamps dark): 4
