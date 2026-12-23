@@ -62,3 +62,24 @@ test('Continue caption on a waiting fallout names what the crew found, and the o
   const d = (await import('../src/games/starship-merit/puzzles/data.json', { with: { type: 'json' } })).default.puzzles['falling-around'];
   assert.ok(d.start && !d.windows.some((w) => w.notch === d.start.notch && d.start.angle >= w.from && d.start.angle <= w.to));
 });
+
+test('a save made before the 2x3 lamp-on board still loads: old tiles are dropped, the job stays solved', () => {
+  const old = freshSave(); old.started = true;
+  old.solved['lamp-on'] = { made: { placed: [[0, 0, 'C', 1], [1, 0, 'S', 1], [2, 0, 'C', 2], [0, 2, 'C', 0], [1, 2, 'S', 1], [2, 2, 'C', 3]], sw: {}, dim: false }, helped: [] };
+  old.current = { id: 'lamp-on', round: 0, state: { placed: [[0, 0, 'C', 1], [1, 0, 'S', 1], [2, 0, 'C', 2]], sw: {} } };
+  const back = parseSave(JSON.stringify(old));
+  assert.ok(back.solved['lamp-on']);
+  const made = back.solved['lamp-on'].made;
+  assert.ok(!made || made.placed.every(([c, r, t]) => c < 2 && r < 3 && t === 'C'));
+  const st = back.current?.state; assert.ok(!st || st.placed.every(([c, r, t]) => c < 2 && r < 3 && t === 'C'));
+});
+
+test('Continue after a chapter rest lands on the next chapter, which still owes its story panels', async () => {
+  const { needsIntro } = await import('../src/games/starship-merit/save.js');
+  const s = freshSave(); s.started = true; s.chapter = 2; s.solved['lamp-on'] = { made: null, helped: [] }; s.solved['two-lamps'] = { made: null, helped: [] }; s.solved['bright-lamps'] = { made: null, helped: [] };
+  s.rounds['deck-four'] = { checked: ['lamp'], signed: 'all', claimed: false, fallout: null, corrected: false }; s.seen.intros = ['deck-four'];
+  const t = continueTarget(s); assert.equal(t.kind, 'board'); assert.equal(t.chapter, 'moonlight'); assert.ok(needsIntro(s, 'moonlight'));
+  assert.ok(!needsIntro(s, 'deck-four'), 'the first chapter has the prologue, not a chapter intro');
+  s.seen.intros.push('moonlight'); assert.ok(!needsIntro(s, 'moonlight'));
+  const legacy = freshSave(); legacy.started = true; assert.ok(!needsIntro(legacy, continueTarget(legacy).chapter));
+});

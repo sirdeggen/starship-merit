@@ -100,10 +100,17 @@ export function cleanState(id, st) {
 const cleanRound = (r) => plain(r) ? ({ checked: uniq(list(r.checked, 3).map((x) => str(x, 8))), signed: [null, 'all', 'truth', 'claim'].includes(r.signed) ? r.signed : null, claimed: Boolean(r.claimed), fallout: [null, 'fault', 'fault-truth', 'clear', 'done'].includes(r.fallout) ? r.fallout : null, corrected: Boolean(r.corrected), mended: Boolean(r.mended) }) : null;
 
 /** Validate every field by whitelist. Anything wrong in one field resets that field only. */
+/** A wire layout made on an older board (a changed puzzle) no longer fits: keep the job solved, drop the picture of it. */
+function fitMade(id, made) {
+  if (!made || !Array.isArray(made.placed)) return made;
+  const st = cleanState(id, { placed: made.placed, sw: made.sw });
+  return st && st.placed.length === made.placed.length ? made : null;
+}
+
 export function cleanV3(raw) {
   const out = freshSave();
   out.started = Boolean(raw.started); out.chapter = int(raw.chapter, 1, 5, 1);
-  if (plain(raw.solved)) for (const [id, s] of Object.entries(raw.solved)) if (PUZZLE_IDS.includes(id) && plain(s)) out.solved[id] = { made: cleanMade(s.made), helped: uniq(list(s.helped, 5).filter((c) => CREW_IDS.includes(c))) };
+  if (plain(raw.solved)) for (const [id, s] of Object.entries(raw.solved)) if (PUZZLE_IDS.includes(id) && plain(s)) out.solved[id] = { made: fitMade(id, cleanMade(s.made)), helped: uniq(list(s.helped, 5).filter((c) => CREW_IDS.includes(c))) };
   if (plain(raw.stamps)) for (const [id, s] of Object.entries(raw.stamps)) if (PUZZLE_IDS.includes(id) && plain(s)) out.stamps[id] = Object.fromEntries(CREW_IDS.filter((c) => s[c]).map((c) => [c, true]));
   if (plain(raw.rounds)) for (const [id, r] of Object.entries(raw.rounds)) if (CHAPTER_IDS.includes(id)) { const c = cleanRound(r); if (c) out.rounds[id] = c; }
   out.facts = uniq(list(raw.facts, 60).map((f) => str(f, 40)).filter((f) => /^[a-z-]+\.[a-z0-9]+$/.test(f) && PUZZLE_IDS.includes(f.split('.')[0])));
@@ -170,6 +177,9 @@ export const solvedIn = (s, ch) => chapterRow(ch).puzzles.filter((p) => s.solved
 export function hasProgress(s) {
   return Boolean(s.started && (Object.keys(s.solved).length || Object.keys(s.rounds).length || s.current || s.pending || s.legacy || s.seen?.intros?.length));
 }
+
+/** A chapter she has not entered yet (and has not played) starts with its story panels, also when Continue lands on it. Deck Four's story is the prologue. */
+export const needsIntro = (s, ch) => ch !== CHAPTER_IDS[0] && !s.seen.intros.includes(ch) && !solvedIn(s, ch).length;
 
 /** The first puzzle of a chapter she has not solved, or null. */
 export const nextOpen = (s, ch) => chapterRow(ch).puzzles.find((p) => !s.solved[p]) || null;

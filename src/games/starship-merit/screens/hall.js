@@ -83,7 +83,7 @@ export function hallScreen(env) {
     const done = Boolean(env.S.rounds.rings?.signed); const by = hh - 10 - inset.bottom - 84 - 10; el.append(ws);
     if (done) {
       const rk = wideKey({ name: 'report', label: 'RING REPORT', icon: 'sign', w: 290, h: 84, onPress: () => env.go('ending', { step: 1 }) });
-      if (land) { place(ws, [(w - 290 * 2 - 16) / 2, by, 290, 84]); place(rk, [(w - 290 * 2 - 16) / 2 + 306, by, 290, 84]); } else place(rk, [(w - 290) / 2, by - 100, 290, 84]);
+      const kk = Math.min(290, (w - 40 - 16) / 2); if (w >= 2 * 270 + 56) { place(ws, [(w - kk * 2 - 16) / 2, by, kk, 84]); place(rk, [(w - kk * 2 - 16) / 2 + kk + 16, by, kk, 84]); } else place(rk, [(w - 290) / 2, by - 100, 290, 84]);
       el.append(rk);
     }
     el.append(bezel(), ...hud(env, { hear: false })); env.plate = HALL[0].text;

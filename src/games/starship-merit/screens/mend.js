@@ -19,7 +19,7 @@ export function createMend({ gesture, env, crew, onDone, saveState }) {
       const step = (d) => { rot += d; travel += Math.abs(d); env.sounds.play('turn'); draw(); if (travel >= 360) { travel = 360; draw(); finish(); } };
       wheel.addEventListener('pointerdown', (e) => { if (done) return; e.preventDefault(); const b = wheel.getBoundingClientRect(); const c = [b.left + b.width / 2, b.top + b.height / 2]; last = Math.atan2(e.clientY - c[1], e.clientX - c[0]); const mv = (ev) => { const a = Math.atan2(ev.clientY - c[1], ev.clientX - c[0]); let d = ((a - last) * 180) / Math.PI; while (d > 180) d -= 360; while (d < -180) d += 360; last = a; if (Math.abs(d) > 0.5) step(d); }; const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); }; window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); });
       const k1 = key({ name: 'mend:turnL', label: 'TURN', icon: 'turnL', size: 72, aria: 'Turn the wheel left', repeat: true, onPress: () => step(-45) }); const k2 = key({ name: 'mend:turnR', label: 'TURN', icon: 'turnR', size: 72, aria: 'Turn the wheel right', repeat: true, onPress: () => step(45) });
-      k1.style.left = px(cx - size / 2 - 120); k1.style.top = px(cy - 36); k2.style.left = px(cx + size / 2 + 48); k2.style.top = px(cy - 36);
+      if (cx - size / 2 - 120 >= 6 && cx + size / 2 + 120 <= W - 6) { k1.style.left = px(cx - size / 2 - 120); k1.style.top = px(cy - 36); k2.style.left = px(cx + size / 2 + 48); k2.style.top = px(cy - 36); } else { const ky = Math.min(H - 78, cy + size / 2 + 12); k1.style.left = px(cx - 84); k1.style.top = px(ky); k2.style.left = px(cx + 12); k2.style.top = px(ky); }
       el.append(ring, wheel, k1, k2); draw();
     },
     wipe() {

@@ -25,7 +25,7 @@ export function consoleLayout(w, h, { lines = 2, needH = 0, inset = { top: 0, ri
     if (narrow) { const gap = (R - L - 4 * KEY) / 3; out.keys = { pip: [L, keysTop, KEY, KEY], undo: [L + KEY + gap, keysTop, KEY, KEY], again: [L + 2 * (KEY + gap), keysTop, KEY, KEY], primary: [R - KEY, keysTop, KEY, KEY] }; }
     else { const kb = stripBottom; out.keys = { pip: [R - 4 * KEY - 3 * KEY_GAP, kb - KEY, KEY, KEY], undo: [R - 3 * KEY - 2 * KEY_GAP, kb - KEY, KEY, KEY], again: [R - 2 * KEY - KEY_GAP, kb - KEY, KEY, KEY], primary: [R - KEY, kb - KEY, KEY, KEY] }; }
     out.board = [L, T + TOP + GAP, R - L, stripTop - GAP - (T + TOP + GAP)];
-    out.bust = narrow ? [R - 84 - 4, stripBottom - 84 - 8, 84, 84] : [L + ah * 0.556 + 16, stripBottom - 112 - 20, 112, 112];
+    out.bust = narrow ? [L + 108, stripBottom - 84 - 8, 84, 84] : [L + ah * 0.556 + 16, stripBottom - 112 - 20, 112, 112];
     out.audrey = [L + 4, stripBottom - ah, ah * 0.556, ah];
   }
   out.charsPerLine = Math.floor(out.plate[2] / CHAR);

@@ -22,17 +22,17 @@ export function restScreen(env, { chapter }) {
     const keys = [mk('lookAround', 'LOOK AROUND', 'look', () => env.go('room', { chapter })), next ? mk('nextVoyage', 'NEXT VOYAGE', 'voyage', () => env.enterChapter(next), CHAPTER_NAMES[next]) : mk('endingKey', 'NEXT VOYAGE', 'voyage', () => env.go('ending')), mk('workshop', 'SKY WORKSHOP', 'workshop', () => env.go('workshop'))];
     if (land) keys.forEach((k, i) => place(k, [(w - total) / 2 + i * (kw + gap), by, kw, 84]));
     else if (w < 520) { const kw3 = Math.min(310, w - 40); keys.forEach((k, i) => place(k, [(w - kw3) / 2, hh - 12 - inset.bottom - 84 - (2 - i) * 94, kw3, 84])); }
-    else { const y2 = hh - 14 - inset.bottom - 84; const y1 = y2 - 40 - 84; const kw2 = 246; place(keys[0], [(w - kw2 * 2 - 14) / 2, y1, kw2, 84]); place(keys[1], [(w - kw2 * 2 - 14) / 2 + kw2 + 14, y1, kw2, 84]); place(keys[2], [(w - kw) / 2, y2, kw, 84]); }
-    const cap = h('div', { class: 'plate restplate', role: 'status', 'aria-live': 'polite' }, h('span', { class: 'ptext', style: { textAlign: 'center', paddingLeft: '0' } }, text)); const capY = land ? by - 90 : hh - 14 - inset.bottom - 84 - 40 - 84 - 92; place(cap, [(w - Math.min(w - 40, 660)) / 2, capY, Math.min(w - 40, 660), 78]);
+    else { const y2 = hh - 14 - inset.bottom - 84; const y1 = y2 - 40 - 84; const kw2 = 272; place(keys[0], [(w - kw2 * 2 - 14) / 2, y1, kw2, 84]); place(keys[1], [(w - kw2 * 2 - 14) / 2 + kw2 + 14, y1, kw2, 84]); place(keys[2], [(w - kw) / 2, y2, kw, 84]); }
+    const cap = h('div', { class: 'plate restplate', role: 'status', 'aria-live': 'polite' }, h('span', { class: 'ptext', style: { textAlign: 'center', paddingLeft: '0' } }, text)); const capY = land ? by - 90 : w < 520 ? hh - 12 - inset.bottom - 84 - 188 - 88 : hh - 14 - inset.bottom - 84 - 40 - 84 - 92; place(cap, [(w - Math.min(w - 40, 660)) / 2, capY, Math.min(w - 40, 660), 78]);
     el.append(cap, ...keys, ...hud(env, { hear: false })); env.plate = text;
     if (pauseShown) { // the pause is also written: it takes the caption's place, with one quiet key to rest
       const pl = textOf(TITLE.find((l) => l.id === 'pause')); const narrowR = w < 520; const rw = 170;
       const cw = narrowR ? w - 28 : Math.min(w - 40 - rw - 14, 600); const cx = narrowR ? 14 : (w - cw - rw - 14) / 2; const cht = narrowR ? 100 : 78;
-      cap.querySelector('.ptext').textContent = pl; place(cap, [cx, capY, cw, cht]); env.plate = pl;
-      const rk = wideKey({ name: 'restKey', label: 'REST', icon: 'home', w: rw, h: 72, aria: 'Rest: go back to the title', onPress: () => env.go('title') }); place(rk, narrowR ? [w - rw - 14, capY - 80, rw, 72] : [cx + cw + 14, capY + 3, rw, 72]); el.append(rk);
+      cap.querySelector('.ptext').textContent = pl; const cy2 = narrowR ? capY - 26 : capY; place(cap, [cx, cy2, cw, cht]); env.plate = pl;
+      const rk = wideKey({ name: 'restKey', label: 'REST', icon: 'home', w: rw, h: 72, aria: 'Rest: go back to the title', onPress: () => env.go('title') }); place(rk, narrowR ? [w - rw - 14, cy2 - 80, rw, 72] : [cx + cw + 14, capY + 3, rw, 72]); el.append(rk);
     }
   };
   build(); env.say(ST[chapter].rest[0]); env.sounds.play('rest');
-  if (pause) { env.pauseSaid = true; pauseTimer = setTimeout(() => { if (dead) return; pauseShown = true; build(); env.sounds.play('pause'); env.say(TITLE.find((l) => l.id === 'pause')); }, 5200); }
+  if (pause) { pauseTimer = setTimeout(() => { if (dead) return; env.pauseSaid = true; pauseShown = true; build(); env.sounds.play('pause'); env.say(TITLE.find((l) => l.id === 'pause')); }, 5200); }
   return { el, resize: build, destroy() { dead = true; clearTimeout(pauseTimer); } };
 }

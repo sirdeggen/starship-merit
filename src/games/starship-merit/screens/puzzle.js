@@ -117,7 +117,7 @@ export function puzzleScreen(env, { id }) {
     pipPos = p; Object.assign(pipEl.style, { left: px(p.x - 36), top: px(p.y - 36), width: '72px', height: '72px', transition: env.reduced ? 'none' : 'left .7s cubic-bezier(.4,0,.2,1), top .7s cubic-bezier(.4,0,.2,1)' });
   }
   function clearPip() { pipEl.classList.remove('wiggle'); pipPos = null; if (L) positionPip(); pipEl.innerHTML = pip('idle'); if (bubble.style.display !== 'none') bubble.style.display = 'none'; }
-  function showBubble(who, text) { bubble.style.display = 'flex'; bubble.replaceChildren(h('span', { class: 'bb', html: bust(who, 'glad') })); place(bubble, [L.bust[0] - 6, L.bust[1] - 6, 124, 134]); void text; }
+  function showBubble(who, text) { bubble.style.display = 'flex'; bubble.replaceChildren(h('span', { class: 'bb', html: bust(who, 'glad') })); { const sm = L.bust[2] < 100; place(bubble, sm ? [L.bust[0] - 6, L.bust[1] - 6, 96, 96] : [L.bust[0] - 6, L.bust[1] - 6, 124, 134]); } void text; }
   function hintPress() {
     if (done || busy) return; touch(); rung = Math.min(3, rung + 1);
     const r = rung; const hv = view.hint(r) || {};
