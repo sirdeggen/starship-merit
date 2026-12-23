@@ -106,10 +106,10 @@ export function titleScreen(env) {
   }
   function tick() {
     if (dead || env.reduced || document.hidden) return;
-    spin += 0.0006; const c = artRef?.querySelector('canvas'); if (c) { const m = JSON.parse(c.dataset.sat); paintSaturn(m, m.s, m.dpr); }
+    spin += 0.003; const c = artRef?.querySelector('canvas'); if (c) { const m = JSON.parse(c.dataset.sat); paintSaturn(m, m.s, m.dpr); }
   }
   build();
   el.addEventListener('pointerdown', () => { if (!env.titleSung) { env.titleSung = true; env.sounds.play('title'); } }, { capture: true });
-  timer = setInterval(tick, 120);
+  timer = setInterval(tick, 600);
   return { el, name: 'title', resize: build, destroy() { dead = true; clearInterval(timer); } };
 }
