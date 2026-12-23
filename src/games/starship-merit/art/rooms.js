@@ -4,6 +4,9 @@ import { h as dom, px } from '../ui.js';
 import { spaceBackdrop } from './space.js';
 import { planetUrl, planetFrame } from './planets.js';
 import { figure, pip, isAdult, FIG_RATIO } from './figure.js';
+import { PUZ } from '../data.js';
+import { parse as parseDrift, push as pushDrift } from '../rules/drift.js';
+import { moonSvg } from './moon.js';
 
 const INK = '#0A1030';
 const LIGHT = {
@@ -15,6 +18,32 @@ const LIGHT = {
 };
 export const lightOf = (c) => LIGHT[c];
 let uid = 0;
+
+/** What she made, hung on the wall: her drift tracks in the airlock bay, her six Moon faces in the observatory. */
+function herWork(chapter, solved, w, h, land) {
+  if (!solved) return '';
+  if (chapter === 'red-dust') {
+    const ids = ['push-off', 'handrails', 'buddy-line'].filter((p) => solved[p]?.made?.pushes?.length); if (!ids.length) return '';
+    const px0 = land ? w * 0.6 : w * 0.08; const py0 = land ? h * 0.22 : h * 0.5; const pw = land ? w * 0.37 : w * 0.84; const ph = land ? h * 0.24 : h * 0.16; const cw = pw / 3;
+    let o = `<rect x="${px0}" y="${py0}" width="${pw}" height="${ph}" rx="14" fill="#0B1233" stroke="${INK}" stroke-width="4"/><rect x="${px0 + 5}" y="${py0 + 5}" width="${pw - 10}" height="${ph - 10}" rx="10" fill="none" stroke="#2FD3E6" stroke-opacity=".5" stroke-width="2"/>`;
+    ids.forEach((pid, k) => {
+      const P = PUZ[pid]; const g = parseDrift(P.rows.map((r) => r.replace(/[AL]/g, '.'))); const cs = Math.min((cw - 22) / g.w, (ph - 24) / g.h); const ox = px0 + k * cw + (cw - cs * g.w) / 2; const oy = py0 + (ph - cs * g.h) / 2;
+      const cell = (x, y) => [ox + (x + 0.5) * cs, oy + (y + 0.5) * cs]; let pos = P.walkers.map((q) => [...q]); const pts = [[pos[0]], [pos[1]]];
+      for (const m of solved[pid].made.pushes) { const nx = pushDrift(g, pos, Number(m[0]), m[1]); if (!nx) continue; pos = nx; pts[Number(m[0])].push(pos[Number(m[0])]); }
+      for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) { const [cx, cy] = cell(x, y); if (g.rows[y][x] === '#') o += `<circle cx="${cx}" cy="${cy}" r="${cs * 0.3}" fill="#8E7B76" stroke="${INK}" stroke-width="1.6"/>`; else if ('Hab'.includes(g.rows[y][x])) o += `<circle cx="${cx}" cy="${cy}" r="${cs * 0.34}" fill="#2FD3E6" stroke="#F4E9CE" stroke-width="2.4"/>`; }
+      pts.forEach((line, wi) => { if (line.length > 1) o += `<path d="M${line.map((q) => cell(...q).join(' ')).join(' L')}" fill="none" stroke="${wi === 0 ? '#FFA35C' : '#8CF3FF'}" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/><circle cx="${cell(...line[0])[0]}" cy="${cell(...line[0])[1]}" r="${cs * 0.16}" fill="${wi === 0 ? '#FFA35C' : '#8CF3FF'}"/>`; });
+    });
+    return o;
+  }
+  if (chapter === 'moonlight') {
+    const mus = solved['moon-faces']?.made?.mus; if (!mus || !mus.length) return '';
+    const px0 = land ? w * 0.7 : w * 0.1; const py0 = land ? h * 0.4 : h * 0.5; const n = Math.min(6, mus.length); const sp = land ? w * 0.045 : w * 0.12; const r = Math.min(20, sp * 0.45);
+    let o = `<rect x="${px0 - 10}" y="${py0 - r - 12}" width="${n * sp + 14}" height="${r * 2 + 24}" rx="12" fill="#0B1233" stroke="${INK}" stroke-width="4"/>`;
+    mus.slice(0, 6).forEach((mu, i) => { o += `<svg x="${px0 + i * sp - 4}" y="${py0 - r - 4}" width="${r * 2 + 8}" height="${r * 2 + 8}" viewBox="-26 -26 52 52">${moonSvg(22, mu).replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '')}</svg>`; });
+    return o;
+  }
+  return '';
+}
 
 /** What the window shows, per chapter: drawn into an SVG rect (x, y, w, hh). */
 function sky(chapter, x, y, w, hh, id, plain = false) {
@@ -99,7 +128,7 @@ const ITEMS = {
 /**
  * The scene. opts: { chapter, w, h, mode: 'lit' | 'night' | 'dust', done: Set of solved puzzle ids, flags: { drip, dew, ... }, dim: 0..1, who: { crew: state, audrey: state }, pip: state | false }
  */
-export function roomScene({ chapter, w, h, crewWho, bigWindow = false, plainSky = false, lift = 0, calm = false, mode = 'lit', done = new Set(), flags = {}, dim = 0, who = {}, pipState = false, dpr = 1, seed = 5 }) {
+export function roomScene({ chapter, w, h, crewWho, bigWindow = false, plainSky = false, solved = null, lift = 0, calm = false, mode = 'lit', done = new Set(), flags = {}, dim = 0, who = {}, pipState = false, dpr = 1, seed = 5 }) {
   const L = LIGHT[chapter]; const land = w > h; const id = `r${uid++}`; const night = mode === 'night'; const dust = mode === 'dust';
   const el = dom('div', { class: `room ${mode}`, style: { position: 'absolute', inset: 0, overflow: 'hidden' } });
   const bg = dom('div', { style: { position: 'absolute', inset: 0 } }); el.append(bg);
@@ -167,6 +196,7 @@ export function roomScene({ chapter, w, h, crewWho, bigWindow = false, plainSky 
     <rect x="0" y="0" width="${w}" height="${h * 0.075}" fill="url(#${id}c)" stroke="${INK}" stroke-width="4"/>${pipe(-10, h * 0.105, w + 10, h * 0.105, h * 0.012, '#F4E9CE')}${pipe(-10, h * 0.14, w + 10, h * 0.14, h * 0.008, '#FF6A1F')}
     ${Array.from({ length: Math.round(w / 170) }, (_, i) => `<path d="M${(i + 0.5) * 170} ${h * 0.15} V${floorY}" stroke="${INK}" stroke-width="3" opacity=".28"/>`).join('')}
     ${decor(chapter, w, h, floorY, land, id, L, night)}
+    ${!night && !dust && !calm ? herWork(chapter, solved, w, h, land) : ''}
     <g class="wainscot"><rect x="-4" y="${floorY - h * 0.095}" width="${w + 8}" height="${h * 0.095 + 2}" fill="url(#${id}c)" stroke="${INK}" stroke-width="4"/>${Array.from({ length: Math.round(w / 170) + 1 }, (_, i) => `<path d="M${i * 170} ${floorY - h * 0.095} V${floorY}" stroke="${INK}" stroke-width="2.5" opacity=".35"/>`).join('')}<path d="M0 ${floorY - h * 0.075} H${w}" stroke="#fff" stroke-width="3" opacity=".7"/><path d="M0 ${floorY - h * 0.02} H${w}" stroke="${L.fill}" stroke-width="3.5" opacity=".7"/></g>
     ${windowSvg(chapter, wx, wy, ww, wh, winR, id, plainSky)}
     ${bolts(wx, wy + wh + 30, ww, 9)}

@@ -160,7 +160,7 @@ export function puzzleScreen(env, { id }) {
   }
 
   function showCard(made, facts) {
-    if (dead) return; env.mode = 'discovery'; env.settled = false; ctx.sfx('card'); const log = story.log;
+    if (dead) return; el.classList.add('carding'); env.mode = 'discovery'; env.settled = false; ctx.sfx('card'); const log = story.log;
     const { w, h: hh } = env.size(); const land = w > hh; const cw = Math.min(land ? 600 : 640, w - 24); const ch = land ? 340 : 400;
     const card = h('div', { class: 'dcard', role: 'dialog', 'aria-label': 'Discovery', style: { width: px(cw), minHeight: px(ch) } });
     const pic = h('div', { class: 'dpic', html: puzzlePic(id, made, 150) });

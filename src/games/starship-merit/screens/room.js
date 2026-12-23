@@ -10,7 +10,7 @@ export function roomScreen(env, { chapter }) {
   const el = h('div', { class: 'screen visit' }); let picked = null; let cycle = {};
   const build = () => {
     const { w, h: hh, inset } = env.size(); el.replaceChildren(); const land = w > hh;
-    const room = roomScene({ chapter, w, h: hh, mode: 'lit', done: new Set(Object.keys(env.S.solved)), flags: { twoDim: env.S.solved['two-lamps']?.made?.dim, bowOn: Boolean(env.S.rounds.rings) }, who: { audrey: 'idle', crew: 'idle' }, pipState: 'idle', dpr: env.dpr, seed: 6 });
+    const room = roomScene({ chapter, w, h: hh, mode: 'lit', solved: env.S.solved, done: new Set(Object.keys(env.S.solved)), flags: { twoDim: env.S.solved['two-lamps']?.made?.dim, bowOn: Boolean(env.S.rounds.rings) }, who: { audrey: 'idle', crew: 'idle' }, pipState: 'idle', dpr: env.dpr, seed: 6 });
     el.append(room.el, bezel());
     for (const [name, sp] of Object.entries(room.spots)) {
       const ids = OBJ[name]; if (!ids) continue; const done = ids.filter((p) => env.S.solved[p]); if (!done.length) continue;
