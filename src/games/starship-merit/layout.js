@@ -32,3 +32,41 @@ export function consoleLayout(w, h, { lines = 2, needH = 0, inset = { top: 0, ri
   return out;
 }
 export const rectsOverlap = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
+
+// ---- A phone on its side (landscape, 420 px high or less): rails instead of rows, so the board keeps the height.
+export const COMPACT_MAX_H = 420;
+export const isCompact = (w, h) => w > h && h <= COMPACT_MAX_H;
+export const CKW = 72; export const CKH = 60; export const CGAP = 7; // compact key: 72 wide, 60 high, its label inside the cap
+export const CPLATE_LH = 26; export const CPLATE_MIN = 62; export const CFONT = 24; export const CEDGE = 9;
+export const cplateH = (lines) => Math.max(CPLATE_MIN, lines * CPLATE_LH + 10);
+const NOINSET = { top: 0, right: 0, bottom: 0, left: 0 };
+/**
+ * The compact puzzle console. The left rail holds Home, Sound and Log, then the crew bust and Audrey; the words run along the top; the right rail
+ * holds the puzzle keys (Hint, Undo, Again and, if the puzzle has one, the primary key); the board is the whole middle.
+ */
+export function compactLayout(w, h, { lines = 2, primary = true, inset = NOINSET } = {}) {
+  const L = EDGE + (inset.left || 0); const R = w - EDGE - (inset.right || 0); const T = CEDGE + (inset.top || 0); const B = h - CEDGE - (inset.bottom || 0);
+  const railL = L + 12; const railR = R - 12 - CKW; const P = cplateH(lines);
+  const out = { compact: true, P }; const colW = CKW;
+  const gapL = CGAP; const leftKeys = ['home', 'sound', 'log'];
+  out.keys = {}; leftKeys.forEach((k, i) => { out.keys[k] = [railL, T + i * (CKH + gapL), CKW, CKH]; });
+  const keysBottom = T + 3 * CKH + 2 * gapL;
+  const x0 = railL + colW + 6; // plate and board start here
+  out.plate = [x0, T, R - x0, P];
+  const names = primary ? ['pip', 'undo', 'again', 'primary'] : ['pip', 'undo', 'again'];
+  const top = T + P + 6; const avail = B - top; const gap = Math.max(3, Math.min(CGAP, (avail - names.length * CKH) / (names.length - 1)));
+  names.forEach((k, i) => { out.keys[k] = [railR, top + i * (CKH + gap), CKW, CKH]; });
+  out.board = [x0, T + P + 4, railR - 6 - x0, B - (T + P + 4)];
+  const room = B - (keysBottom + 6); const ah = Math.min(Math.ceil(0.25 * h) + 6, Math.max(0, room - 52)); const bs = Math.max(0, Math.min(64, room - ah - 4));
+  out.bust = [railL + (colW - bs) / 2, keysBottom + 6, bs, bs];
+  out.audrey = [railL + (colW - ah * 0.556) / 2, B - ah, ah * 0.556, ah];
+  out.crew = [railL, keysBottom + 6, colW, room];
+  out.charsPerLine = Math.floor(out.plate[2] / 12.5);
+  return out;
+}
+
+/** The console for a screen with one primary key (Next, Sign): the compact rail on a phone on its side, the usual console elsewhere. L.fontSize is the plate's type size. */
+export function screenLayout(w, h, { lines = 2, needH = 0, inset = NOINSET } = {}) {
+  if (isCompact(w, h)) { const L = compactLayout(w, h, { lines, primary: false, inset }); L.keys.primary = L.keys.pip; L.fontSize = CFONT; L.mark = 56; return L; }
+  const L = consoleLayout(w, h, { lines, needH, inset }); L.fontSize = 26; L.mark = 60; return L;
+}

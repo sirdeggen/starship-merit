@@ -24,15 +24,15 @@ export function createView(ctx) {
   let placed = []; let sw = {}; let selected = null; const trayRot = { S: 0, C: 0, T: 0 };
   for (const p of board.parts) if (p.t === 'switch') sw[p.id] = false;
   const undoStack = []; let solvedMade = null; let W = 0; let H = 0; let geo = null; let hintRing = null; let drag = null; let ghost = null;
-  let targets = null; // tidy solving layouts, found once
+  let compactFlag = false; let targets = null; // tidy solving layouts, found once
   const stay = (fn) => { undoStack.push({ placed: placed.map((t) => ({ ...t })), sw: { ...sw } }); if (undoStack.length > 60) undoStack.shift(); fn(); };
   const at = (c, r) => placed.find((t) => t.c === c && t.r === r);
   const partAt = (c, r) => board.parts.find((p) => p.c === c && p.r === r);
   const left = (type) => board.tray[type] - placed.filter((t) => t.type === type).length;
 
-  function layout(w, hh, portrait) {
-    W = w; H = hh; const land = !portrait; const m = 14; const trayW = land ? 132 : 0; const trayH = land ? 0 : w < 520 ? 104 : 118;
-    const gw = w - trayW - m * 2; const gh = hh - trayH - m * 2; const cs = Math.max(40, Math.min(128, Math.floor(Math.min(gw / board.w, gh / board.h))));
+  function layout(w, hh, portrait, compact) {
+    W = w; H = hh; const land = !portrait; const m = compact ? 12 : 14; const trayW = land ? (compact ? 94 : 132) : 0; compactFlag = Boolean(compact); const trayH = land ? 0 : w < 520 ? 104 : 118;
+    const gw = w - trayW - m * 2; const gh = hh - trayH - m * 2; const cs = Math.max(compact ? 28 : 40, Math.min(128, Math.floor(Math.min(gw / board.w, gh / board.h))));
     const ox = m + (gw - cs * board.w) / 2; const oy = m + (gh - cs * board.h) / 2;
     const tray = land ? [w - trayW - 2, m, trayW, hh - m * 2] : [m, hh - trayH - 2, w - m * 2, trayH];
     geo = { cs, ox, oy, tray, land };
@@ -55,7 +55,7 @@ export function createView(ctx) {
     for (let r = 0; r < board.h; r++) for (let c = 0; c < board.w; c++) {
       const x = ox + c * cs; const y = oy + r * cs; const empty = !at(c, r) && !partAt(c, r);
       const cellEl = S('g', { 'data-rect': `cell:${c},${r}`, class: 'wcell', tabindex: 0, role: 'button', 'aria-label': empty ? `Empty square, column ${c + 1}, row ${r + 1}` : at(c, r) ? `${NAMES[at(c, r).type]} tile, column ${c + 1}, row ${r + 1}, press to turn` : `${partAt(c, r).t}, column ${c + 1}, row ${r + 1}` });
-      cellEl.append(S('rect', { x: x + 3, y: y + 3, width: cs - 6, height: cs - 6, rx: 8, fill: empty ? '#101C45' : '#0F1A3E', stroke: '#2B3C7A', 'stroke-opacity': empty ? '.6' : '.2', 'stroke-width': 1.5 }));
+      cellEl.append(S('rect', { x, y, width: cs, height: cs, fill: 'transparent' }), S('rect', { x: x + 3, y: y + 3, width: cs - 6, height: cs - 6, rx: 8, fill: empty ? '#101C45' : '#0F1A3E', stroke: '#2B3C7A', 'stroke-opacity': empty ? '.6' : '.2', 'stroke-width': 1.5 }));
       if (empty && selected) cellEl.append(S('rect', { x: x + 6, y: y + 6, width: cs - 12, height: cs - 12, rx: 8, fill: 'none', stroke: '#8CF3FF', 'stroke-opacity': '.55', 'stroke-width': 2, 'stroke-dasharray': '6 8' }));
       svg.append(cellEl);
     }
@@ -92,7 +92,7 @@ export function createView(ctx) {
         const a = horiz ? (closed ? 0 : -38) : (closed ? 90 : 52);
         g.append(S('circle', { cx: horiz ? -W2 * 0.32 : 0, cy: horiz ? 0 : -W2 * 0.32, r: 5, fill: INK }), S('circle', { cx: horiz ? W2 * 0.32 : 0, cy: horiz ? 0 : W2 * 0.32, r: 5, fill: INK }),
           S('g', { transform: `translate(${horiz ? -W2 * 0.32 : 0} ${horiz ? 0 : -W2 * 0.32}) rotate(${horiz ? a : a - 90})`, class: 'lever' }, S('rect', { x: -2, y: -4, width: horiz ? W2 * 0.7 : W2 * 0.7, height: 8, rx: 4, fill: closed ? '#FF6A1F' : '#C9460A', stroke: INK, 'stroke-width': 2.4 })));
-        g.setAttribute('data-rect', `switch:${p.id}`); g.setAttribute('role', 'button'); g.setAttribute('tabindex', 0); g.setAttribute('aria-label', `Switch, ${closed ? 'closed' : 'open'}`); g.classList.add('wsw');
+        g.prepend(S('rect', { x: -cs / 2, y: -cs / 2, width: cs, height: cs, fill: 'transparent' })); g.setAttribute('data-rect', `switch:${p.id}`); g.setAttribute('role', 'button'); g.setAttribute('tabindex', 0); g.setAttribute('aria-label', `Switch, ${closed ? 'closed' : 'open'}`); g.classList.add('wsw');
       } else if (p.t === 'battery') {
         const plus = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] }[p.plus]; const len = cs * 0.34;
         const bw = cs * 0.52; const bh = cs * 0.6;
@@ -123,7 +123,7 @@ export function createView(ctx) {
     trayEl.replaceChildren(); const [x, y, w, hh] = geo.tray; Object.assign(trayEl.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${hh}px`, flexDirection: geo.land ? 'column' : 'row' });
     for (const type of ['S', 'C', 'T']) {
       if (!board.tray[type]) continue;
-      const n = left(type); const sz = geo.land ? 92 : 92;
+      const n = left(type); const sz = compactFlag ? Math.max(60, Math.min(72, Math.floor((hh - 16 - 2 * 10 - 6) / 3))) : 92;
       const b = h('button', { type: 'button', class: `bin${selected === type ? ' sel' : ''}${n ? '' : ' empty'}`, 'data-rect': `tray:${type}`, 'aria-label': `${NAMES[type]} tile, ${n} left${selected === type ? ', selected, press again to turn' : ''}`, style: { width: `${sz}px`, height: `${sz}px` } });
       const g = S('svg', { viewBox: '-50 -50 100 100', width: sz - 18, height: sz - 18 }); g.append(S('g', { transform: 'scale(1)' }, tileShape(type, trayRot[type], 100)));
       b.append(g, h('span', { class: 'badge' }, String(n)));
@@ -279,5 +279,5 @@ export function createView(ctx) {
   function undo() { const s = undoStack.pop(); if (!s) return; placed = s.placed; sw = s.sw; hintRing = null; ctx.sfx('back'); ctx.moveMade(); draw(); note(); save(); }
   function restart() { if (!placed.length && !Object.values(sw).some(Boolean)) return; stay(() => { placed = []; for (const k of Object.keys(sw)) sw[k] = false; }); hintRing = null; selected = null; draw(); note(); save(); }
   const counted = () => placed.length;
-  return { el, resize(r) { layout(r.w, r.h, r.portrait); draw(); }, restore, state, undo, restart, nextStep, hint, demo, testPlan, counted, destroy() { ghost?.remove(); }, needH: (portrait) => (portrait ? board.h * 64 + 118 + 40 : board.h * 64 + 40) };
+  return { el, resize(r) { layout(r.w, r.h, r.portrait, r.compact); draw(); }, restore, state, undo, restart, nextStep, hint, demo, testPlan, counted, destroy() { ghost?.remove(); }, needH: (portrait) => (portrait ? board.h * 64 + 118 + 40 : board.h * 64 + 40) };
 }

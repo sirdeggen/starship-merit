@@ -9,6 +9,7 @@ import { icon } from './icons.js';
 import { SCREENS } from './screens/index.js';
 import { installTestHook } from './testhook.js';
 import { flow } from './flow.js';
+import { isCompact } from './layout.js';
 
 export function mount(root, { audio, onHome }) {
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -40,6 +41,8 @@ export function mount(root, { audio, onHome }) {
   async function open() { if (env.reduced) { await anim(150, (t) => { iris.style.opacity = String(1 - t); }); iris.style.display = 'none'; iris.style.opacity = '1'; return; } await anim(380, (t) => draw(maxR() * ease(t))); draw(9999); }
 
   let observer;
+  const syncShape = () => { const { w, h: hh } = env.size(); stage.classList.toggle('compact', isCompact(w, hh)); };
+  syncShape();
   env.go = async (name, props = {}, { instant = false } = {}) => {
     const mine = ++env.nav; env.settled = false; env.hush();
     if (env.screen && !instant) await close();
@@ -56,7 +59,7 @@ export function mount(root, { audio, onHome }) {
     setTimeout(() => { if (mine === env.nav) env.settled = true; }, instant && old ? 30 : 430);
   };
   stage.addEventListener('pointerdown', () => { env.busyUntil = performance.now() + 380; env.sounds.unlock?.(); if (!env.bedOn && env.S.settings.sound && !document.hidden) { env.bedOn = true; env.sounds.bed(true); } }, { capture: true, passive: true });
-  observer = new ResizeObserver(() => { env.screen?.resize?.(); });
+  observer = new ResizeObserver(() => { syncShape(); env.screen?.resize?.(); });
   observer.observe(stage);
   const onVis = () => { stage.classList.toggle('hidden', document.hidden); if (document.hidden) { env.flush(); env.sounds.bed(false); env.bedOn = false; } };
   document.addEventListener('visibilitychange', onVis); window.addEventListener('pagehide', env.flush);

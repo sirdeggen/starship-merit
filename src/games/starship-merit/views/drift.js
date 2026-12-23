@@ -16,7 +16,7 @@ export function createView(ctx) {
   const cell = (x, y) => [ox + (x + 0.5) * cs, oy + (y + 0.5) * cs];
   const who = (i) => (i === 0 ? 'Audrey' : 'Luke');
 
-  function layout(w, hh) { W = w; H = hh; cs = Math.max(40, Math.min(112, Math.floor(Math.min((w - 48) / g.w, (hh - 48) / g.h)))); ox = (w - cs * g.w) / 2; oy = (hh - cs * g.h) / 2; draw(); }
+  function layout(w, hh, compact) { W = w; H = hh; const pad = compact ? 8 : 48; cs = Math.max(compact ? 30 : 40, Math.min(112, Math.floor(Math.min((w - pad) / g.w, (hh - pad) / g.h)))); ox = (w - cs * g.w) / 2; oy = (hh - cs * g.h) / 2; draw(); }
   const S = (t, a = {}, ...k) => { const e = document.createElementNS(NS, t); for (const [n, v] of Object.entries(a)) if (v != null) e.setAttribute(n, v); for (const c of k.flat()) if (c) e.append(c); return e; };
   function draw(live) {
     svg.replaceChildren(); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
@@ -29,7 +29,7 @@ export function createView(ctx) {
       if ('Hab'.includes(ch)) svg.append(S('g', { transform: `translate(${cx} ${cy})` }, S('circle', { r: r * 1.2, fill: 'url(#dglow)', opacity: 0.8 }), S('circle', { r: r * 1.05, fill: '#F4E9CE', stroke: INK, 'stroke-width': 3 }), S('circle', { r: r * 0.78, fill: '#2FD3E6', stroke: INK, 'stroke-width': 3 }), S('circle', { r: r * 0.5, fill: '#B8F8FF', opacity: 0.55 }), S('path', { d: `M${-r * 0.3} ${r * 0.15} L0 ${-r * 0.2} L${r * 0.3} ${r * 0.15}`, fill: 'none', stroke: '#FF6A1F', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }), ch !== 'H' ? S('text', { y: r * 0.66, 'text-anchor': 'middle', 'font-family': 'Orbitron, sans-serif', 'font-weight': 700, 'font-size': r * 0.5, fill: INK }, ch) : null));
     }
     pos.forEach((p, i) => { const q = live && live.i === i ? live.p : cell(p[0], p[1]); const s = cs * 0.92; const wg = S('g', { transform: `translate(${q[0]} ${q[1]})`, 'data-rect': `walker:${i}`, class: 'walker', role: 'button', tabindex: 0, 'aria-label': `${who(i)}${sel === i ? ', selected' : ''}. Drag to push.` });
-      wg.append(S('ellipse', { cx: 0, cy: s * 0.46, rx: s * 0.36, ry: s * 0.09, fill: 'rgba(0,0,0,.4)' }), suitSvg(i, s));
+      wg.append(S('circle', { r: cs * 0.5, fill: 'transparent' }), S('ellipse', { cx: 0, cy: s * 0.46, rx: s * 0.36, ry: s * 0.09, fill: 'rgba(0,0,0,.4)' }), suitSvg(i, s));
       if (sel === i) wg.append(S('circle', { r: s * 0.6, fill: 'none', stroke: '#FFC93C', 'stroke-width': 4, 'stroke-dasharray': '8 8' }));
       if (hintOn && hintOn.w === i) wg.append(S('circle', { r: s * 0.66, fill: 'none', stroke: '#FF6A1F', 'stroke-width': 5, class: 'ringpulse' }));
       svg.append(wg); });
@@ -100,7 +100,7 @@ export function createView(ctx) {
   }
   const state = () => ({ pos: pos.map((p) => [...p]), stack: [...stack] });
   function restore(s) { if (!s) return; pos = s.pos.map((p) => [...p]); stack = [...s.stack]; draw(); }
-  return { el, resize: (r) => layout(r.w, r.h), restore, state, hint, testPlan, nextStep, counted: () => stack.length, roundIndex: () => 0,
+  return { el, resize: (r) => layout(r.w, r.h, r.compact), restore, state, hint, testPlan, nextStep, counted: () => stack.length, roundIndex: () => 0,
     undo() { if (anim) return; if (!stack.length && stash) { stack = stash; stash = null; } else if (!stack.length) return; else stack.pop(); let p = P.walkers.map((q) => [...q]); for (const s of stack) { const n = push(g, p, Number(s[0]), s[1]); if (n) p = n; } pos = p; trails[0] = []; trails[1] = []; ctx.sfx('back'); sel = null; draw(); ctx.save(state()); },
     restart() { if (stack.length) stash = stack; pos = P.walkers.map((q) => [...q]); stack = []; trails[0] = []; trails[1] = []; sel = null; hintOn = null; draw(); ctx.save(state()); }, needH: (p) => (p ? g.h * 64 + 40 : g.h * 64 + 40), destroy() { window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onCancel); void goalsOf; } };
 }

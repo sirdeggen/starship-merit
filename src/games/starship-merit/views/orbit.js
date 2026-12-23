@@ -30,8 +30,16 @@ export function createView(ctx) {
   const consoleEl = h('div', { class: 'oconsole' }, gA, h('span', { class: 'osep' }), gP); el.append(consoleEl); void pval;
   [kL, kR, kD, kU].forEach((k) => { k.style.position = 'relative'; k.style.marginBottom = '26px'; });
 
-  function layout(w, hh, safeRect) {
-    W = w; H = hh; safe = safeRect || [0, 0, w, hh]; const [sx, sy, sw, sh] = safe; narrow = sw < 520;
+  function layout(w, hh, safeRect, compact) {
+    W = w; H = hh; safe = safeRect || [0, 0, w, hh]; const [sx, sy, sw, sh] = safe; narrow = sw < 520 && !compact;
+    consoleEl.classList.toggle('side', Boolean(compact)); [kL, kR, kD, kU].forEach((k) => { k.style.marginBottom = compact ? '0' : '26px'; });
+    if (compact) { // a phone on its side: the angle keys stand at the left edge, the power keys at the right, the sky is between
+      const gh = 2 * 60 + 54 + 12; const top = sy + (sh - gh) / 2;
+      Object.assign(consoleEl.style, { left: px(sx), top: px(sy), width: px(sw), height: px(sh) });
+      Object.assign(gA.style, { left: '2px', top: px(top - sy) }); Object.assign(gP.style, { left: px(sw - 74), top: px(top - sy) });
+      const size = Math.max(150, Math.min(sw - 168, sh - 46)); sc = size / span; ox = sx + sw / 2; oy = sy + 4 + size / 2; // the probe is 108 px long: keep room under the pad
+      draw(); return;
+    }
     const cw = narrow ? Math.min(sw - 8, 330) : Math.min(sw - 8, 530); const chh = narrow ? 164 : 114;
     Object.assign(consoleEl.style, { left: px(w > hh && !narrow ? sx + sw - cw - 4 : sx + (sw - cw) / 2), top: px(sy + sh - chh), width: px(cw), height: px(chh) }); consoleEl.classList.toggle('narrow', narrow);
     const size = Math.max(160, Math.min(sw, sh - chh - 6)); sc = size / span; ox = sx + sw / 2; oy = sy + (sh - chh - 6) / 2;
@@ -137,7 +145,7 @@ export function createView(ctx) {
   }
   const state = () => ({ angle, notch, tries });
   function restore(s) { if (!s) return; angle = s.angle; notch = s.notch || notch; tries = s.tries || 0; draw(); }
-  const api = { el, resize: (r) => layout(r.w, r.h, r.safe), restore, state, hint, testPlan, nextStep: nearest, counted: () => tries, roundIndex: () => 0, fullBleed: true,
+  const api = { el, resize: (r) => layout(r.w, r.h, r.safe, r.compact), restore, state, hint, testPlan, nextStep: nearest, counted: () => tries, roundIndex: () => 0, fullBleed: true,
     undo() { if (flying) return; trail = []; ghosts = []; passed = new Set(); ctx.sfx('back'); draw(); }, restart() { trail = []; ghosts = []; passed = new Set(); angle = START.angle; notch = START.notch; draw(); ctx.save(state()); }, needH: () => 470 };
   api.primary = { label: 'LAUNCH', icon: 'launch', aria: 'Launch', onPress: () => launch() };
   return api;

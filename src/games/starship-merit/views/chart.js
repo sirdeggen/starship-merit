@@ -20,7 +20,11 @@ export function createView(ctx) {
   const given = mode === 'probe' ? P.pings.map((q) => ({ at: cellOf(q.at), d: q.d, given: true })) : [];
   const px0 = (c) => ox + c * cs; const py0 = (r) => oy + (g.h - 1 - r) * cs; const ctr = (c, r) => [px0(c) + cs / 2, py0(r) + cs / 2];
 
-  function layout(w, hh) { W = w; H = hh; cs = Math.max(36, Math.min(128, Math.floor(Math.min((w - 96) / g.w, (hh - 84) / g.h)))); ox = (w - (cs * g.w + 88)) / 2 + 70; oy = (hh - cs * g.h - 62) / 2 + 18; draw(); }
+  function layout(w, hh, compact) {
+    W = w; H = hh; const padX = compact ? 64 : 96; const padY = compact ? 52 : 84; cs = Math.max(compact ? 24 : 36, Math.min(128, Math.floor(Math.min((w - padX) / g.w, (hh - padY) / g.h))));
+    if (compact) { ox = (w - (cs * g.w + 60)) / 2 + 56; oy = (hh - cs * g.h - 50) / 2 + 3; } else { ox = (w - (cs * g.w + 88)) / 2 + 70; oy = (hh - cs * g.h - 62) / 2 + 18; }
+    draw();
+  }
 
   function rock(cx, cy, r) { const pts = [[-0.9, -0.2], [-0.5, -0.85], [0.3, -0.9], [0.9, -0.3], [0.8, 0.5], [0.1, 0.9], [-0.7, 0.6]].map(([a, b]) => `${(cx + a * r).toFixed(1)},${(cy + b * r).toFixed(1)}`); return S('g', { class: flash?.rock && flash.rock[0] === 0 ? '' : '' }, S('polygon', { points: pts.join(' '), fill: '#5A4A78', stroke: INK, 'stroke-width': 3, 'stroke-linejoin': 'round' }), S('polygon', { points: `${pts[0]} ${pts[1]} ${pts[2]} ${cx},${cy}`, fill: '#8C7AB0', opacity: 0.7 })); }
   const buoy = (cx, cy, r) => S('g', {}, S('circle', { cx, cy, r, fill: '#FF6A1F', stroke: INK, 'stroke-width': 3 }), S('circle', { cx: cx - r * 0.3, cy: cy - r * 0.3, r: r * 0.28, fill: '#fff', opacity: 0.8 }), S('path', { d: `M${cx} ${cy - r} V${cy - r * 1.6}`, stroke: INK, 'stroke-width': 3 }), S('circle', { cx, cy: cy - r * 1.7, r: r * 0.2, fill: '#FFC93C', stroke: INK, 'stroke-width': 2 }));
@@ -36,7 +40,7 @@ export function createView(ctx) {
       const lab = label(c, r); let tint = null; const all = [...given, ...(pings || [])];
       all.forEach((p, i) => { if (taxi(p.at, [c, r]) === p.d) tint = tint ? '#FFFFFF' : (p.given ? '#2FD3E6' : '#FFC93C'); });
       const q = S('g', { 'data-rect': `sq:${lab}`, class: 'csq', role: 'button', tabindex: 0, 'aria-label': `Square ${lab}` });
-      q.append(S('rect', { x: px0(c) + 1.5, y: py0(r) + 1.5, width: cs - 3, height: cs - 3, rx: 6, fill: tint || 'transparent', 'fill-opacity': tint ? 0.4 : 0, stroke: tint || 'transparent', 'stroke-opacity': 0.9, 'stroke-width': 2 }));
+      q.append(S('rect', { x: px0(c), y: py0(r), width: cs, height: cs, fill: 'transparent' }), S('rect', { x: px0(c) + 1.5, y: py0(r) + 1.5, width: cs - 3, height: cs - 3, rx: 6, fill: tint || 'transparent', 'fill-opacity': tint ? 0.4 : 0, stroke: tint || 'transparent', 'stroke-opacity': 0.9, 'stroke-width': 2 }));
       if (selected && selected[0] === c && selected[1] === r) q.append(S('rect', { x: px0(c) + 5, y: py0(r) + 5, width: cs - 10, height: cs - 10, rx: 8, fill: 'none', stroke: '#FF6A1F', 'stroke-width': 4 }));
       if (flash && flash.sq === lab) q.append(S('rect', { x: px0(c) + 3, y: py0(r) + 3, width: cs - 6, height: cs - 6, rx: 8, fill: '#FFC93C', 'fill-opacity': 0.35, stroke: '#FFC93C', 'stroke-width': 4, class: 'pulse' }), S('text', { x: px0(c) + cs / 2, y: py0(r) + cs / 2 + 9, 'text-anchor': 'middle', 'font-family': 'Orbitron, sans-serif', 'font-weight': 700, 'font-size': cs * 0.3, fill: '#FFE9A8' }, lab));
       if (hintSq === lab) q.append(S('rect', { x: px0(c) + 2, y: py0(r) + 2, width: cs - 4, height: cs - 4, rx: 8, fill: 'none', stroke: '#FF6A1F', 'stroke-width': 5, class: 'ringpulse' }));
@@ -120,7 +124,7 @@ export function createView(ctx) {
   function restore(s) {
     if (!s) return; if (mode === 'plot') { placed = s.placed || []; round = placed.length; ctx.setRound(round); } else if (mode === 'route') { at = s.at ? cellOf(s.at) : at; legs = s.legs || []; got = new Set(s.got || []); } else { pings = (s.pings || []).map(([a, d]) => ({ at: cellOf(a), d })); selected = pings.length ? pings.at(-1).at : null; } draw();
   }
-  const api = { el, resize: (r) => layout(r.w, r.h), restore, state, hint, testPlan, nextStep: nextStepSq, counted: () => (mode === 'plot' ? placed.length : mode === 'route' ? legs.length : pings.length), roundIndex: () => round,
+  const api = { el, resize: (r) => layout(r.w, r.h, r.compact), restore, state, hint, testPlan, nextStep: nextStepSq, counted: () => (mode === 'plot' ? placed.length : mode === 'route' ? legs.length : pings.length), roundIndex: () => round,
     undo() { const u = undo.pop(); if (!u || busy) return; placed = u.placed; at = u.at; legs = u.legs; got = u.got; round = u.round; pings = u.pings; selected = u.selected; if (mode === 'plot') ctx.setRound(round); ctx.sfx('back'); draw(); save(); },
     restart() { if (!placed.length && !legs.length && !got.size && !(pings && pings.length) && round === 0) return; snap(); placed = []; round = 0; at = mode === 'route' ? [...g.start] : null; legs = []; got = new Set(); pings = mode === 'probe' ? [] : null; selected = null; found = false; if (mode === 'plot') ctx.setRound(0); draw(); save(); },
     needH: (p) => (p ? g.h * cs0(g) + 80 : g.h * 64 + 80) };
