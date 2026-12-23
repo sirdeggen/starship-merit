@@ -17,11 +17,13 @@ export const roomFlags = (cid, done) => ({ drip: cid === 'deck-four' && !done.ha
 
 /** The three tab lamps on the wall, each a 72 px lens with its name on a plate. */
 export function tabLamps(el, room, spots, tabs, checked, onTap) {
-  for (const t of tabs) {
-    const sp = spots[`tab:${t.id}`]; if (!sp) continue; const on = checked.has(t.id);
-    const k = h('button', { type: 'button', class: `tablamp${on ? ' on' : ''}`, 'data-rect': `tab:${t.id}`, 'aria-label': `${t.name}${on ? ', checked' : ', not checked yet'}`, style: { left: px(sp[0] + sp[2] / 2 - 40), top: px(Math.max(120, sp[1] + sp[3] / 2 - 40)) } }, h('span', { class: 'tlens', html: on ? icon('check', 36) : '' }), h('span', { class: 'tname' }, t.name));
+  tabs.forEach((t, i) => {
+    const sp = spots[`tab:${t.id}`]; if (!sp) return; const on = checked.has(t.id);
+    const bw = Math.max(sp[2] + 20, 84); const bh = Math.max(sp[3] + 20, 84); const cx = sp[0] + sp[2] / 2; const cy = Math.max(200, sp[1] + sp[3] / 2);
+    const k = h('button', { type: 'button', class: `tablamp${on ? ' on' : ''}`, 'data-rect': `tab:${t.id}`, 'aria-label': `${t.name}${on ? ', checked' : ', not checked yet'}`, style: { left: px(cx - bw / 2), top: px(cy - bh / 2), width: px(bw), height: px(bh) } },
+      h('span', { class: 'tbadge', html: on ? icon('check', 26) : '' }), h('span', { class: 'tname', style: { top: px(bh + 4 + (i % 2) * 24) } }, t.name));
     k.addEventListener('pointerdown', (e) => { e.preventDefault(); onTap(t); }); el.append(k);
-  }
+  });
 }
 
 export function roundScreen(env, { chapter }) {
@@ -34,8 +36,9 @@ export function roundScreen(env, { chapter }) {
 
   function build() {
     const { w, h: hh, inset } = env.size(); el.replaceChildren(); overlay = null;
-    const first = consoleLayout(w, hh, { lines: 2, needH: 0, inset }); L = consoleLayout(w, hh, { lines: Math.max(1, Math.ceil(((M.plate26[ROUND_CARDS.checking] || 280) * 1.03 + 130) / (first.plate[2] - 130))), needH: 440, inset });
-    const done = new Set([...checked]); const room = roomScene({ chapter, w, h: hh, mode: 'night', done: new Set(Object.keys(env.S.solved)), flags: roomFlags(chapter, done), dpr: env.dpr, seed: 9, who: { audrey: 'idle' }, pipState: 'sleepy' });
+    const first = consoleLayout(w, hh, { lines: 2, needH: 0, inset }); const strs = [textOf(ROUND_CARDS.checking), ...tabs.flatMap((t) => [t.ok, t.found, t.fixed].filter(Boolean).map((x) => textOf(x))), textOf({ text: story.mend.say })]; const availW = first.plate[2] - 40 - 44 - (w < 520 ? 0 : 96);
+    L = consoleLayout(w, hh, { lines: Math.max(2, ...strs.map((t) => Math.ceil(((M.plate26[t] ?? t.length * 13) * 1.05) / availW))), needH: 440, inset });
+    const done = new Set([...checked]); const room = roomScene({ chapter, w, h: hh, mode: 'night', done: new Set(Object.keys(env.S.solved)), flags: roomFlags(chapter, done), dpr: env.dpr, seed: 9, who: w < 520 ? {} : { audrey: 'idle' }, pipState: 'sleepy' });
     el.append(room.el); tabLamps(el, room, room.spots, tabs, checked, onTab);
     const plate = h('div', { class: 'plate', role: 'status', 'aria-live': 'polite' }); const mark = h('button', { type: 'button', class: 'pmark', 'aria-label': 'Hear this line again', 'data-rect': 'plate', onpointerdown: (e) => { e.preventDefault(); env.say(plateLine); } }, h('span', { html: icon('hear', 30) }));
     plateText = h('span', { class: 'ptext' }); const lamps = h('span', { class: 'rlamps' }, ...tabs.map((t) => h('i', { class: checked.has(t.id) ? 'on' : '' })));

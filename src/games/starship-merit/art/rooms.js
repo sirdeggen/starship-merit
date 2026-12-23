@@ -114,7 +114,8 @@ export function roomScene({ chapter, w, h, crewWho, bigWindow = false, lift = 0,
   const win = bigWindow ? WIN.rings : WIN[chapter]; const winR = chapter === 'moonlight' && !bigWindow ? (win[2] / 2) : chapter === 'red-dust' && !bigWindow ? win[2] / 2 : 26;
   const floorY = land ? h * 0.76 : h * 0.72; const bandY = floorY - 4; const u = Math.min(w, h) * (land ? 0.1 : 0.095);
   const spots = {}; let items = '';
-  const put = (kind, x, y, o = {}, name = null, sc = 1) => { const [svg, box] = ITEMS[kind](u * sc, o); items += `<ellipse cx="${x}" cy="${y + 4}" rx="${box[2] * 0.5}" ry="${u * 0.14}" fill="rgba(0,0,0,.35)"/><g transform="translate(${x} ${y})" class="item item-${kind}">${svg}</g>`; if (name) spots[name] = [x + box[0], y + box[1], box[2], box[3]]; };
+  const slotX = night ? (land ? [0.3, 0.56, 0.82] : [0.2, 0.5, 0.8]) : null; let slotI = 0;
+  const put = (kind, x, y, o = {}, name = null, sc = 1) => { if (slotX && name && name.startsWith('tab:')) x = w * slotX[slotI++ % 3]; const [svg, box] = ITEMS[kind](u * sc, o); items += `<ellipse cx="${x}" cy="${y + 4}" rx="${box[2] * 0.5}" ry="${u * 0.14}" fill="rgba(0,0,0,.35)"/><g transform="translate(${x} ${y})" class="item item-${kind}">${svg}</g>`; if (name) spots[name] = [x + box[0], y + box[1], box[2], box[3]]; };
   const R = (a, b) => [w * a, h * b];
   // composition per room: where the furniture stands
   const P = (la, lb, pa, pb) => (land ? R(la, lb) : R(pa, pb));
@@ -175,7 +176,7 @@ export function roomScene({ chapter, w, h, crewWho, bigWindow = false, lift = 0,
   el.append(dom('div', { style: { position: 'absolute', inset: 0 }, html: svg }));
   // key light spilling in from the window
   el.append(dom('div', { style: { position: 'absolute', inset: 0, background: `radial-gradient(ellipse at ${land ? 30 : 50}% 38%, ${L.key}${night ? '22' : '40'} 0%, transparent 62%)`, mixBlendMode: 'screen', pointerEvents: 'none' } }));
-  if (night) for (const k of Object.keys(spots).filter((k) => k.startsWith('tab:'))) { const [x, y, bw, bh] = spots[k]; el.append(dom('div', { class: 'tabglow', style: { left: px(x + bw / 2 - 40), top: px(y + bh / 2 - 40), width: '80px', height: '80px' } })); }
+  if (night) for (const k of Object.keys(spots).filter((k) => k.startsWith('tab:'))) { const [x, y, bw, bh] = spots[k]; el.append(dom('div', { class: 'tabglow', style: { left: px(x + bw / 2 - 70), top: px(y + bh / 2 - 70), width: '140px', height: '140px' } })); }
   el.append(dom('div', { class: 'halftone' }), dom('div', { class: 'grain' }));
   if (dim) el.append(dom('div', { style: { position: 'absolute', inset: 0, background: `rgba(5,8,28,${dim})`, pointerEvents: 'none' } }));
   // people: Audrey at the left, the crewmate at the right, Pip near her shoulder
