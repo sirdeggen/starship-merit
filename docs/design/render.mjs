@@ -26,3 +26,25 @@ for (const id of ['push-off', 'handrails', 'buddy-line']) {
   out.push(`#### lost-probe\n\`\`\`\n${grid.map((r, i) => `${8 - i} ${r.join('')}`).join('\n')}\n  ABCDEFGH\n\`\`\`\nP given pings (D2 reads 5, H6 reads 3), c candidates left, X the probe. Stored third ping: ${q.solution.thirdPing}.`);
 }
 console.log(out.join('\n\n'));
+
+// ---- non-grid puzzles (appended to the output above)
+{
+  const t = [];
+  const e = P['spin-earth'];
+  t.push(`#### spin-earth\nStart: pin at phi ${e.start.phi}. Targets in order, tolerance +-${e.tol} degrees, judged when she lets go:\n\n| round | card | phi | clock |\n|---|---|---|---|\n${e.targets.map((x, i) => `| ${i + 1} | ${x.name} | ${x.phi} | ${((12 + x.phi / 15) % 24)}:00 |`).join('\n')}`);
+  const b = P['pea-seed'];
+  t.push(`#### pea-seed\n| stage | make | tray (ones U, ten-bars T, hundred slab H) | exact ways |\n|---|---|---|---|\n${b.stages.map((s) => `| ${s.id} | ${s.target} | U ${s.tray.U}, T ${s.tray.T}, H ${s.tray.H} | ${s.solutions.map((x) => `${x.H}H ${x.T}T ${x.U}U`).join(' or ')} |`).join('\n')}`);
+  const m = P['moon-faces'];
+  t.push(`#### moon-faces\nStart: Moon at mu ${m.start.mu}. Tolerance +-${m.tol} degrees, judged on release.\n\n| round | card | mu | lit share | lit side |\n|---|---|---|---|---|\n${m.targets.map((x, i) => { const il = (1 - Math.cos((x.mu * Math.PI) / 180)) / 2; return `| ${i + 1} | ${x.name} | ${x.mu} | ${Math.round(il * 100)}% | ${x.mu % 180 === 0 ? '-' : Math.sin((x.mu * Math.PI) / 180) > 0 ? 'right' : 'left'} |`; }).join('\n')}`);
+  const w = P['moon-window'];
+  t.push(`#### moon-window\nStart: pin phi ${w.start.phi}, Moon mu ${w.start.mu}. Tolerance +-${w.tolPhi} on each, judged when she lets go of either.\n\n| round | card | phi | mu |\n|---|---|---|---|\n${w.targets.map((x, i) => `| ${i + 1} | ${x.name} | ${x.phi} | ${x.mu} |`).join('\n')}`);
+  const r = P['ring-samples'];
+  t.push(`#### ring-samples\n| id | material | looks | shape |\n|---|---|---|---|\n${r.samples.map((s) => `| ${s.id} | ${s.material} | ${s.color} | ${s.shape} |`).join('\n')}`);
+  const y = P['mystery-trays'];
+  t.push(`#### mystery-trays\nExamples already in the trays: A: ${y.trays.A.map((s) => `${s.material} (${s.color} ${s.shape})`).join(', ')}. B: ${y.trays.B.map((s) => `${s.material} (${s.color} ${s.shape})`).join(', ')}.\n\nNew samples, with the tray each belongs in (secret rule: ${y.rule}):\n\n| id | material | looks | tray |\n|---|---|---|---|\n${y.samples.map((s) => `| ${s.id} | ${s.material} | ${s.color} ${s.shape} | ${y.solution[s.id]} |`).join('\n')}`);
+  for (const id of ['falling-around', 'slingshot-home']) {
+    const o = P[id];
+    t.push(`#### ${id}\nWorld 1000 x 1000 units. Pad ${JSON.stringify(o.pad)}. Bodies: ${o.bodies.map((q) => `${q.name} at (${q.x}, ${q.y}) radius ${q.R} mu ${q.mu}`).join('; ')}. Beacons: ${JSON.stringify(o.gates)} radius ${o.gateR}${o.anyOrder ? ', any order' : ''}. Stored solutions (compass angle, power notch): ${o.solutions.map((s) => `${s.angle} deg at notch ${s.notch}`).join(' and ')}.`);
+  }
+  console.log('\n\n' + t.join('\n\n'));
+}

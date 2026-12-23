@@ -711,3 +711,346 @@ A false claim in an earlier round can never still be standing here: its fallout 
 
 Last narrator line: `end-5`, "Earth is a blue lamp again, and Audrey keeps the log." Pip does a glad hop. The final picture is the Hall with all five rooms lit. Then the three keys of a rest scene: **Look around**, **Start the voyage again** (same as a New game confirm), **Sky workshop**.
 
+
+## 3. Core interaction
+
+### 3.1 One hand for everything
+
+Every puzzle uses the same three verbs and the same feel, so she learns the hand once.
+
+- **Grab and drag.** `pointerdown` on a piece lifts it 8 px (enamel "pops" up with a soft shadow), it follows the finger with a 1-frame lag-free transform, `pointerup` over a target drops it. Drag starts after 10 px of movement; under that it is a tap. `touch-action: none` on boards; pointer capture; two fingers never fight (the second pointer is ignored while one is down).
+- **Tap, then tap.** Tap a piece: it lifts and glows (selected). Tap a target: it goes there. Tap the piece again, or empty space, to put it down. Every placing puzzle works with taps alone, because a five-year-old's drag often slips. The hit area of every piece is at least 64 px square and extends 12 px past its drawing (`SLOP` from `kit/touch.js` raised to 12); targets are generous: a drop counts within 0.7 of a cell of the nearest legal target.
+- **Snap.** Snaps ease in over 90 ms (instant under reduced motion), with a soft click.
+- **Undo.** The Undo key (72 px, a curved arrow) steps back one action in every building puzzle: wire, beads, drift, route, plot. Sim puzzles (orbit, sky) need none: she just launches or turns again. Restart is a second small key in the same cluster (64 px) and is always safe.
+- **Nothing ever fails.** There is no wrong state that locks anything, no lives, no counters. Every board can always be moved on from.
+- **No waiting.** Nothing in play waits for speech, an animation or a timer before it accepts the next touch. When a puzzle becomes solved the state flips at once; the celebration is a layer over it.
+- **Keyboard and switch use.** Tab order follows the visual order; Enter and Space press; arrow keys move a selection on grids. Every control has an accessible name (3.7).
+
+### 3.2 The puzzle chrome
+
+Every puzzle screen is **one full-bleed scene** with a **console** laid over it. The console is part of the illustration (enamel panels bolted to the scene), not a separate page.
+
+- Top left: **Home** (72 px, always the same corner, a small house with a rocket-fin roof). Top right, right to left: **Log book** (72), **Sound** (64, a speaker with waves; off = crossed by a bar, not just a colour), **Read aloud** (72, speaker with a sound bar; repeats the plate line). Top centre: the chapter's **job lamps**, one 64 px lamp key per puzzle of the chapter (lit = done, ring = this one, dim = not yet), each opens its puzzle.
+- Bottom plate: a cream enamel **instruction plate** with the current prompt at 26 px Space Grotesk 500, two lines (three on a 390 px phone), with a small speaker mark at its left. **The plate grows before the type shrinks**: its height is `max(96, lines x 34 + 28)`. Tapping the plate repeats the line.
+- Bottom left: **Pip key** (84 px), the hint button. Bottom right: **Undo** (72) and **Restart** (64), and where a puzzle has a primary action, **its key (84 px)**: Launch, Sign, Rescue.
+- The **board** is the rectangle left between the top bar and the plate. Each puzzle fits its content to the board rectangle with margins of 16 px, in both orientations. Pure function `consoleLayout(w, h, insets)` returns all of these rectangles, tested at every size in 9.5.
+
+### 3.3 Feedback and control of error: what the material shows
+
+Nothing buzzes. Nothing is red. When something is not yet right, **the thing itself shows what is missing**, in light, shape or motion.
+
+| puzzle | what she does | what the material shows |
+|---|---|---|
+| wire | places a tile | current runs as cyan dashes out of the battery's plus and along every connected conduit; **it stops at a break and the open end pulses amber**; a lamp's glow grows with its current (dim lamp is visibly dim); a row of lamps glows less than lamps side by side; a short circuit makes the wire glow orange-white and the battery sweat, and the lamps stay dark |
+| spin-earth | turns the globe | the **pin's own sky window** changes: blue day, orange sunset, stars at night, pink sunrise; the clock on the base ticks |
+| pea-seed | lays beads | the lane fills; a bead past the Moon pokes out and pulses; a shortfall leaves a gap in the lane; the counter shows the number live |
+| moon-faces | drags the Moon | the porthole shows exactly the Moon as seen from Earth, lit from the Sun's side; the target card's picture glows when it matches |
+| moon-window | turns Earth and drags the Moon | the pin's window shows the real sky for that time and phase; it is compared with the target picture; matching parts glow |
+| drift | pushes a walker | she glides in a straight line at a steady speed, nothing slows her, and she stops only on a grab or a bump; a dotted trail stays; every stop leaves a small mark |
+| plot | taps a square | the square's name appears beside her finger; a wrong square glows amber, shows its name, and fades without placing anything |
+| route | taps a square | the ship flies there; a blocked square pulses the rock in the way and the ship nudges toward it and returns |
+| probe | taps a square | a ring of tinted squares shows every square at that many steps from the probe, with the number on the ping square; overlapping rings show where they cross |
+| evidence | dips, warms, tries a magnet | the sample floats or sinks, sweats or stays dry, jumps to the magnet or not, and keeps a **chip** with the result; a tray refuses a sample it cannot yet prove and lights the rows of its rule card that need a test |
+| orbit | launches | the probe's whole trail stays drawn; the last two trails stay as ghosts; a probe that lands or flies off is drawn back to the pad on a tether, never "lost" |
+| round card | picks what to write | the card whose lamps match the board's lamps is the truthful one |
+
+### 3.4 The hint ladder (always free, never scolds)
+
+One **Pip key** per puzzle, same place everywhere. Pressing it climbs three rungs; after she acts, the next press starts from rung 1 again.
+
+| rung | name | what happens | who speaks | marks help? |
+|---|---|---|---|---|
+| 1 | look here | Pip glides to the place that matters and a soft glow ring pulses there. The plate shows `h1`. | narrator reads `h1` | no |
+| 2 | a clue | the chapter's crewmate pops up in a porthole bubble and says `h2` (or `h2s[i]` for the current round); the exact piece or square is outlined | crewmate | **yes**: `helped` gets that crewmate |
+| 3 | show me | the same crewmate says `HINTS.show` ("Watch. I will do one step.") and **does exactly one step**: one tile placed, one push made, one leg flown, one test run, the aim set (she still presses Launch) | crewmate | yes |
+
+**Hints come from where she is, not from a stored answer.** Each family has a pure function `nextStep(state)` that finds the nearest solution to her current state, so a hint never fights a child who took a different valid path:
+
+- wire: `enumerate()` all tidy solving layouts once when the puzzle opens (under 5 ms on every board here), then pick the one with the fewest differing cells from her layout; the step is the first differing cell in row-major order (a missing tile to place or a tile to turn or take back).
+- drift: breadth-first search from her current positions to a solved state; the step is the first push.
+- route: breadth-first search from the ship's position and collected buoys; the step is the first leg, and `h2` says it ("Try flying to D4.").
+- probe: the third ping is the separating ping nearest the middle of the board, chosen from the candidate set that her pings so far leave.
+- evidence: the first untested sample that matters, or the first sample she can already place.
+- orbit: the nearest solving window (stored by `check.mjs` with all windows) by power then angle.
+- sky puzzles and beads: the nearest target; beads fill the largest unit first.
+
+**Idle.** After about 25 s without a touch on a puzzle, Pip does one small wiggle toward the spot rung 1 would show (no sound, no text). At most once per 60 s and three times per puzzle, never after a solve, and never while the book or a card is open. It never repeats on its own after she has pressed the key.
+
+### 3.5 What each family feels like in the hand
+
+**Wire boards** (`wire.js`): the board is an enamel panel with a faint grid; fixed parts (battery, lamps, switches, rock-solid "bulkheads" in later boards) are bolted down. The **tray** is a strip of three bins (straight, corner, tee) with count badges; a piece in the tray shows its current turn. Tap a tray piece to turn it, drag or tap-tap to place, tap a placed piece to turn it 90 degrees clockwise, drag a placed piece back to the tray to take it back. Switches toggle by tap and click like a toggle. All simulation is the pure function in `docs/design/wire.mjs`.
+
+**Earth and Moon puzzles** (`sky.js`): one top-down diagram shared by three puzzles: Earth in the middle seen from above the North Pole, the Sun at the right (a mid-century sunburst, rays parallel), the Moon's ring. Earth is turned by a **circular drag around its centre** (`spin.js` `pointerAngle`; drag counter-clockwise is the way Earth turns, so time moves forward), or by two 72 px **turn keys** that step 15 degrees and repeat while held. The Moon is dragged around its ring the same way. A pin (a little flag) stands on Earth at 40 degrees north. Judging is **on release**, so nothing needs a timer.
+
+**Beads** (`beads.js`): golden-bead material: a unit is one pea-sized bead (warm gold), a ten-bar is ten beads strung (a rod), a hundred is a square slab of ten rods. Tokens in the tray are 64 px or more; on the lane or mat they take their true scaled size. Tap or drag a token to append it; tap the last placed token to take it back; Undo too.
+
+**Drift** (`drift.js`): drag out of a walker in a direction (a rubber arrow shows the push; a minimum of 24 px), or tap a walker and then one of four chevron keys around it. The push is the same size every time: a drift is a straight line at a steady speed, so the **only** decisions are where to start and which way to go. Speed 3.2 cells per second; one grab or bump ends it with a small settle.
+
+**Chart** (`grid.js`): a starfield grid with letters along the bottom and numbers up the left in 28 px Orbitron on cream plates; the tapped square's name is a floating label near the finger. Three modes: plot, route, probe.
+
+**Evidence bench** (`evidence.js`): three tools and three trays. Samples are drag-and-drop or tap-tap onto a tool or a tray. Chips accumulate on each sample: a chip is a small enamel disc with an icon and a word (floats, sinks, melts, stays, sticks, falls away), colour never the only cue.
+
+**Orbit** (`orbit.js`): a slingshot. Press on the probe and **pull back** (like a catapult); an angle ring with 15 degree ticks and a power ring of ten notch lamps show the aim; the first second of the path is drawn as a dotted arc; letting go launches. Alternatively the **Aim keys**: angle -5, angle +5, power -1, power +1 (all 64 px) and the **Launch** key (84). The sim runs at a fixed step of 0.02 s on every device (`docs/design/orbit.mjs`) and is drawn 4 times faster than real; reduced motion draws the whole trail at once.
+
+### 3.6 Pace
+
+A typical puzzle is 40 to 180 seconds for her. A chapter is about 15 minutes with the round and stamps. The whole game is about 90 minutes of first play, and free play is endless. There is no second pace of "just one more": between puzzles she sees her log write itself and chooses.
+
+### 3.7 Accessible names and live regions
+
+- Every control carries `aria-label` text equal to its visible label or purpose ("Home", "Log book", "Sound on", "Read aloud", "Hint from Pip", "Undo", "Restart", "Launch", "Turn Earth later", "Turn Earth earlier", "Straight tile, 3 left", "Square B3", "Sign the round").
+- The plate is `role="status" aria-live="polite"` and holds the current line, so a screen reader hears it even with the voice off.
+- Meaning never rests on colour alone: wire states have shape and motion (dashes, spark gap), lamp states have glow size, tests have chip words and icons, Moon phases have names on cards, the sound key has a bar when off.
+- `prefers-reduced-motion`: described in 1.3 and 6.10.
+- Page hidden: all loops pause (`visibilitychange`); the sim and the audio drone stop.
+
+## 4. The puzzles
+
+Seventeen designed puzzles in five chapters. All data is in `docs/design/puzzles.src.mjs`; `check.mjs` solved every one with the real rules and wrote `puzzles.json` (the file `src/` imports) and `report.txt` (pasted at the end of this section). **Do not retype the data**: import `puzzles.json`.
+
+### 4.1 The list
+
+| # | id | chapter | family | diff | the one new idea | what she must do | solutions |
+|---|---|---|---|---|---|---|---|
+| 1 | `lamp-on` | Deck Four | wire | 1 | a circuit is a closed loop | wire a loop from the battery through the lamp and back | 1 tidy layout, 6 tiles |
+| 2 | `two-lamps` | Deck Four | wire | 3 | lamps in a row share the push; there is a brighter way | light two lamps from one battery | 12 tidy layouts; 11 light them dimly (in a row), 1 brightly (side by side) |
+| 3 | `bright-lamps` | Deck Four | wire | 5 | a T-piece splits a wire; a switch is a gap you can close | both lamps bright, and a switch that turns off only the second | 9 tidy layouts (the same shape wiggled), 9 tiles, found by solver |
+| 4 | `spin-earth` | Moonlight | earth | 2 | turning toward the Sun is day, away is night | show noon, sunset, midnight, sunrise at the pin | 4 rounds, +-20 degrees |
+| 5 | `pea-seed` | Moonlight | beads | 3 | scale, and ten ones make a ten | fill the Earth-Moon gap with Earths (30), build the Sun's width (109) | 2 exact ways each |
+| 6 | `moon-faces` | Moonlight | phases | 4 | the Sun lights half the Moon; we see more or less of that half | make six Moon faces by moving the Moon | 6 rounds, +-15 degrees |
+| 7 | `moon-window` | Moonlight | window | 6 | the Moon's shape and where it sits depend on the time as well | match four sky pictures with time and Moon | 4 rounds, both +-15 degrees |
+| 8 | `push-off` | Red Dust | drift | 3 | you keep going until something stops you | get Audrey to the hatch | 2 pushes, 1 shortest; 2 solutions within 3 pushes |
+| 9 | `handrails` | Red Dust | drift | 5 | a rail is a brake you meet on the way | reach the hatch with rocks about | 5 pushes, 6 shortest; 28 within 6 |
+| 10 | `buddy-line` | Red Dust | drift | 7 | a friend in the way is a brake | both reach their own hatch | 8 pushes, 4 shortest; 102 within 9 |
+| 11 | `which-square` | Giants | chart | 3 | a square's name is a letter then a number | plot five beacons that draw Cassiopeia | 1 (unique by calls) |
+| 12 | `safe-lane` | Giants | chart | 5 | fly in straight lines; plan with names | fly a route, pick up two buoys, reach port | 6 legs, 6 shortest |
+| 13 | `lost-probe` | Giants | chart | 8 | two measurements are not always enough | find a probe from echo distances | 2 given pings leave 4 squares; 18 third pings separate them |
+| 14 | `ring-samples` | Rings | evidence | 5 | evidence, not looks | test six samples and sort them into ice, rock, iron | unique sorting, every colour in two materials |
+| 15 | `falling-around` | Rings | orbit | 6 | fast enough sideways and you keep falling around | launch a probe past three beacons round Saturn | notch 6 only; windows 79-101 and 259-281 degrees |
+| 16 | `mystery-trays` | Rings | evidence | 9 | a rule found from evidence, not guessed | work out which test sorts two trays, sort six new samples | exactly 1 single test fits the examples (floats); 2 of the 6 samples punish the wrong guess (melts) |
+| 17 | `slingshot-home` | Rings | orbit | 10 | gravity bends a path; there is more than one way | bend a launch round Saturn to the home beacon | straight shot fails; two route families, widest windows 302-331 and 131-150 degrees at power 4 |
+
+The difficulty column is my design estimate, set by: number of ideas to combine, the length of the shortest solution, and whether the first obvious attempt works. The ramp restarts lower in each chapter because each chapter introduces a different material.
+
+Why these are interesting and not just a worksheet:
+
+- `two-lamps` has an easy answer that is **visibly worse** (dim), and a better one to discover. Her first success is the start of the next question.
+- `bright-lamps` can be solved only by splitting the wire; the game proves the switch works by flipping it in both states itself.
+- `handrails` and `buddy-line` are sliding puzzles with real physics behind them (inertia); the buddy line has 102 near-shortest routes, so there are many paths and many mistakes that are only detours.
+- `lost-probe` stops being guessing as soon as she reads two rings and sees a diagonal of four squares: she then has to choose the **best** third ping.
+- `mystery-trays` is a small scientific method: observe, test, find the one test that splits the trays, apply it. The pumice is the trap: "melts" fits two of three examples and fails the third.
+- `slingshot-home` has two different, equally good answers: over the top of Saturn, or underneath and round Titan.
+
+### 4.2 Rules, by family (the engineer's contract)
+
+- **wire** (`wire.mjs`, port as `src/games/starship-merit/wire.js`). Sides N=0, E=1, S=2, W=3. Straight `S` opens N and S at turn 0; corner `C` opens N and E; tee `T` opens E, S, W. A turn rotates openings clockwise. Fixed parts: battery (opens at its plus side and the opposite side), lamp and switch (open along their axis). Wire tiles in one cell are one electrical node; a part's two ends are two nodes joined by the part. Lamps are 1 ohm, wire and a closed switch 0 ohm, battery 1 volt; solve the resistor network. A lamp lights when its current exceeds 0.05, is **bright at 0.9 or more** and **dim** between. If plus and minus are one node (**short circuit**) every lamp is dark and the conduits of that node glow hot. Goal states are checked for every listed switch position by the game itself.
+- **earth** (`sky.js`). `phi` is the angle of the pin's zenith from the Sun, counter-clockwise seen from above the North Pole: 0 noon, 90 sunset, 180 midnight, 270 sunrise. Clock hour is `12 + phi/15` mod 24. A round is judged on release.
+- **beads** (`beads.js`). Sum of tokens equals the stage's target. The lane's length is the target in Earths; overfilling is allowed and visible. Tray counts as in the table; ten ones can be exchanged by removing and adding a ten-bar.
+- **phases** (`sky.js`). `mu` is the angle of the Moon from the Sun direction: 0 new, 90 first quarter, 180 full, 270 last quarter. Lit share is `(1 - cos mu) / 2`. The lit side, seen from Earth looking at the Moon with north up, is right when `sin mu > 0`.
+- **window** (`sky.js`). With the pin on the equator at the equinox, the sky is a half-circle: a body at angle `theta` is `90 - |wrap(theta - phi)|` degrees above the horizon (visible if above 0), in the east (left) if `wrap(theta - phi)` is positive and in the west (right) if negative. Its Moon is lit on the right if `sin mu > 0`. (The note for grown-ups says the picture is simplified.)
+- **drift** (`drift.mjs`). A push moves one walker one square at a time in a direction until the next square is a rock or the rim or the other walker (stop before it), or the walker has entered a square with a rail or a hatch (stop on it). Solved when each walker rests on its own hatch (`H` for one walker; `a` for Audrey and `b` for Luke). The first listed walker is Audrey.
+- **chart** (`chart.mjs`, `probe.mjs`). Columns A... left to right, rows 1... bottom to top. Route mode: a leg goes from the ship to any square in its row or column with no rock between; buoys are collected by passing or landing; solved when every buoy is collected and the ship is at the port. Probe mode: a ping reports the taxi distance (steps along squares, no diagonals) to the probe; solved when the rescue buoy is sent to the probe's square. Plot mode: a tap on the called square places a beacon.
+- **evidence** (`evidence.js`). Tests: floats (ice, pumice), melts (ice), sticks to a magnet (iron). Ring samples are placed by proof: ice needs `floats` or `melts` shown, iron needs `sticks` shown, rock needs `sinks` and `not sticks` shown. In mystery trays, a new sample is accepted by the tray its splitting test chip says (the chip must be known).
+- **orbit** (`orbit.mjs`, port as `orbit.js`). World 1000 x 1000. Step 0.02 s, velocity Verlet, acceleration `mu / r^2` from each body, no drag, no randomness, 60 s limit. Launch speed is `15 x notch` units per second; angle is compass degrees (0 up, 90 right, clockwise). A body hit is a landing; leaving the box by 300 units is a loss; beacons are passed within their radius. The same inputs give the same flight on every device.
+
+### 4.3 Data, solutions and solver output
+
+Everything below is generated by `node docs/design/render.mjs` from `puzzles.json`.
+
+#### lamp-on
+Board 3x3; B? = battery with + on that side; L = lamp (v/h); X = switch. Tray {"C":4,"S":2,"T":0}.
+```
+start            stored solution (6 pieces)
+ ·  ·  ·            ┌  ─  ┐ 
+BN  · Lv           BN  · Lv 
+ ·  ·  ·            └  ─  ┘ 
+```
+Stored placements (c, r, type, rot): (0,0,C,1) (1,0,S,1) (2,0,C,2) (0,2,C,0) (1,2,S,1) (2,2,C,3)
+
+#### two-lamps
+Board 5x4; B? = battery with + on that side; L = lamp (v/h); X = switch. Tray {"C":5,"S":6,"T":2}.
+```
+start            stored solution (7 pieces)
+ ·  ·  ·  ·  ·      ·  ·  ·  ·  · 
+ ·  · Lh  ·  ·      ┌  ─ Lh  ┐  · 
+BS  ·  ·  ·  ·     BS  ·  ·  │  · 
+ ·  · Lh  ·  ·      └  ─ Lh  ┘  · 
+```
+Stored placements (c, r, type, rot): (0,1,C,1) (1,1,S,1) (3,1,C,2) (3,2,S,0) (0,3,C,0) (1,3,S,1) (3,3,C,3)
+
+#### bright-lamps
+Board 6x4; B? = battery with + on that side; L = lamp (v/h); X = switch. Tray {"C":6,"S":6,"T":2}.
+```
+start            stored solution (9 pieces)
+ ·  ·  · Xh  ·  ·   ┌  ─  ┬ Xh  ┐  · 
+BS  · Lv  ·  ·  ·  BS  · Lv  ·  │  · 
+ ·  ·  · Lh  ·  ·   └  ─  ┴ Lh  ┘  · 
+ ·  ·  ·  ·  ·  ·   ·  ·  ·  ·  ·  · 
+```
+Stored placements (c, r, type, rot): (0,0,C,1) (1,0,S,1) (2,0,T,0) (4,0,C,2) (4,1,S,0) (0,2,C,0) (1,2,S,1) (2,2,T,2) (4,2,C,3)
+
+#### push-off
+```
+......
+.....H
+A.....
+```
+. open, # rock, r rail, H hatch, a/b the two hatches (a is Audrey's, b is Luke's), A Audrey, L Luke. Fewest pushes 2, 1 shortest solution(s). Stored: 0R 0U (walker index then direction).
+
+#### handrails
+```
+...#.H.
+.A.#...
+r.r....
+.#....r
+......#
+```
+. open, # rock, r rail, H hatch, a/b the two hatches (a is Audrey's, b is Luke's), A Audrey, L Luke. Fewest pushes 5, 6 shortest solution(s). Stored: 0R 0D 0R 0U 0L (walker index then direction).
+
+#### buddy-line
+```
+.....A.
+...b#..
+.....##
+.a....L
+.rr.#..
+```
+. open, # rock, r rail, H hatch, a/b the two hatches (a is Audrey's, b is Luke's), A Audrey, L Luke. Fewest pushes 8, 4 shortest solution(s). Stored: 0L 0D 0R 0U 1L 1D 1R 1U (walker index then direction).
+
+#### safe-lane
+```
+6 ...#.P
+5 .#....
+4 ...b#.
+3 .#b...
+2 .#.###
+1 S..##.
+  ABCDEF
+```
+S ship, P port, b buoy, # rock. Fewest legs 6, 6 shortest routes. Stored: A4 D4 C4 C3 F3 F6.
+
+#### lost-probe
+```
+8 ........
+7 ........
+6 ....c..P
+5 .....c..
+4 ......X.
+3 .......c
+2 ...P....
+1 ........
+  ABCDEFGH
+```
+P given pings (D2 reads 5, H6 reads 3), c candidates left, X the probe. Stored third ping: A6.
+
+
+#### spin-earth
+Start: pin at phi 300. Targets in order, tolerance +-20 degrees, judged when she lets go:
+
+| round | card | phi | clock |
+|---|---|---|---|
+| 1 | noon | 0 | 12:00 |
+| 2 | sunset | 90 | 18:00 |
+| 3 | midnight | 180 | 0:00 |
+| 4 | sunrise | 270 | 6:00 |
+
+#### pea-seed
+| stage | make | tray (ones U, ten-bars T, hundred slab H) | exact ways |
+|---|---|---|---|
+| moon | 30 | U 12, T 4, H 0 | 0H 2T 10U or 0H 3T 0U |
+| sun | 109 | U 12, T 12, H 1 | 0H 10T 9U or 1H 0T 9U |
+
+#### moon-faces
+Start: Moon at mu 135. Tolerance +-15 degrees, judged on release.
+
+| round | card | mu | lit share | lit side |
+|---|---|---|---|---|
+| 1 | full | 180 | 100% | - |
+| 2 | new | 0 | 0% | - |
+| 3 | first quarter | 90 | 50% | right |
+| 4 | last quarter | 270 | 50% | left |
+| 5 | waxing crescent | 45 | 15% | right |
+| 6 | waning gibbous | 225 | 85% | left |
+
+#### moon-window
+Start: pin phi 300, Moon mu 135. Tolerance +-15 on each, judged when she lets go of either.
+
+| round | card | phi | mu |
+|---|---|---|---|
+| 1 | full moon high at midnight | 180 | 180 |
+| 2 | half moon overhead at sunset | 90 | 90 |
+| 3 | full moon rising as the sun sets | 90 | 180 |
+| 4 | thin crescent low in the west after sunset | 110 | 40 |
+
+#### ring-samples
+| id | material | looks | shape |
+|---|---|---|---|
+| s1 | ice | white | chunk |
+| s2 | ice | grey | flake |
+| s3 | rock | white | pebble |
+| s4 | rock | brown | chunk |
+| s5 | iron | grey | pebble |
+| s6 | iron | brown | flake |
+
+#### mystery-trays
+Examples already in the trays: A: ice (white chunk), pumice (grey pebble), ice (grey flake). B: rock (brown chunk), iron (grey pebble), rock (white flake).
+
+New samples, with the tray each belongs in (secret rule: floats):
+
+| id | material | looks | tray |
+|---|---|---|---|
+| n1 | pumice | white chunk | A |
+| n2 | iron | white chunk | B |
+| n3 | ice | brown pebble | A |
+| n4 | rock | grey flake | B |
+| n5 | pumice | brown flake | A |
+| n6 | iron | brown chunk | B |
+
+#### falling-around
+World 1000 x 1000 units. Pad [500,300]. Bodies: Saturn at (500, 500) radius 90 mu 1610000. Beacons: [[700,500],[500,700],[300,500]] radius 40, any order. Stored solutions (compass angle, power notch): 90 deg at notch 6 and 270 deg at notch 6.
+
+#### slingshot-home
+World 1000 x 1000 units. Pad [110,880]. Bodies: Saturn at (480, 520) radius 100 mu 1610000; Titan at (790, 610) radius 34 mu 320000. Beacons: [[880,130]] radius 60. Stored solutions (compass angle, power notch): 317 deg at notch 4 and 141 deg at notch 4.
+
+
+#### Solver output (`docs/design/report.txt`, verbatim)
+
+```
+wire lamp-on: board 3x3, tray {"C":4,"S":2,"T":0}; 1 tidy solving layout(s), fewest pieces 6; 1 tidy layouts light every lamp when all switches are closed
+  tidy layouts that short the battery (wires glow hot, lamps dark): 0
+wire two-lamps: board 5x4, tray {"C":5,"S":6,"T":2}; 12 tidy solving layout(s), fewest pieces 7; 12 tidy layouts light every lamp when all switches are closed
+  tidy layouts that short the battery (wires glow hot, lamps dark): 4
+wire bright-lamps: board 6x4, tray {"C":6,"S":6,"T":2}; 9 tidy solving layout(s), fewest pieces 9; 9 tidy layouts light every lamp when all switches are closed
+  tidy layouts that short the battery (wires glow hot, lamps dark): 6
+earth spin-earth: targets noon phi 0 (clock 12:00), sunset phi 90 (clock 18:00), midnight phi 180 (clock 0:00), sunrise phi 270 (clock 6:00); tolerance +-20; start phi 300 is 30 deg from nearest target
+phases moon-faces (+-15): full: mu 180, lit 100%; new: mu 0, lit 0%; first quarter: mu 90, lit 50% on the right; last quarter: mu 270, lit 50% on the left; waxing crescent: mu 45, lit 15% on the right; waning gibbous: mu 225, lit 85% on the left
+window moon-window:
+  full moon high at midnight: phi 180 mu 180 -> sun -90 deg west, moon 90 deg east, 100% lit on the right
+  half moon overhead at sunset: phi 90 mu 90 -> sun 0 deg west, moon 90 deg east, 50% lit on the right
+  full moon rising as the sun sets: phi 90 mu 180 -> sun 0 deg west, moon 0 deg east, 100% lit on the right
+  thin crescent low in the west after sunset: phi 110 mu 40 -> sun -20 deg west, moon 20 deg west, 12% lit on the right
+beads pea-seed:
+  moon: make 30 with tray {"U":12,"T":4,"H":0}: 2 way(s): 0H 2T 10U | 0H 3T 0U
+  sun: make 109 with tray {"U":12,"T":12,"H":1}: 2 way(s): 0H 10T 9U | 1H 0T 9U
+  checks: Earth-Moon 384400 km / Earth width 12742 km = 30.17; Sun width 1391400 / 12742 = 109.2; Moon width 3474 / 12742 = 0.273; Sun distance 149.6e6 / 12742 = 11741 Earth widths = 117 m at 1 cm per Earth
+drift push-off: 6x3, 1 walker(s); fewest pushes 2; 1 shortest solution(s); 2 solution(s) of at most 3 pushes; stored 0R 0U
+drift handrails: 7x5, 1 walker(s); fewest pushes 5; 6 shortest solution(s); 28 solution(s) of at most 6 pushes; stored 0R 0D 0R 0U 0L
+drift buddy-line: 7x5, 2 walker(s); fewest pushes 8; 4 shortest solution(s); 102 solution(s) of at most 9 pushes; stored 0L 0D 0R 0U 1L 1D 1R 1U
+chart which-square: 5x4, calls A3 B1 C3 D1 E3 (heights 3-1-3-1-3 draw the W of Cassiopeia)
+chart safe-lane: 6x6, 10 rocks, 2 buoys (D4 C3); fewest legs 6; 6 shortest route(s); stored A4 D4 C4 C3 F3 F6
+chart lost-probe: 8x8, probe G4; two given pings leave 4 candidates E6 F5 G4 H3; 18 third pings separate them all (A6 A7 A8 B6 B7 B8 C6 C7...)
+evidence ring-samples: bin signatures ice[floats:1 melts:1 magnet:0] rock[floats:0 melts:0 magnet:0] iron[floats:0 melts:0 magnet:1]; colours: white=ice/rock grey=ice/iron brown=rock/iron (looks never decide)
+evidence mystery-trays: single tests that split the examples: [floats] (want exactly one: floats); no colour or shape splits them: true
+  new samples: 6; 2 would be put in the wrong tray by the "melts" rule, so the pumice teaches the real rule
+orbit falling-around: all solving windows by power notch {"6":[[79,101],[259,281]]}
+  stored: notch 6 angle 90 | notch 6 angle 270; widest windows: n6 79-101 (23 deg), n6 259-281 (23 deg)
+orbit slingshot-home: all solving windows by power notch {"3":[[110,112],[115,115],[177,177],[180,181]],"4":[[92,94],[131,150],[302,331]],"5":[[83,85],[105,107],[352,356]],"6":[[3,6],[77,79],[95,96]],"7":[[10,13],[73,75],[89,89]],"8":[[15,18],[70,72]],"9":[[19,21],[67,69]],"10":[[22,24],[65,67]]}
+  straight shot (bearing 46 deg, notch 10): landed
+  stored: notch 4 angle 317 | notch 4 angle 141; widest windows: n4 302-331 (30 deg), n4 131-150 (20 deg)
+
+ALL PUZZLES VERIFIED
+```
+
+### 4.4 Stored solutions for the play script
+
+`puzzles.json` holds `solution` (and `solutions` for the orbit puzzles) for every puzzle. `window.__sparkleTest.next()` (9.4) turns them into screen points. A stored solution is **never** used as a hint (3.4), only by tests and the play script.
