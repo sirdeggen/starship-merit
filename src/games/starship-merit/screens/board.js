@@ -12,7 +12,7 @@ export function boardScreen(env, { chapter }) {
     const started = row.puzzles.some((p) => env.S.solved[p]) || env.S.current?.id && row.puzzles.includes(env.S.current.id) || env.S.chapter >= row.n;
     const room = roomScene({ chapter, w, h: hh, mode: started ? 'lit' : 'dust', done: new Set(Object.keys(env.S.solved)), dpr: env.dpr, who: { audrey: 'idle', crew: 'idle' }, pipState: 'idle', seed: 7 });
     el.append(room.el, bezel());
-    const cw = land ? 640 : 660; const ch = 250; const cx = (w - cw) / 2; const cy = land ? 126 : 130;
+    const cw = Math.min(land ? 640 : 660, w - 24); const ch = 250; const cx = (w - cw) / 2; const cy = land ? 126 : 130;
     const tab = h('div', { class: 'boardtab', style: { left: px(cx), top: px(cy), width: px(cw), height: px(ch) } });
     tab.append(h('div', { class: 'bname' }, h('span', { class: 'bn' }, row.n), h('span', {}, CHAPTER_NAMES[chapter]), h('i', {}, story.place)));
     const next = row.puzzles.find((p) => !env.S.solved[p]);

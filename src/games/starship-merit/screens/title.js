@@ -42,7 +42,7 @@ export function titleScreen(env) {
 
   function build() {
     const { w, h: hh, inset } = env.size(); const land = w > hh; const W0 = land ? 1024 : 768; const H0 = land ? 768 : 1024;
-    const s = Math.max(w / W0, hh / H0); const ox = (w - W0 * s) / 2; const oy = (hh - H0 * s) / 2; const dpr = env.dpr;
+    const narrow = w < 520; const s = narrow ? w / W0 : Math.max(w / W0, hh / H0); const ox = (w - W0 * s) / 2; const oy = narrow ? 44 : (hh - H0 * s) / 2; const dpr = env.dpr;
     el.replaceChildren();
     const bg = h('div', { class: 'layer' }); el.append(bg);
     const art = h('div', { class: 'art', style: { width: px(W0), height: px(H0), transform: `translate(${px(ox)}, ${px(oy)}) scale(${s})` } }); el.append(art); artRef = art;
@@ -83,11 +83,13 @@ export function titleScreen(env) {
     const row2Y = bottom - 72; const row1Y = row2Y - 48 - 84;
     const primary = wideKey({ name: hadSave ? 'continue' : 'begin', label: hadSave ? 'CONTINUE' : 'BEGIN', icon: hadSave ? 'next' : 'begin', primary: true, w: 300, h: 84, caption: hadSave ? continueCaption(env.S, CHAPTER_NAMES) : null, onPress: () => (hadSave ? env.continueGame() : env.beginGame()) });
     place(primary, [right - 300, row1Y, 300, 84]); el.append(primary);
+    const colX = narrow ? (w - 300) / 2 : 0;
     const free = wideKey({ name: 'freePlay', label: 'FREE PLAY', icon: 'workshop', w: 220, h: 72, onPress: () => env.go('workshop') });
     if (hadSave) {
       const ng = wideKey({ name: 'newGame', label: 'NEW GAME', icon: 'fresh', w: 220, h: 72, onPress: () => env.go('confirm') });
-      place(ng, [right - stackW, row2Y, 220, 72]); el.append(ng); place(free, [right - 220, row2Y, 220, 72]);
-    } else place(free, [right - 220, row2Y, 220, 72]);
+      if (narrow) { place(free, [colX, row2Y, 300, 72]); place(ng, [colX, row2Y - 86, 300, 72]); place(primary, [colX, row2Y - 86 - 50 - 84, 300, 84]); } else { place(ng, [right - stackW, row2Y, 220, 72]); place(free, [right - 220, row2Y, 220, 72]); }
+      el.append(ng);
+    } else if (narrow) { place(free, [colX, row2Y, 300, 72]); place(primary, [colX, row2Y - 50 - 84, 300, 84]); } else place(free, [right - 220, row2Y, 220, 72]);
     el.append(free);
   }
 

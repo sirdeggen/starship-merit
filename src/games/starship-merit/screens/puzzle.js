@@ -26,7 +26,8 @@ function plateStrings(id) {
 }
 export const lineCount = (strings, plateW) => {
   const avail = plateW - 40 - 44; // padding and the speaker mark
-  return Math.max(1, ...strings.map((t) => Math.ceil(((M.plate26[t] ?? t.length * 13) * 1.03) / avail)));
+  const spare = avail < 400 ? 1.22 : 1.03;
+  return Math.max(1, ...strings.map((t) => Math.ceil(((M.plate26[t] ?? t.length * 13) * spare) / avail)));
 };
 
 export function puzzleScreen(env, { id }) {
@@ -154,7 +155,7 @@ export function puzzleScreen(env, { id }) {
 
   function showCard(made, facts) {
     if (dead) return; env.mode = 'discovery'; env.settled = false; ctx.sfx('card'); const log = story.log;
-    const { w, h: hh } = env.size(); const land = w > hh; const cw = land ? 600 : 640; const ch = land ? 340 : 400;
+    const { w, h: hh } = env.size(); const land = w > hh; const cw = Math.min(land ? 600 : 640, w - 24); const ch = land ? 340 : 400;
     const card = h('div', { class: 'dcard', role: 'dialog', 'aria-label': 'Discovery', style: { width: px(cw), minHeight: px(ch) } });
     const pic = h('div', { class: 'dpic', html: discoveryPic(id, made) });
     const who = facts[0]?.line.who || crew;
@@ -184,7 +185,7 @@ export function puzzleScreen(env, { id }) {
   if (view.primary) { keys.primary = key({ name: 'primary', label: view.primary.label, icon: view.primary.icon, size: 84, primary: true, aria: view.primary.aria, onPress: view.primary.onPress }); el.append(keys.primary); }
   el.append(pipEl); pipEl.innerHTML = pip('idle');
   // lamp keys sit left of centre, from x 112
-  const placeLamps = () => { const { inset } = env.size(); [...el.querySelectorAll('.joblamp')].forEach((k, i) => { k.style.left = `${112 + inset.left + i * 70}px`; k.style.top = `${14 + inset.top}px`; }); };
+  const placeLamps = () => { const { inset, w } = env.size(); for (const k of el.querySelectorAll('.joblamp')) k.style.display = w < 520 ? 'none' : ''; [...el.querySelectorAll('.joblamp')].forEach((k, i) => { k.style.left = `${112 + inset.left + i * 70}px`; k.style.top = `${14 + inset.top}px`; }); };
   layout(); placeLamps();
   if (cur?.state) view.restore(cur.state);
   if (cur && cur.round) ctx.setRound(cur.round);

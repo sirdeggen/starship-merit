@@ -13,6 +13,6 @@ export function hud(env, opts = {}) {
     k.setAttribute('aria-pressed', 'false'); k.style.left = `${cx - 32}px`; k.style.top = `${T + 4}px`; keys.push(k); cx -= 128;
     env.soundKey = k;
   }
-  if (opts.hear) { const k = key({ name: 'hear', label: 'HEAR', icon: 'hear', size: 72, aria: 'Read aloud', onPress: opts.onHear }); k.style.left = `${cx - 36}px`; k.style.top = `${T}px`; keys.push(k); }
+  if (opts.hear && w >= 520) { const k = key({ name: 'hear', label: 'HEAR', icon: 'hear', size: 72, aria: 'Read aloud', onPress: opts.onHear }); k.style.left = `${cx - 36}px`; k.style.top = `${T}px`; keys.push(k); }
   return keys;
 }
