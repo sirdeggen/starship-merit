@@ -13,4 +13,5 @@ import { hallScreen } from './hall.js';
 import { roomScreen } from './room.js';
 import { endingScreen } from './ending.js';
 import { workshopScreen } from './workshop.js';
-export const SCREENS = { title: titleScreen, scene: sceneScreen, puzzle: puzzleScreen, board: boardScreen, opening: openingScreen, confirm: confirmScreen, grownups: grownupsScreen, round: roundScreen, fallout: falloutScreen, credits: creditsScreen, rest: restScreen, hall: hallScreen, room: roomScreen, ending: endingScreen, workshop: workshopScreen };
+const dev = import.meta.env.DEV ? { scene: sceneScreen } : {};
+export const SCREENS = { ...dev, title: titleScreen, puzzle: puzzleScreen, board: boardScreen, opening: openingScreen, confirm: confirmScreen, grownups: grownupsScreen, round: roundScreen, fallout: falloutScreen, credits: creditsScreen, rest: restScreen, hall: hallScreen, room: roomScreen, ending: endingScreen, workshop: workshopScreen };
