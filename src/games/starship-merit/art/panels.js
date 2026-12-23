@@ -23,7 +23,7 @@ const sunburst = (x, y, r) => dom('div', { style: { position: 'absolute', left: 
 /** Rocks drifting in the belt: faceted, amber on one edge. */
 function rocks(el, w, hh, n, seed, scale = 1) {
   let a = seed; const rnd = () => { a = (a * 16807) % 2147483647; return a / 2147483647; };
-  for (let i = 0; i < n; i++) { const r = (10 + rnd() * 34) * scale; const x = rnd() * w; const y = rnd() * hh * 0.85 + hh * 0.05; const pts = Array.from({ length: 7 }, (_, k) => { const t = (k / 7) * 6.283; const rr = r * (0.7 + rnd() * 0.45); return `${(Math.cos(t) * rr).toFixed(1)},${(Math.sin(t) * rr * 0.8).toFixed(1)}`; }).join(' '); el.append(dom('div', { style: { position: 'absolute', left: px(x - r * 1.3), top: px(y - r * 1.1), width: px(r * 2.6), height: px(r * 2.2), pointerEvents: 'none' }, html: `<svg viewBox="${-r * 1.3} ${-r * 1.1} ${r * 2.6} ${r * 2.2}" width="${r * 2.6}" height="${r * 2.2}"><polygon points="${pts}" fill="#2E2458" stroke="#FFC15E" stroke-width="2.4" stroke-linejoin="round"/><polygon points="${pts}" fill="none" stroke="${INK}" stroke-width="1.2" opacity=".6"/></svg>` })); }
+  for (let i = 0; i < n; i++) { const r = (10 + rnd() * 34) * scale; const x = rnd() * w; const y = rnd() * hh * 0.85 + hh * 0.05; const pts = Array.from({ length: 7 }, (_, k) => { const t = (k / 7) * 6.283; const rr = r * (0.7 + rnd() * 0.45); return `${(Math.cos(t) * rr).toFixed(1)},${(Math.sin(t) * rr * 0.8).toFixed(1)}`; }).join(' '); el.append(dom('div', { style: { position: 'absolute', left: px(x - r * 1.3), top: px(y - r * 1.1), width: px(r * 2.6), height: px(r * 2.2), pointerEvents: 'none' }, html: `<svg viewBox="${-r * 1.3} ${-r * 1.1} ${r * 2.6} ${r * 2.2}" width="${r * 2.6}" height="${r * 2.2}"><defs><linearGradient id="rk${seed}${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B58A5C"/><stop offset=".45" stop-color="#6A4F6E"/><stop offset="1" stop-color="#241B4A"/></linearGradient></defs><polygon points="${pts}" fill="url(#rk${seed}${i})" stroke="#FFC15E" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="${-r * 0.2}" cy="${-r * 0.15}" rx="${r * 0.22}" ry="${r * 0.14}" fill="#241B4A" opacity=".45"/><ellipse cx="${r * 0.3}" cy="${r * 0.2}" rx="${r * 0.14}" ry="${r * 0.09}" fill="#241B4A" opacity=".4"/><polygon points="${pts}" fill="none" stroke="${INK}" stroke-width="1.2" opacity=".6"/></svg>` })); }
 }
 
 function spaceLayer(el, w, hh, chapter, seed) {
@@ -55,7 +55,7 @@ const R = {
     rm((c) => { c.room('red-dust', { audrey: 'idle', crew: 'wave' }); c.el.append(spanner(c.w, c.hh)); }),
   ],
   giants: [
-    (c) => { const { el, w, hh } = c; rocks(el, w, hh, 14, 7, 1.1); el.append(ship(w * 0.3, hh * 0.38, w * 0.3, -3)); },
+    (c) => { const { el, w, hh } = c; rocks(el, w, hh, 14, 7, 1.1); el.append(ship(w * 0.2, hh * 0.3, w * 0.42, -4)); },
     (c) => { const { el, w, hh } = c; rocks(el, w, hh, 9, 9, 0.35); el.append(ship(w * 0.46, hh * 0.46, w * 0.08, -3), plate(w * 0.5 - 90, hh * 0.76, 'mostly empty')); },
     (c) => { const { el, w, hh, m } = c; el.append(img('jupiter', m * 1.5, w * 0.62, hh * 0.48, { sun: [-0.7, 0.3, 0.6], tilt: 5, spin: 0.1 }), ship(w * 0.06, hh * 0.58, w * 0.4, 3)); },
     rm((c) => c.room('giants', { audrey: 'idle', crew: 'point' })),
