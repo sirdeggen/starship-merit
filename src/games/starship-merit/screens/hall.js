@@ -7,6 +7,7 @@ import { pip } from '../art/figure.js';
 import { CHAPTER_IDS } from '../save.js';
 import { CHAPTER_NAMES, chapterRow } from '../data.js';
 import { HALL } from '../story.js';
+import { isCompact, CKH } from '../layout.js';
 
 const PLANET = { 'deck-four': 'earth', moonlight: 'moon', 'red-dust': 'mars', giants: 'jupiter', rings: 'saturn' };
 const ROOM = { 'deck-four': 'Engineering', moonlight: 'Observatory', 'red-dust': 'Airlock bay', giants: 'Chart room', rings: 'Bridge and lab' };
@@ -59,7 +60,7 @@ export function hallScreen(env) {
   const next = CHAPTER_IDS.find((c) => !finished(c));
   const open0 = (c) => reached(c) || c === next;
   const build = () => {
-    const { w, h: hh, inset } = env.size(); el.replaceChildren(); const land = w > hh;
+    const { w, h: hh, inset } = env.size(); el.replaceChildren(); const land = w > hh; const compact = isCompact(w, hh);
     const bg = h('div', { class: 'layer' }); el.append(bg); spaceBackdrop(bg, { seed: 31, w, h: hh, sky: ['#05081C', '#13214F'], dpr: env.dpr, drift: !env.reduced, neb: [{ x: w * 0.2, y: hh * 0.25, size: Math.max(w, hh) * 0.8, a: '#6A4CC0', b: '#C2417D', c: '#2FD3E6', o: 0.7 }] });
     const sky = h('div', { class: 'layer' }); el.append(sky);
     const spr = (k, d, x, y, o = {}) => sky.append(h('img', { src: planetUrl(k, d, o), alt: '', style: { position: 'absolute', left: px(x - d * (k === 'saturn' ? 1.2 : 0.5)), top: px(y - d * (k === 'saturn' ? 1.2 : 0.5)), width: px(d * (k === 'saturn' ? 2.4 : 1)), height: px(d * (k === 'saturn' ? 2.4 : 1)) } }));
@@ -68,7 +69,8 @@ export function hallScreen(env) {
     const litList = CHAPTER_IDS.map((c) => open0(c) && reached(c));
     const LW = 1000; const LH = land ? 300 : 460; const cut = cutaway(LW, LH, litList, next);
     let k; let ox; let oy; let map;
-    if (land) { k = Math.min((w - 20 - inset.left - inset.right) / LW, 1.1); ox = (w - LW * k) / 2; oy = hh * 0.47 - (LH * k) / 2; map = (r) => [ox + r.x * k, oy + r.y * k, r.w * k, r.h * k]; }
+    if (compact) { k = Math.min((w - 104 - 22 - inset.left - inset.right) / 700, 1.1); ox = 104 + inset.left - 168 * k; oy = (hh - 84) / 2 + 6 - (LH * k) / 2 + 12; map = (r) => [ox + r.x * k, oy + r.y * k, r.w * k, r.h * k]; }
+    else if (land) { k = Math.min((w - 20 - inset.left - inset.right) / LW, 1.1); ox = (w - LW * k) / 2; oy = hh * 0.47 - (LH * k) / 2; map = (r) => [ox + r.x * k, oy + r.y * k, r.w * k, r.h * k]; }
     else { k = Math.min((hh - 270 - inset.bottom) / LW, (w - 20) / LH, 0.8); const cx = w / 2; const cy = 118 + (LW * k) / 2 + 14; ox = cx - (LW * k) / 2; oy = cy - (LH * k) / 2; map = (r) => { const px1 = cx + (r.y - LH / 2) * k; const px2 = cx + (r.y + r.h - LH / 2) * k; const py1 = cy - (r.x + r.w - LW / 2) * k; const py2 = cy - (r.x - LW / 2) * k; return [px1, py1, px2 - px1, py2 - py1]; }; }
     el.append(h('div', { class: 'abs', style: { left: px(ox), top: px(oy), width: px(LW * k), height: px(LH * k), transform: land ? '' : 'rotate(-90deg)', transformOrigin: '50% 50%', filter: 'drop-shadow(0 18px 24px rgba(0,0,0,.5))', pointerEvents: 'none' }, html: cut.svg.replace('<svg ', '<svg style="width:100%;height:100%" ') }));
     if (!land) { const wr = LW * k; const hr = LH * k; const cx = w / 2; const cy = 118 + wr / 2 + 14; Object.assign(el.lastChild.style, { left: px(cx - wr / 2), top: px(cy - hr / 2), width: px(wr), height: px(hr) }); }
@@ -79,8 +81,9 @@ export function hallScreen(env) {
       b.addEventListener('pointerdown', (e) => { e.preventDefault(); env.sounds.play('key'); if (!open) { const bob = el.querySelector('.pipbob'); if (bob) { bob.classList.remove('hop'); void bob.offsetWidth; bob.classList.add('hop'); } env.say(HALL[1]); return; } if (env.roundDue(c)) env.go('round', { chapter: c }); else env.enterChapter(c); }); el.append(b);
       if (c === next) el.append(h('div', { class: 'pipbob', style: land ? { left: px(x + rw / 2 - 32), top: px(y - 78), width: '64px', height: '64px' } : { left: px(x - 76), top: px(y + rh / 2 - 32), width: '64px', height: '64px' }, html: pip('point') }));
     }
-    const ws = wideKey({ name: 'workshop', label: 'SKY WORKSHOP', icon: 'workshop', w: 290, h: 84, onPress: () => env.go('workshop') }); place(ws, [(w - 290) / 2, hh - 10 - inset.bottom - 84 - 10, 290, 84]);
+    const WK = compact ? 232 : 290; const WH = compact ? CKH : 84; const ws = wideKey({ name: 'workshop', label: 'SKY WORKSHOP', icon: 'workshop', w: WK, h: WH, onPress: () => env.go('workshop') }); place(ws, compact ? [104 + inset.left, hh - 12 - inset.bottom - WH, WK, WH] : [(w - 290) / 2, hh - 10 - inset.bottom - 84 - 10, 290, 84]);
     const done = Boolean(env.S.rounds.rings?.signed); const by = hh - 10 - inset.bottom - 84 - 10; el.append(ws);
+    if (done && compact) { const rk = wideKey({ name: 'report', label: 'RING REPORT', icon: 'sign', w: WK, h: WH, onPress: () => env.go('ending', { step: 1 }) }); place(rk, [104 + inset.left + WK + 12, hh - 12 - inset.bottom - WH, WK, WH]); el.append(rk); } else
     if (done) {
       const rk = wideKey({ name: 'report', label: 'RING REPORT', icon: 'sign', w: 290, h: 84, onPress: () => env.go('ending', { step: 1 }) });
       const kk = Math.min(290, (w - 40 - 16) / 2); if (w >= 2 * 270 + 56) { place(ws, [(w - kk * 2 - 16) / 2, by, kk, 84]); place(rk, [(w - kk * 2 - 16) / 2 + kk + 16, by, kk, 84]); } else place(rk, [(w - 290) / 2, by - 100, 290, 84]);

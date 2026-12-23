@@ -5,6 +5,7 @@ import { spaceBackdrop } from '../art/space.js';
 import { planetUrl, planetFrame } from '../art/planets.js';
 import { FREEPLAY, WORLDS } from '../story.js';
 import { textOf } from '../lines.js';
+import { isCompact, CKW, CKH } from '../layout.js';
 
 const KINDS = ['rocky', 'ocean', 'desert', 'ice', 'gas', 'ringed', 'moon'];
 const PLANET = { rocky: 'rocky', ocean: 'ocean', desert: 'desert', ice: 'ice', gas: 'gas', ringed: 'ringed', moon: 'moon' };
@@ -21,28 +22,30 @@ export function workshopScreen(env) {
   const el = h('div', { class: 'screen workshop' }); let sketch = JSON.parse(JSON.stringify(env.S.free.sketch)); let sel = -1; let t0 = performance.now(); let raf = 0; let dead = false; let G = null; let cv = null; let editing = -1; let drag = null; let overlay = null;
   const save = () => env.update((s) => { s.free.sketch = JSON.parse(JSON.stringify(sketch)); }, { now: false });
   function build() {
-    const { w, h: hh, inset } = env.size(); el.replaceChildren(); overlay = null; const land = w > hh;
+    const { w, h: hh, inset } = env.size(); el.replaceChildren(); overlay = null; const land = w > hh; const compact = isCompact(w, hh);
     const bg = h('div', { class: 'layer' }); el.append(bg); spaceBackdrop(bg, { seed: 41, w, h: hh, sky: ['#05081C', '#0B1233'], dpr: env.dpr, drift: !env.reduced, density: 0.6, neb: [{ x: w * 0.7, y: hh * 0.3, size: Math.max(w, hh) * 0.7, a: '#6A4CC0', b: '#C2417D', c: '#2FD3E6', o: 0.45 }] });
-    const trayW = land ? 112 : 0; const trayH = land ? 0 : 104; const bx = 8 + inset.left; const by = 112 + inset.top; const bw = w - 16 - inset.left - inset.right - trayW; const bh = hh - by - 8 - inset.bottom - trayH - (land ? 0 : 0);
+    const POCK = compact ? 64 : 76; const twoRows = !land && w < 520; const trayW = compact ? 2 * POCK + 8 + 22 : land ? 112 : 0; const trayH = land ? 0 : twoRows ? 2 * POCK + 8 + 22 : 104; const bx = compact ? 104 + 72 + 8 + inset.left : 8 + inset.left; const by = compact ? 9 + inset.top : 112 + inset.top; const bw = compact ? w - 22 - CKW - 8 - trayW - 8 - bx - inset.right : w - 16 - inset.left - inset.right - trayW; const bh = hh - by - (compact ? 9 : 8) - inset.bottom - trayH - (land ? 0 : 0);
     G = { cx: bx + bw / 2, cy: by + bh / 2, hb: Math.min(bw, bh) / 2 - 12, w, h: hh };
     cv = h('canvas', { width: Math.round(w * env.dpr), height: Math.round(hh * env.dpr), style: { position: 'absolute', left: 0, top: 0, width: `${w}px`, height: `${hh}px`, touchAction: 'none' }, 'data-rect': 'sky', 'aria-label': 'The sky. Drop a world on a lane.', role: 'img' }); el.append(cv);
     cv.addEventListener('pointerdown', skyDown);
     // star picker
-    STARS.forEach((s, i) => { const k = key({ name: `star:${i}`, size: 72, label: ['YELLOW', 'ORANGE', 'RED', 'BLUE'][i], icon: 'facts', aria: s.name, cls: sketch.star === i ? 'on' : '', onPress: () => { sketch.star = i; env.sounds.play('place'); save(); build(); } }); k.style.left = `${26 + inset.left + i * (w < 520 ? 88 : 98)}px`; k.style.top = `${by + 2}px`; k.querySelector('.lens').style.background = `radial-gradient(circle at 50% 38%, ${s.c[0]}, ${s.c[1]} 55%, ${s.c[2]})`; if (sketch.star === i) k.style.outline = '4px solid var(--orange)'; el.append(k); });
+    STARS.forEach((s, i) => { const k = key({ name: `star:${i}`, size: 72, label: ['YELLOW', 'ORANGE', 'RED', 'BLUE'][i], icon: 'facts', aria: s.name, cls: sketch.star === i ? 'on' : '', onPress: () => { sketch.star = i; env.sounds.play('place'); save(); build(); } }); if (compact) { k.style.left = `${104 + inset.left}px`; k.style.top = `${by + i * (CKH + 7)}px`; } else { k.style.left = `${26 + inset.left + i * (w < 520 ? 88 : 98)}px`; k.style.top = `${by + 2}px`; } k.querySelector('.lens').style.background = `radial-gradient(circle at 50% 38%, ${s.c[0]}, ${s.c[1]} 55%, ${s.c[2]})`; if (sketch.star === i) k.style.outline = '4px solid var(--orange)'; el.append(k); });
     // the tray
-    const tray = h('div', { class: 'wstray', style: land ? { left: px(w - trayW - 8 - inset.right), top: px(by), width: px(trayW), height: px(hh - by - 8 - inset.bottom), flexDirection: 'column' } : { left: px(8 + inset.left), top: px(hh - trayH - 8 - inset.bottom), width: px(w - 16 - inset.left - inset.right), height: px(trayH), flexDirection: 'row' } });
+    const tray = h('div', { class: `wstray${compact || twoRows ? ' wrap' : ''}`, style: compact ? { left: px(w - 22 - CKW - 8 - trayW - inset.right), top: px(by), width: px(trayW), height: px(hh - by - 9 - inset.bottom), flexDirection: 'row' } : land ? { left: px(w - trayW - 8 - inset.right), top: px(by), width: px(trayW), height: px(hh - by - 8 - inset.bottom), flexDirection: 'column' } : { left: px(8 + inset.left), top: px(hh - trayH - 8 - inset.bottom), width: px(w - 16 - inset.left - inset.right), height: px(trayH), flexDirection: 'row' } });
+    tray.style.setProperty('--pock', `${POCK}px`);
     const pd = (kd) => (planetFrame(PLANET[kd]) > 1 ? 30 : 52);
     KINDS.forEach((kd) => { const b = h('button', { type: 'button', class: 'wpocket', 'data-rect': `world:${kd}`, 'aria-label': `${kd} world. Drag it into the sky.`, html: `<img alt="" src="${planetUrl(PLANET[kd], pd(kd), { sun: [-0.5, 0.5, 0.7], tilt: 10, roll: -8 })}" width="${pd(kd) * planetFrame(PLANET[kd]) * 0.8}" height="${pd(kd) * planetFrame(PLANET[kd]) * 0.8}">` }); b.addEventListener('pointerdown', (e) => trayDown(e, kd)); tray.append(b); });
     el.append(tray);
     const shelf = key({ name: 'shelf', label: 'NEW', icon: 'shelf', size: 72, aria: 'The shelf of saved systems', onPress: () => openShelf(false) }); shelf.querySelector('.hang').textContent = 'SHELF'; const narrow = w < 520; const ky = narrow ? hh - trayH - 8 - inset.bottom - 104 : 10; const kx = (i) => (narrow ? 14 + inset.left + (2 - i) * 112 : w - 10 - inset.right - 72 - 128 * (i + 2)); shelf.style.left = `${kx(0)}px`; shelf.style.top = `${ky}px`;
     const name = key({ name: 'name', label: 'NAME', icon: 'name', size: 72, aria: 'Name the system', onPress: openName }); name.style.left = `${kx(1)}px`; name.style.top = `${ky}px`; const back = key({ name: 'workshopBack', label: 'BACK', icon: 'back', size: 72, aria: 'Leave the sky workshop', onPress: () => { env.flush(); const p = env.prev && env.prev.name !== 'workshop' ? env.prev : { name: 'title', props: {} }; env.go(p.name, p.props); } }); back.style.left = `${kx(2)}px`; back.style.top = `${ky}px`;
+    if (compact) [shelf, name, back].forEach((k, i) => { k.style.left = `${w - 22 - CKW - inset.right}px`; k.style.top = `${by + i * (CKH + 7)}px`; });
     el.append(shelf, name, back);
     el.append(bezel(), ...hud(env, { hear: false }));
     renderPanel(); env.plate = textOf(FREEPLAY[0]);
   }
   function renderPanel() {
     el.querySelector('.wpanel')?.remove(); if (sel < 0 || !sketch.worlds[sel]) return; const wd = sketch.worlds[sel]; const { w } = env.size();
-    const p = h('div', { class: 'wpanel', style: { left: px(Math.max(120, w * 0.5 - 220)), top: '212px' } }, h('p', {}, textOf(WORLDS.find((x) => x.id === wd.kind))));
+    const cmp = isCompact(w, env.size().h); const geo0 = cmp ? { left: px(104 + 72 + 8), bottom: '9px', width: px(Math.max(250, w - 22 - CKW - 8 - 158 - 8 - 8 - 184)) } : { left: px(Math.max(120, w * 0.5 - 220)), top: '212px' }; const p = h('div', { class: `wpanel${cmp ? ' cp' : ''}`, style: geo0 }, h('p', {}, textOf(WORLDS.find((x) => x.id === wd.kind))));
     const row = h('div', { class: 'wkeys' }); ['SMALL', 'MEDIUM', 'LARGE'].forEach((l, i) => row.append(key({ name: `size:${i}`, label: l, icon: ['small', 'medium', 'large'][i], size: 64, aria: `${l[0] + l.slice(1).toLowerCase()} world`, onPress: () => { wd.size = i; env.sounds.play('place'); save(); renderPanel(); } }))); row.append(key({ name: 'bin', label: 'BIN', icon: 'bin', size: 64, aria: 'Take this world away', onPress: () => { sketch.worlds.splice(sel, 1); for (const o of sketch.worlds) { if (o.parent === sel) o.parent = -1; else if (o.parent > sel) o.parent--; } sel = -1; env.sounds.play('back'); save(); renderPanel(); } }));
     for (const k of row.children) k.style.position = 'relative'; p.append(row); el.append(p); env.say(WORLDS.find((x) => x.id === wd.kind));
   }

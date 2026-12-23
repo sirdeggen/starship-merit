@@ -4,18 +4,19 @@ import { hud } from '../hud.js';
 import { pip } from '../art/figure.js';
 import { TITLE } from '../story.js';
 import { titleScreen } from './title.js';
+import { isCompact, CKH } from '../layout.js';
 
 const LINE = (id) => TITLE.find((l) => l.id === id);
 export function confirmScreen(env) {
   const el = h('div', { class: 'screen confirm' });
   const build = () => {
-    const { w, h: hh } = env.size(); el.replaceChildren(); const land = w > hh;
+    const { w, h: hh } = env.size(); el.replaceChildren(); const land = w > hh; const compact = isCompact(w, hh);
     const under = titleScreen(env); el.append(under.el); under.destroy(); el.firstChild.style.filter = 'brightness(.45)'; el.firstChild.style.pointerEvents = 'none'; for (const b of el.firstChild.querySelectorAll('button')) { b.tabIndex = -1; b.removeAttribute('data-rect'); }
-    const cw = land ? 640 : 600; const ch = land ? 380 : 480;
-    const card = h('div', { class: 'ccard', role: 'dialog', 'aria-label': 'Start a new log?', style: { width: px(cw), height: px(ch), left: px((w - cw) / 2), top: px((hh - ch) / 2) } });
+    const cw = compact ? w - 104 - 22 : land ? 640 : 600; const ch = compact ? Math.min(300, hh - 18) : land ? 380 : 480; const cl = compact ? 104 : (w - cw) / 2;
+    const card = h('div', { class: 'ccard', role: 'dialog', 'aria-label': 'Start a new log?', style: { width: px(cw), height: px(ch), left: px(cl), top: px((hh - ch) / 2) } });
     card.append(h('div', { class: 'cpic', html: logPic() }), h('div', { class: 'cside' }, h('p', {}, LINE('new-ask').text),
-      wideKey({ name: 'keepOld', label: 'KEEP OLD LOG', icon: 'keep', primary: true, w: 270, h: 84, onPress: () => env.go('title') }),
-      wideKey({ name: 'startNew', label: 'START NEW LOG', icon: 'fresh', w: 270, h: 84, onPress: () => { env.hush(); env.reset(); env.say(LINE('new-done')); env.go('title'); } })));
+      wideKey({ name: 'keepOld', label: 'KEEP OLD LOG', icon: 'keep', primary: true, w: compact ? 270 : 270, h: compact ? CKH : 84, onPress: () => env.go('title') }),
+      wideKey({ name: 'startNew', label: 'START NEW LOG', icon: 'fresh', w: compact ? 270 : 270, h: compact ? CKH : 84, onPress: () => { env.hush(); env.reset(); env.say(LINE('new-done')); env.go('title'); } })));
     for (const k of card.querySelectorAll('.wide')) k.style.position = 'relative';
     card.append(h('div', { class: 'cpip', html: pip('thinking') }));
     el.append(card, bezel(), ...hud(env, { log: false, sound: false }));

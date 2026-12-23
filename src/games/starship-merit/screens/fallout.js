@@ -1,7 +1,7 @@
 // What the crew finds, kindly, at the start of the next chapter: a fault to mend together, and a false line to cross out and rewrite.
 import { h, key, bezel, place, px } from '../ui.js';
 import { hud } from '../hud.js';
-import { consoleLayout } from '../layout.js';
+import { screenLayout } from '../layout.js';
 import { roomScene } from '../art/rooms.js';
 import { figure, bust } from '../art/figure.js';
 import { createMend } from './mend.js';
@@ -28,9 +28,9 @@ export function falloutScreen(env, { chapter, then }) {
     env.afterFallout(then, chapter);
   }
   function render() {
-    const { w, h: hh, inset } = env.size(); el.replaceChildren(); L = consoleLayout(w, hh, { lines: 2, needH: 420, inset }); const st = steps[i];
+    const { w, h: hh, inset } = env.size(); el.replaceChildren(); L = screenLayout(w, hh, { lines: 2, needH: 420, inset }); const st = steps[i];
     const room = roomScene({ chapter, w, h: hh, mode: 'night', done: new Set(Object.keys(env.S.solved)), flags: roomFlags(chapter, st.k === 'mend' || i > 1 ? new Set([fault.id]) : new Set()), who: { audrey: 'idle', crew: 'idle' }, dpr: env.dpr, seed: 9 });
-    el.append(room.el); const plate = h('div', { class: 'plate', role: 'status', 'aria-live': 'polite' }, h('span', { class: 'pmark', html: icon('hear', 30) }), plateText = h('span', { class: 'ptext' })); place(plate, L.plate); el.append(plate);
+    el.append(room.el); const plate = h('div', { class: 'plate', role: 'status', 'aria-live': 'polite' }, h('span', { class: 'pmark', html: icon('hear', 30) }), plateText = h('span', { class: 'ptext' })); place(plate, L.plate); plate.style.fontSize = `${L.fontSize}px`; plate.firstChild.style.width = plate.firstChild.style.height = `${L.mark}px`; el.append(plate);
     const next = key({ name: 'next', label: 'NEXT', icon: 'next', size: 84, primary: true, aria: 'Next', onPress: advance }); place(next, L.keys.primary);
     if (st.k === 'line') { plateText.textContent = textOf(st.line); env.plate = plateText.textContent; el.append(next); if (!waiting) env.say(st.line); }
     else if (st.k === 'mend') { plateText.textContent = story.mend.say; env.plate = story.mend.say; box = h('div', { class: 'mendbox' }); place(box, L.board); mendUi = createMend({ gesture: story.mend.gesture, env, crew, onDone: () => { env.moves++; env.sounds.play('place'); advance(); } }); box.append(mendUi.el); el.append(box); mendUi.resize({ w: L.board[2], h: L.board[3] }); env.mode = 'mend'; if (!waiting) env.say(story.mend.say); }

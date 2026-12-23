@@ -8,6 +8,7 @@ import { PUZ, storyOf, chapterOfPuzzle, chapterRow } from '../data.js';
 import { outcome, listNames } from '../rules/round.js';
 import { fill, textOf } from '../lines.js';
 import { planetUrl } from '../art/planets.js';
+import { isCompact, CKW, CKH } from '../layout.js';
 
 const crewOfPuzzle = (p) => ST[chapterOfPuzzle(p)].crew;
 export function openBook(env) {
@@ -37,9 +38,9 @@ export function openBook(env) {
   };
   const factCards = () => env.S.facts.map((k) => { const [pid, fid] = k.split('.'); const st = storyOf(pid); const f = (st.facts || []).find((x, i) => String(x.id ?? i) === fid); return f ? { pid, f } : null; }).filter(Boolean);
   function build() {
-    const { w, h: hh, inset } = env.size(); veil.replaceChildren(); const land = w > hh;
-    const per = land ? 3 : 4; const list = tab === 'log' ? entries() : factCards(); const spread = land ? 2 : 1; const pages = Math.max(1, Math.ceil(list.length / per)); const maxPage = Math.max(0, Math.ceil(pages / spread) - 1); page = Math.min(page, maxPage);
-    const bw = land ? Math.min(980, w - 40) : Math.min(720, w - 24); const bh = hh - 132 - inset.bottom - 124; const bx = (w - bw) / 2; const by = 118;
+    const { w, h: hh, inset } = env.size(); veil.replaceChildren(); const land = w > hh; const compact = isCompact(w, hh);
+    const per = compact ? 2 : land ? 3 : 4; const list = tab === 'log' ? entries() : factCards(); const spread = land && !compact ? 2 : 1; const pages = Math.max(1, Math.ceil(list.length / per)); const maxPage = Math.max(0, Math.ceil(pages / spread) - 1); page = Math.min(page, maxPage);
+    const bw = compact ? w - 104 - 22 - CKW - 8 - inset.left - inset.right : land ? Math.min(980, w - 40) : Math.min(720, w - 24); const bh = compact ? hh - 9 - 56 - 9 - inset.bottom : hh - 132 - inset.bottom - 124; const bx = compact ? 104 + inset.left : (w - bw) / 2; const by = compact ? 9 + 56 : 118;
     const book = h('div', { class: 'bookbox', style: { left: px(bx), top: px(by), width: px(bw), height: px(bh) } });
     for (let s = 0; s < spread; s++) {
       const slice = list.slice((page * spread + s) * per, (page * spread + s + 1) * per); const pg = h('div', { class: 'bpage', style: { width: px(land ? (bw - 60) / 2 : bw - 44) } });
@@ -48,11 +49,11 @@ export function openBook(env) {
       book.append(pg);
     }
     veil.append(book);
-    const tabs = ['log', 'facts'].map((t) => h('button', { type: 'button', class: `btab${tab === t ? ' on' : ''}`, 'data-rect': `tab:${t}`, 'aria-label': t === 'log' ? 'Log entries' : 'Discoveries', onpointerdown: (e) => { e.preventDefault(); tab = t; page = 0; build(); } }, t === 'log' ? 'LOG' : 'FACTS')); tabs.forEach((t, i) => { t.style.left = px(Math.max(bx + 24, 14 + inset.left + 100) + i * (w < 520 ? 100 : 120)); t.style.top = px(by - 44); if (w < 520) t.style.width = px(94); veil.append(t); });
-    const back = key({ name: 'bookBack', label: 'BACK', icon: 'back', size: 72, aria: 'Close the log book', onPress: close }); back.style.left = `${w - 10 - inset.right - 80}px`; back.style.top = '10px';
+    const tabs = ['log', 'facts'].map((t) => h('button', { type: 'button', class: `btab${tab === t ? ' on' : ''}`, 'data-rect': `tab:${t}`, 'aria-label': t === 'log' ? 'Log entries' : 'Discoveries', onpointerdown: (e) => { e.preventDefault(); tab = t; page = 0; build(); } }, t === 'log' ? 'LOG' : 'FACTS')); tabs.forEach((t, i) => { t.style.left = px(Math.max(bx + 24, 14 + inset.left + 100) + i * (w < 520 ? 100 : 120)); t.style.top = px(by - (compact ? 56 : 44)); if (w < 520) t.style.width = px(94); if (compact) { t.style.left = px(bx + i * 124); t.style.height = '56px'; } veil.append(t); });
+    const back = key({ name: 'bookBack', label: 'BACK', icon: 'back', size: 72, aria: 'Close the log book', onPress: close }); if (compact) { back.style.left = `${w - 22 - inset.right - CKW}px`; back.style.top = `${9 + inset.top}px`; } else { back.style.left = `${w - 10 - inset.right - 80}px`; back.style.top = '10px'; }
     const prev = key({ name: 'prevPage', label: 'PAGE', icon: 'prev', size: 72, aria: 'Page back', quiet: page === 0, onPress: () => { if (page > 0) { page--; build(); } } }); const next = key({ name: 'nextPage', label: 'PAGE', icon: 'next', size: 72, aria: 'Page forward', quiet: page >= maxPage, onPress: () => { if (page < maxPage) { page++; build(); } } });
-    prev.style.left = `${bx}px`; next.style.left = `${bx + bw - 72}px`; prev.style.top = next.style.top = `${hh - 124 - inset.bottom}px`;
-    const home = key({ name: 'home', label: 'HOME', icon: 'home', size: 72, aria: 'Home', onPress: () => env.onHome() }); home.style.left = `${14 + inset.left}px`; home.style.top = '10px';
+    if (compact) { prev.style.left = next.style.left = `${w - 22 - inset.right - CKW}px`; prev.style.top = `${9 + inset.top + CKH + 7}px`; next.style.top = `${9 + inset.top + 2 * (CKH + 7)}px`; } else { prev.style.left = `${bx}px`; next.style.left = `${bx + bw - 72}px`; prev.style.top = next.style.top = `${hh - 124 - inset.bottom}px`; }
+    const home = key({ name: 'home', label: 'HOME', icon: 'home', size: 72, aria: 'Home', onPress: () => env.onHome() }); home.style.left = `${(compact ? 22 : 14) + inset.left}px`; home.style.top = `${compact ? 9 + inset.top : 10}px`;
     veil.append(home, back, prev, next, bezel());
     for (const r of veil.querySelectorAll('[data-say]')) r.addEventListener('pointerdown', () => env.say(storyOf(r.dataset.say).log));
     for (const s of veil.querySelectorAll('[data-stamp]')) s.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); const [p, c] = s.dataset.stamp.split(':'); if (!env.S.stamps[p]?.[c]) { env.update((S2) => { (S2.stamps[p] ||= {})[c] = true; }); env.sounds.play('stamp'); build(); } });

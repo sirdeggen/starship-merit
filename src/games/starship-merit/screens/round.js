@@ -1,7 +1,7 @@
 // The night round: nobody is looking. She checks what she likes, signs what she did, and the log says what is true.
 import { h, key, wideKey, bezel, place, px } from '../ui.js';
 import { hud } from '../hud.js';
-import { consoleLayout } from '../layout.js';
+import { consoleLayout, compactLayout, isCompact, CFONT } from '../layout.js';
 import { roomScene } from '../art/rooms.js';
 import { figure, pip } from '../art/figure.js';
 import { outcome } from '../rules/round.js';
@@ -37,13 +37,15 @@ export function roundScreen(env, { chapter }) {
   function build() {
     const { w, h: hh, inset } = env.size(); el.replaceChildren(); overlay = null;
     const first = consoleLayout(w, hh, { lines: 2, needH: 0, inset }); const strs = [textOf(ROUND_CARDS.checking), ...tabs.flatMap((t) => [t.ok, t.found, t.fixed].filter(Boolean).map((x) => textOf(x))), textOf({ text: story.mend.say })]; const availW = first.plate[2] - 40 - 44 - (w < 520 ? 0 : 96);
-    L = consoleLayout(w, hh, { lines: Math.max(2, ...strs.map((t) => Math.ceil(((M.plate26[t] ?? t.length * 13) * 1.05) / availW))), needH: 440, inset });
+    const compact = isCompact(w, hh);
+    if (compact) { const cw0 = compactLayout(w, hh, { lines: 2, primary: false, inset }).plate[2]; const av = cw0 - 40 - 44 - 8 - 56; L = compactLayout(w, hh, { lines: Math.max(1, ...strs.map((t) => Math.ceil(((M.plate26[t] ?? t.length * 13) * (CFONT / 26) * 1.12) / av))), primary: false, inset }); }
+    else L = consoleLayout(w, hh, { lines: Math.max(2, ...strs.map((t) => Math.ceil(((M.plate26[t] ?? t.length * 13) * 1.05) / availW))), needH: 440, inset });
     const done = new Set([...checked]); const room = roomScene({ chapter, w, h: hh, mode: 'night', done: new Set(Object.keys(env.S.solved)), flags: roomFlags(chapter, done), dpr: env.dpr, seed: 9, who: w < 520 ? {} : { audrey: 'idle' }, pipState: 'sleepy' });
     el.append(room.el); tabLamps(el, room, room.spots, tabs, checked, onTab);
     const plate = h('div', { class: 'plate', role: 'status', 'aria-live': 'polite' }); const mark = h('button', { type: 'button', class: 'pmark', 'aria-label': 'Hear this line again', 'data-rect': 'plate', onpointerdown: (e) => { e.preventDefault(); env.say(plateLine); } }, h('span', { html: icon('hear', 30) }));
     plateText = h('span', { class: 'ptext' }); const lamps = h('span', { class: 'rlamps' }, ...tabs.map((t) => h('i', { class: checked.has(t.id) ? 'on' : '' })));
-    plate.append(mark, plateText, lamps); place(plate, L.plate); plate.style.fontSize = '26px'; el.append(plate);
-    const sign = key({ name: 'sign', label: 'SIGN', icon: 'sign', size: 84, primary: true, aria: 'Sign the round', onPress: onSign }); place(sign, L.keys.primary); el.append(sign, bezel(), ...hud(env, { hear: false }));
+    plate.append(mark, plateText, lamps); place(plate, L.plate); plate.style.fontSize = compact ? `${CFONT}px` : '26px'; if (compact) mark.style.width = mark.style.height = '56px'; el.append(plate);
+    const sign = key({ name: 'sign', label: 'SIGN', icon: 'sign', size: 84, primary: true, aria: 'Sign the round', onPress: onSign }); place(sign, compact ? L.keys.pip : L.keys.primary); el.append(sign, bezel(), ...hud(env, { hear: false }));
     setPlate(plateLine || (checked.size ? ROUND_CARDS.checking : ROUND_CARDS.checking));
     if (phase === 'mend') openMend(tabs.find((t) => t.fault), true); else if (phase === 'card') openCard(); else if (phase === 'again') openAgain();
   }
