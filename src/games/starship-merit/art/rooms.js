@@ -7,11 +7,11 @@ import { figure, pip, isAdult, FIG_RATIO } from './figure.js';
 
 const INK = '#0A1030';
 const LIGHT = {
-  'deck-four': { key: '#FF8A3D', fill: '#8CF3FF', wall: ['#16255A', '#0E1A44'], shadow: '#0B1233', sky: ['#05081C', '#13214F'] },
-  moonlight: { key: '#BFD8FF', fill: '#BFD8FF', wall: ['#1A2A5C', '#101C46'], shadow: '#1A2A5C', sky: ['#05081C', '#0B1233'] },
-  'red-dust': { key: '#FFB36B', fill: '#FF9A5A', wall: ['#3A2358', '#27183F'], shadow: '#3A2358', sky: ['#1A0F1F', '#4A2230'] },
-  giants: { key: '#FFC15E', fill: '#FFC15E', wall: ['#1E1A52', '#14123A'], shadow: '#16124A', sky: ['#0E0B26', '#2A1B3A'] },
-  rings: { key: '#F0D9A0', fill: '#F0D9A0', wall: ['#16206A', '#0F1850'], shadow: '#16124A', sky: ['#070A24', '#16124A'] },
+  'deck-four': { key: '#FF8A3D', fill: '#8CF3FF', wall: ['#16255A', '#0E1A44'], shadow: '#0B1233', sky: ['#05081C', '#13214F'], floor: ['#2A3A78', '#101A44'] },
+  moonlight: { key: '#BFD8FF', fill: '#BFD8FF', wall: ['#1A2A5C', '#101C46'], shadow: '#1A2A5C', sky: ['#05081C', '#0B1233'], floor: ['#4A5778', '#1E2744'] },
+  'red-dust': { key: '#FFB36B', fill: '#FF9A5A', wall: ['#3A2358', '#27183F'], shadow: '#3A2358', sky: ['#1A0F1F', '#4A2230'], floor: ['#6A4066', '#2E1B40'] },
+  giants: { key: '#FFC15E', fill: '#FFC15E', wall: ['#1E1A52', '#14123A'], shadow: '#16124A', sky: ['#0E0B26', '#2A1B3A'], floor: ['#34306E', '#16123E'] },
+  rings: { key: '#F0D9A0', fill: '#F0D9A0', wall: ['#16206A', '#0F1850'], shadow: '#16124A', sky: ['#070A24', '#16124A'], floor: ['#2E3C88', '#121A52'] },
 };
 export const lightOf = (c) => LIGHT[c];
 let uid = 0;
@@ -104,7 +104,14 @@ export function roomScene({ chapter, w, h, crewWho, bigWindow = false, lift = 0,
   const el = dom('div', { class: `room ${mode}`, style: { position: 'absolute', inset: 0, overflow: 'hidden' } });
   const bg = dom('div', { style: { position: 'absolute', inset: 0 } }); el.append(bg);
   spaceBackdrop(bg, { seed, w, h, sky: L.wall, dpr, density: 0.2, drift: false });
-  const win = chapter === 'rings' || bigWindow ? (land ? [w * 0.07, h * 0.1, w * 0.6, h * 0.46] : [w * 0.07, h * 0.05, w * 0.86, h * 0.34]) : land ? [w * 0.1, h * 0.12, w * 0.5, h * 0.4] : [w * 0.1, h * 0.06, w * 0.8, h * 0.3];
+  const WIN = {
+    'deck-four': land ? [w * 0.1, h * 0.12, w * 0.5, h * 0.4] : [w * 0.1, h * 0.06, w * 0.8, h * 0.3],
+    moonlight: land ? [w * 0.12, h * 0.07, w * 0.34, h * 0.53] : [w * 0.2, h * 0.04, w * 0.6, h * 0.37],
+    'red-dust': land ? [w * 0.1, h * 0.1, h * 0.46, h * 0.46] : [w * 0.17, h * 0.05, w * 0.66, w * 0.66],
+    giants: land ? [w * 0.05, h * 0.14, w * 0.64, h * 0.27] : [w * 0.06, h * 0.07, w * 0.88, h * 0.21],
+    rings: land ? [w * 0.07, h * 0.1, w * 0.6, h * 0.46] : [w * 0.07, h * 0.05, w * 0.86, h * 0.34],
+  };
+  const win = bigWindow ? WIN.rings : WIN[chapter]; const winR = chapter === 'moonlight' && !bigWindow ? (win[2] / 2) : chapter === 'red-dust' && !bigWindow ? win[2] / 2 : 26;
   const floorY = land ? h * 0.76 : h * 0.72; const bandY = floorY - 4; const u = Math.min(w, h) * (land ? 0.1 : 0.095);
   const spots = {}; let items = '';
   const put = (kind, x, y, o = {}, name = null, sc = 1) => { const [svg, box] = ITEMS[kind](u * sc, o); items += `<ellipse cx="${x}" cy="${y + 4}" rx="${box[2] * 0.5}" ry="${u * 0.14}" fill="rgba(0,0,0,.35)"/><g transform="translate(${x} ${y})" class="item item-${kind}">${svg}</g>`; if (name) spots[name] = [x + box[0], y + box[1], box[2], box[3]]; };
@@ -154,12 +161,12 @@ export function roomScene({ chapter, w, h, crewWho, bigWindow = false, lift = 0,
   }
   const [wx, wy, ww, wh] = win;
   const tint = night ? 'rgba(6,10,40,.5)' : dust ? 'rgba(20,30,70,.55)' : 'transparent';
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" class="roomsvg" aria-hidden="true"><defs>${['#FFC93C', '#2FD3E6'].map((c) => `<radialGradient id="gw${c.slice(1)}"><stop offset="0" stop-color="${c}" stop-opacity=".9"/><stop offset=".5" stop-color="${c}" stop-opacity=".3"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('')}<linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A3A78"/><stop offset="1" stop-color="#101A44"/></linearGradient>
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" class="roomsvg" aria-hidden="true"><defs>${['#FFC93C', '#2FD3E6'].map((c) => `<radialGradient id="gw${c.slice(1)}"><stop offset="0" stop-color="${c}" stop-opacity=".9"/><stop offset=".5" stop-color="${c}" stop-opacity=".3"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('')}<linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${L.floor[0]}"/><stop offset="1" stop-color="${L.floor[1]}"/></linearGradient>
     <linearGradient id="${id}c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4E9CE"/><stop offset="1" stop-color="#C9B98C"/></linearGradient><linearGradient id="${id}beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${L.fill}" stop-opacity=".22"/><stop offset="1" stop-color="${L.fill}" stop-opacity="0"/></linearGradient><radialGradient id="${id}pool"><stop offset="0" stop-color="${L.key}" stop-opacity=".4"/><stop offset="1" stop-color="${L.key}" stop-opacity="0"/></radialGradient></defs>
     <rect x="0" y="0" width="${w}" height="${h * 0.075}" fill="url(#${id}c)" stroke="${INK}" stroke-width="4"/>${pipe(-10, h * 0.105, w + 10, h * 0.105, h * 0.012, '#F4E9CE')}${pipe(-10, h * 0.14, w + 10, h * 0.14, h * 0.008, '#FF6A1F')}
     ${Array.from({ length: Math.round(w / 170) }, (_, i) => `<path d="M${(i + 0.5) * 170} ${h * 0.15} V${floorY}" stroke="${INK}" stroke-width="3" opacity=".28"/>`).join('')}
     ${decor(chapter, w, h, floorY, land, id, L, night)}
-    ${windowSvg(chapter, wx, wy, ww, wh, 26, id)}
+    ${windowSvg(chapter, wx, wy, ww, wh, winR, id)}
     ${bolts(wx, wy + wh + 30, ww, 9)}
     <path d="M0 ${floorY} H${w} V${h} H0Z" fill="url(#${id}f)" stroke="${INK}" stroke-width="4"/>${Array.from({ length: 12 }, (_, i) => `<path d="M${w * (i / 11)} ${floorY} L${w * 0.5 + (w * (i / 11) - w * 0.5) * 2.6} ${h}" stroke="#3A4C94" stroke-width="2" opacity=".55"/>`).join('')}
     <path d="M0 ${floorY + (h - floorY) * 0.28} H${w}" stroke="#FF6A1F" stroke-width="5" opacity=".85"/><path d="M0 ${floorY + 3} H${w}" stroke="#F4E9CE" stroke-width="4" opacity=".7"/>
