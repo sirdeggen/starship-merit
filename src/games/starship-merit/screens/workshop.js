@@ -12,6 +12,8 @@ const STARS = [{ name: 'Yellow star', c: ['#FFFBE0', '#FFC93C', '#FF8A3D'], r: 1
 const LANES = [0.18, 0.3, 0.44, 0.6, 0.78]; const PERIOD = (i) => 8 * (LANES[i] / LANES[0]) ** 1.5;
 const ADJ = ['Silver', 'Amber', 'Quiet', 'Bright', 'Little', 'Golden', 'Blue', 'Dancing']; const NOUN = ['Garden', 'Harbour', 'Lantern', 'Meadow', 'Orchard', 'Pond', 'Lighthouse', 'Kite'];
 const SIZE = [0.7, 1, 1.4];
+/** A new world starts at the size its kind really has, in order: gas giants and ringed worlds large, rocky and ice worlds small, desert and ocean worlds middling. */
+const DEFAULT_SIZE = { gas: 2, ringed: 2, rocky: 0, ice: 0, desert: 1, ocean: 1, moon: 0 };
 const images = new Map();
 const sprite = (kind, d) => { const k = `${kind}${d}`; if (!images.has(k)) { const i = new Image(); i.src = planetUrl(PLANET[kind], d, { sun: [-0.5, 0.5, 0.7], tilt: kind === 'ringed' ? 16 : 10, roll: -8 }); images.set(k, i); } return images.get(k); };
 
@@ -54,6 +56,11 @@ export function workshopScreen(env) {
   function frame() {
     if (dead) return; const g = cv.getContext('2d'); const dpr = env.dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, G.w, G.h); const t = (performance.now() - t0) / 1000; const star = STARS[sketch.star];
     for (let i = 0; i < 5; i++) { const r = LANES[i] * G.hb / 0.78 * 0.95; g.strokeStyle = 'rgba(244,233,206,.2)'; g.setLineDash([4, 12]); g.lineWidth = 2.4; g.beginPath(); g.ellipse(G.cx, G.cy, r, r * 0.9, 0, 0, 7); g.stroke(); }
+    if (sketch.worlds.length < 3) for (const [ln, ph] of [[1, 0.1], [2, 0.6], [3, 0.35]]) { // ghost slots: a quiet reason to drop a world
+      const r = LANES[ln] * G.hb / 0.78 * 0.95; const a = ph * Math.PI * 2; const x = G.cx + Math.cos(a) * r; const y = G.cy + Math.sin(a) * r * 0.9; const pulse = env.reduced ? 0.4 : 0.35 + 0.15 * Math.sin(t * 2 + ln);
+      g.strokeStyle = `rgba(140,243,255,${pulse})`; g.lineWidth = 3; g.setLineDash([5, 7]); g.beginPath(); g.arc(x, y, 28, 0, 7); g.stroke(); g.setLineDash([]); g.beginPath(); g.moveTo(x - 9, y); g.lineTo(x + 9, y); g.moveTo(x, y - 9); g.lineTo(x, y + 9); g.stroke();
+    }
+    { const cyc = env.reduced ? 0.15 : (t % 45) / 45; if (cyc < 0.3) { const f = cyc / 0.3; const x = G.w * (1.0 - 0.9 * f); const y = G.h * (0.1 + 0.3 * f); const tl = g.createLinearGradient(x, y, x + 150, y - 54); tl.addColorStop(0, 'rgba(200,245,255,.85)'); tl.addColorStop(1, 'rgba(200,245,255,0)'); g.strokeStyle = tl; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 150, y - 54); g.stroke(); g.lineCap = 'butt'; g.fillStyle = '#F4FFFF'; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); } }
     g.setLineDash([]); const sr = 34 * star.r; const gl = g.createRadialGradient(G.cx, G.cy, 4, G.cx, G.cy, sr * 3.2); gl.addColorStop(0, `${star.c[1]}aa`); gl.addColorStop(1, `${star.c[1]}00`); g.fillStyle = gl; g.beginPath(); g.arc(G.cx, G.cy, sr * 3.2, 0, 7); g.fill();
     for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.283 + t * 0.05; const long = i % 2 === 0; g.beginPath(); g.moveTo(G.cx + Math.cos(a - 0.12) * sr * 0.9, G.cy + Math.sin(a - 0.12) * sr * 0.9); g.lineTo(G.cx + Math.cos(a) * sr * (long ? 1.7 : 1.35), G.cy + Math.sin(a) * sr * (long ? 1.7 : 1.35)); g.lineTo(G.cx + Math.cos(a + 0.12) * sr * 0.9, G.cy + Math.sin(a + 0.12) * sr * 0.9); g.closePath(); g.fillStyle = star.c[1]; g.globalAlpha = long ? 0.8 : 0.55; g.fill(); g.globalAlpha = 1; }
     const sg = g.createRadialGradient(G.cx - sr * 0.3, G.cy - sr * 0.3, 2, G.cx, G.cy, sr); sg.addColorStop(0, star.c[0]); sg.addColorStop(0.6, star.c[1]); sg.addColorStop(1, star.c[2]); g.fillStyle = sg; g.beginPath(); g.arc(G.cx, G.cy, sr, 0, 7); g.fill(); g.lineWidth = 3; g.strokeStyle = '#0A1030'; g.stroke();
@@ -75,11 +82,11 @@ export function workshopScreen(env) {
     e.preventDefault(); const b = el.getBoundingClientRect(); drag = { index: -1, kind, x: e.clientX - b.left, y: e.clientY - b.top, sx: e.clientX - b.left, sy: e.clientY - b.top, live: false };
     const mv = (ev) => { drag.x = ev.clientX - b.left; drag.y = ev.clientY - b.top; if (!drag.live && Math.hypot(drag.x - drag.sx, drag.y - drag.sy) > 10) drag.live = true; };
     const up = (ev) => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); const d = drag; drag = null; const ux = ev.clientX - b.left; const uy = ev.clientY - b.top; const inSky = Math.hypot(ux - G.cx, uy - G.cy) < G.hb * 1.15;
-      if (!d.live || !inSky) { if (!d.live && sketch.worlds.length < 8) { /* a tap puts the world on the next free lane */ const lane = sketch.worlds.length % 5; { const host = kind === 'moon' ? sketch.worlds.findIndex((o) => o.kind !== 'moon' && !(o.parent >= 0)) : -1; sketch.worlds.push(host >= 0 ? { kind, lane: sketch.worlds[host].lane, phase: (sketch.worlds.length * 0.37) % 1, size: 0, parent: host } : { kind, lane, phase: (sketch.worlds.length * 0.37) % 1, size: 1, parent: -1 }); } env.sounds.play('world', lane); save(); } else if (d.live) env.sounds.play('back'); return; }
+      if (!d.live || !inSky) { if (!d.live && sketch.worlds.length < 8) { /* a tap puts the world on the next free lane */ const lane = sketch.worlds.length % 5; { const host = kind === 'moon' ? sketch.worlds.findIndex((o) => o.kind !== 'moon' && !(o.parent >= 0)) : -1; sketch.worlds.push(host >= 0 ? { kind, lane: sketch.worlds[host].lane, phase: (sketch.worlds.length * 0.37) % 1, size: 0, parent: host } : { kind, lane, phase: (sketch.worlds.length * 0.37) % 1, size: DEFAULT_SIZE[kind] ?? 1, parent: -1 }); } env.sounds.play('world', lane); save(); } else if (d.live) env.sounds.play('back'); return; }
       if (sketch.worlds.length >= 8) { ringTray(); return; } const lane = laneAt(ux, uy); const tNow = (performance.now() - t0) / 1000; let parent = -1;
       if (kind === 'moon') { let bd = 74; sketch.worlds.forEach((o, i) => { if (o.kind === 'moon' || o.parent >= 0) return; const [qx, qy] = pos(o, tNow); const dd = Math.hypot(qx - ux, qy - uy); if (dd < bd) { bd = dd; parent = i; } }); }
       if (parent >= 0) { const [qx, qy] = pos(sketch.worlds[parent], tNow); const a0 = Math.atan2((uy - qy) / 0.9, ux - qx) / (Math.PI * 2) - (env.reduced ? 0 : tNow / 2.6); sketch.worlds.push({ kind, lane: sketch.worlds[parent].lane, phase: ((a0 % 1) + 1) % 1, size: 0, parent }); } else
-      sketch.worlds.push({ kind, lane, phase: phaseAt(ux, uy, lane, tNow), size: 1, parent: -1 }); env.sounds.play('world', lane); save(); };
+      sketch.worlds.push({ kind, lane, phase: phaseAt(ux, uy, lane, tNow), size: DEFAULT_SIZE[kind] ?? 1, parent: -1 }); env.sounds.play('world', lane); save(); };
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   }
   function ringTray() { const t = el.querySelector('.wstray'); t?.classList.add('ringed'); setTimeout(() => t?.classList.remove('ringed'), 1200); }
