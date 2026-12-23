@@ -17,13 +17,13 @@ export const lightOf = (c) => LIGHT[c];
 let uid = 0;
 
 /** What the window shows, per chapter: drawn into an SVG rect (x, y, w, hh). */
-function sky(chapter, x, y, w, hh, id) {
+function sky(chapter, x, y, w, hh, id, plain = false) {
   const cx = x + w / 2; const cy = y + hh / 2; const m = Math.min(w, hh);
   const img = (kind, d, ix, iy, opts) => { const f = planetFrame(kind); const s = d * f; return `<image href="${planetUrl(kind, Math.round(d), opts)}" x="${ix - s / 2}" y="${iy - s / 2}" width="${s}" height="${s}"/>`; };
   switch (chapter) {
     case 'deck-four': return `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="url(#${id}sk)"/>${img('earth', w * 1.5, cx + w * 0.1, y + hh * 0.5 + w * 0.75, { sun: [-0.7, 0.55, 0.55], tilt: 8, spin: 0.36 })}
       <ellipse cx="${x + w * 0.04}" cy="${y + hh * 0.92}" rx="${w * 0.3}" ry="${hh * 0.22}" fill="url(#${id}sun)"/><circle cx="${x + w * 0.04}" cy="${y + hh * 0.92}" r="${m * 0.13}" fill="#FFE9BC"/><circle cx="${x + w * 0.04}" cy="${y + hh * 0.92}" r="${m * 0.09}" fill="#FFC93C"/>`;
-    case 'moonlight': return `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="url(#${id}sk)"/>${img('earth', m * 0.42, x + w * 0.74, y + hh * 0.3, { sun: [0.7, 0.2, 0.7], tilt: 10, spin: 0.55 })}${img('moon', m * 2.6, cx - w * 0.1, y + hh * 1.32, { sun: [0.5, 0.6, 0.6], tilt: 0 })}`;
+    case 'moonlight': if (plain) return `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="url(#${id}sk)"/>`; return `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="url(#${id}sk)"/>${img('earth', m * 0.42, x + w * 0.74, y + hh * 0.3, { sun: [0.7, 0.2, 0.7], tilt: 10, spin: 0.55 })}${img('moon', m * 2.6, cx - w * 0.1, y + hh * 1.32, { sun: [0.5, 0.6, 0.6], tilt: 0 })}`;
     case 'red-dust': return `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="url(#${id}sk)"/>${img('mars', m * 1.9, x + w * 0.62, y + hh * 0.42, { sun: [-0.5, 0.3, 0.8], tilt: 6, spin: 0.2 })}${img('phobos', m * 0.34, x + w * 0.16, y + hh * 0.82, { sun: [0.6, 0.5, 0.6], tilt: 0 })}`;
     case 'giants': return `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="url(#${id}sk)"/>${img('jupiter', m * 1.5, x + w * 0.74, y + hh * 0.46, { sun: [-0.7, 0.3, 0.6], tilt: 5, spin: 0.1 })}
       ${[[0.1, 0.3, 9], [0.28, 0.7, 14], [0.4, 0.22, 6], [0.5, 0.62, 10], [0.2, 0.86, 7], [0.46, 0.4, 5]].map(([a, b, r]) => `<path d="M${x + w * a - r} ${y + hh * b} l${r * 0.6} ${-r * 0.8} ${r} ${-r * 0.2} ${r * 0.9} ${r * 0.7} ${-r * 0.3} ${r * 0.9} ${-r} ${r * 0.3}Z" fill="#2A2150" stroke="#FFC15E" stroke-width="1.5" stroke-opacity=".6" stroke-linejoin="round"/>`).join('')}`;
@@ -32,13 +32,13 @@ function sky(chapter, x, y, w, hh, id) {
 }
 
 /** A glossy window: cream frame, cyan lip, the sky inside, stars, a diagonal reflection. */
-function windowSvg(chapter, x, y, w, hh, r, id) {
+function windowSvg(chapter, x, y, w, hh, r, id, plain = false) {
   const L = LIGHT[chapter]; const stars = Array.from({ length: 34 }, (_, i) => { const a = (i * 7919) % 1000 / 1000; const b = (i * 104729) % 1000 / 1000; return `<circle cx="${x + a * w}" cy="${y + b * hh}" r="${i % 7 === 0 ? 1.8 : 1}" fill="#F4E9CE" opacity="${0.4 + (i % 5) * 0.12}"/>`; }).join('');
   return `<defs><linearGradient id="${id}sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${L.sky[0]}"/><stop offset="1" stop-color="${L.sky[1]}"/></linearGradient>
     <radialGradient id="${id}sun"><stop offset="0" stop-color="#FF8A3D" stop-opacity=".75"/><stop offset="1" stop-color="#FF8A3D" stop-opacity="0"/></radialGradient>
     <clipPath id="${id}w"><rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="${r}"/></clipPath></defs>
     <rect x="${x - 14}" y="${y - 14}" width="${w + 28}" height="${hh + 28}" rx="${r + 12}" fill="#F4E9CE" stroke="${INK}" stroke-width="4"/><rect x="${x - 5}" y="${y - 5}" width="${w + 10}" height="${hh + 10}" rx="${r + 4}" fill="#2FD3E6" stroke="${INK}" stroke-width="3"/>
-    <g clip-path="url(#${id}w)">${stars}${sky(chapter, x, y, w, hh, id)}<path d="M${x + w * 0.1} ${y} L${x + w * 0.34} ${y} L${x} ${y + hh * 0.6} L${x} ${y + hh * 0.3}Z" fill="#fff" opacity=".06"/></g>
+    <g clip-path="url(#${id}w)">${stars}${sky(chapter, x, y, w, hh, id, plain)}<path d="M${x + w * 0.1} ${y} L${x + w * 0.34} ${y} L${x} ${y + hh * 0.6} L${x} ${y + hh * 0.3}Z" fill="#fff" opacity=".06"/></g>
     <rect x="${x - 14}" y="${y - 14}" width="${w + 28}" height="${hh + 28}" rx="${r + 12}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-dasharray="40 600"/>
     <path d="M${x + w / 3} ${y - 6} V${y + hh + 6} M${x + (2 * w) / 3} ${y - 6} V${y + hh + 6}" stroke="${INK}" stroke-width="7" opacity=".0"/>`;
 }
@@ -99,7 +99,7 @@ const ITEMS = {
 /**
  * The scene. opts: { chapter, w, h, mode: 'lit' | 'night' | 'dust', done: Set of solved puzzle ids, flags: { drip, dew, ... }, dim: 0..1, who: { crew: state, audrey: state }, pip: state | false }
  */
-export function roomScene({ chapter, w, h, crewWho, bigWindow = false, lift = 0, calm = false, mode = 'lit', done = new Set(), flags = {}, dim = 0, who = {}, pipState = false, dpr = 1, seed = 5 }) {
+export function roomScene({ chapter, w, h, crewWho, bigWindow = false, plainSky = false, lift = 0, calm = false, mode = 'lit', done = new Set(), flags = {}, dim = 0, who = {}, pipState = false, dpr = 1, seed = 5 }) {
   const L = LIGHT[chapter]; const land = w > h; const id = `r${uid++}`; const night = mode === 'night'; const dust = mode === 'dust';
   const el = dom('div', { class: `room ${mode}`, style: { position: 'absolute', inset: 0, overflow: 'hidden' } });
   const bg = dom('div', { style: { position: 'absolute', inset: 0 } }); el.append(bg);
@@ -168,7 +168,7 @@ export function roomScene({ chapter, w, h, crewWho, bigWindow = false, lift = 0,
     ${Array.from({ length: Math.round(w / 170) }, (_, i) => `<path d="M${(i + 0.5) * 170} ${h * 0.15} V${floorY}" stroke="${INK}" stroke-width="3" opacity=".28"/>`).join('')}
     ${decor(chapter, w, h, floorY, land, id, L, night)}
     <g class="wainscot"><rect x="-4" y="${floorY - h * 0.095}" width="${w + 8}" height="${h * 0.095 + 2}" fill="url(#${id}c)" stroke="${INK}" stroke-width="4"/>${Array.from({ length: Math.round(w / 170) + 1 }, (_, i) => `<path d="M${i * 170} ${floorY - h * 0.095} V${floorY}" stroke="${INK}" stroke-width="2.5" opacity=".35"/>`).join('')}<path d="M0 ${floorY - h * 0.075} H${w}" stroke="#fff" stroke-width="3" opacity=".7"/><path d="M0 ${floorY - h * 0.02} H${w}" stroke="${L.fill}" stroke-width="3.5" opacity=".7"/></g>
-    ${windowSvg(chapter, wx, wy, ww, wh, winR, id)}
+    ${windowSvg(chapter, wx, wy, ww, wh, winR, id, plainSky)}
     ${bolts(wx, wy + wh + 30, ww, 9)}
     <path d="M0 ${floorY} H${w} V${h} H0Z" fill="url(#${id}f)" stroke="${INK}" stroke-width="4"/>${Array.from({ length: 12 }, (_, i) => `<path d="M${w * (i / 11)} ${floorY} L${w * 0.5 + (w * (i / 11) - w * 0.5) * 2.6} ${h}" stroke="#3A4C94" stroke-width="2" opacity=".55"/>`).join('')}
     <ellipse cx="${w * 0.5}" cy="${floorY + (h - floorY) * 0.45}" rx="${w * 0.5}" ry="${(h - floorY) * 0.5}" fill="${L.fill}" opacity="${night ? 0.07 : 0.2}"/><path d="M0 ${floorY + (h - floorY) * 0.28} H${w}" stroke="#FF6A1F" stroke-width="9" opacity="1"/><path d="M0 ${floorY + 3} H${w}" stroke="#F4E9CE" stroke-width="4" opacity=".7"/>

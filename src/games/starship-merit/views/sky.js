@@ -40,7 +40,7 @@ export function createView(ctx) {
     if (G.ringR) { g.strokeStyle = 'rgba(244,233,206,.28)'; g.setLineDash([4, 12]); g.lineWidth = 3; g.beginPath(); g.arc(G.cx, G.cy, G.ringR, 0, 7); g.stroke(); g.setLineDash([]); }
     const earthSpin = (norm(phi) / 360) * -1;
     drawPlanet(g, 'earth', G.cx, G.cy, G.R * 2, { sun: [1, 0, 0.03], tilt: 90, spin: earthSpin, cloud: -earthSpin * 0.06, dpr });
-    if (fam !== 'earth') { const a = (mu * Math.PI) / 180; const mx = G.cx + Math.cos(a) * G.ringR; const my = G.cy - Math.sin(a) * G.ringR; drawPlanet(g, 'moon', mx, my, 70, { sun: [1, 0, 0.05], tilt: 90, dpr }); G.mx = mx; G.my = my; }
+    if (fam !== 'earth') { const a = (mu * Math.PI) / 180; const mx = G.cx + Math.cos(a) * G.ringR; const my = G.cy - Math.sin(a) * G.ringR; drawPlanet(g, 'moon', mx, my, 104, { sun: [1, 0, 0.05], tilt: 90, dpr }); g.strokeStyle = '#F4E9CE'; g.lineWidth = 3; g.beginPath(); g.arc(mx, my, 54, 0, 7); g.stroke(); g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.arc(mx, my, 57, 0, 7); g.stroke(); G.mx = mx; G.my = my; }
     sunDraw(g);
     drawOverlay();
   }
@@ -56,11 +56,11 @@ export function createView(ctx) {
     ov.append(h('div', { class: 'pin', html: `<svg viewBox="0 0 40 48" width="40" height="48" aria-hidden="true"><path d="M8 44 V6" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M8 44 V6" stroke="#F4E9CE" stroke-width="3.4" stroke-linecap="round"/><path d="M10 6 L34 12 L10 22Z" fill="#FF6A1F" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><circle cx="8" cy="44" r="5" fill="#2FD3E6" stroke="${INK}" stroke-width="2.4"/></svg>`, style: { left: px(px0 - 8), top: px(py0 - 44) } }));
     // grab zones, named for the test hook
     const e = h('div', { class: 'grab', 'data-rect': 'earth', 'aria-label': 'Earth. Drag round to turn it.', role: 'slider', tabindex: 0, style: { left: px(G.cx - G.R), top: px(G.cy - G.R), width: px(G.R * 2), height: px(G.R * 2), borderRadius: '50%' } }); ov.append(e);
-    if (fam !== 'earth') ov.append(h('div', { class: 'grab', 'data-rect': 'moon', 'aria-label': 'Moon. Drag round Earth to move it.', role: 'slider', tabindex: 0, style: { left: px(G.mx - 42), top: px(G.my - 42), width: '84px', height: '84px', borderRadius: '50%' } }));
+    if (fam !== 'earth') ov.append(h('div', { class: 'grab', 'data-rect': 'moon', 'aria-label': 'Moon. Drag round Earth to move it.', role: 'slider', tabindex: 0, style: { left: px(G.mx - 56), top: px(G.my - 56), width: '112px', height: '112px', borderRadius: '50%' } }));
     if (hintOn) ov.append(h('div', { class: 'hintring', style: { left: px(hintOn.x - 46), top: px(hintOn.y - 46), width: '92px', height: '92px' } }));
     // the window or the porthole
-    if (fam === 'earth') { const ww = 200; const wx = G.land ? 14 : (W - ww) / 2; const wy = G.land ? H - 214 : H - 214;
-      ov.append(h('div', { class: 'skywin', style: { left: px(wx), top: px(wy), width: `${ww}px` }, html: `<div class="clock" aria-label="Clock ${clock()}">${clock()}</div>${skyWindowSvg(phi, null, ww, 150)}` })); }
+    if (fam === 'earth') { const ww = 200; const wx = G.land ? W - ww - 20 : (W - ww) / 2; const wy = G.land ? H - 214 : H - 214;
+      ov.append(h('div', { class: 'skywin', style: { left: px(wx), top: px(wy), width: `${ww}px` }, html: `${skyWindowSvg(phi, null, ww, 150)}<div class="clock" aria-label="Clock ${clock()}">${clock()}</div>` })); }
     if (fam === 'phases') porthole();
     if (fam === 'window') windowPanel();
     // key positions
@@ -79,7 +79,7 @@ export function createView(ctx) {
   const textOf = (l) => (typeof l === 'string' ? l : l?.text || '');
   function windowPanel() {
     const t = targets[round]; const ww = G.land ? 300 : 280; const wh = G.land ? 340 : 300; const x = G.land ? W - ww - 214 - 30 : 14; const y = G.land ? 16 : H - wh - 14;
-    ov.append(h('div', { class: 'skywin big', 'data-rect': 'window', style: { left: px(x), top: px(y), width: px(ww) }, html: `<div class="clock">${clock()}</div>${skyWindowSvg(phi, mu, ww, wh - 50)}` }));
+    ov.append(h('div', { class: 'skywin big', 'data-rect': 'window', style: { left: px(x), top: px(y), width: px(ww) }, html: `${skyWindowSvg(phi, mu, ww, wh - 50)}<div class="clock">${clock()}</div>` }));
     const cx = x + ww + 16; const cw = G.land ? 200 : W - ww - 44;
     const ok = dist(phi, t.phi) <= P.tolPhi && dist(mu, t.mu) <= P.tolMu;
     ov.append(h('div', { class: `tcard${ok ? ' ok' : ''}`, style: { left: px(cx), top: px(y), width: px(cw) } }, h('div', { class: 'twin', html: skyWindowSvg(t.phi, t.mu, Math.min(cw - 20, 180), 150) }), h('span', {}, t.name)));

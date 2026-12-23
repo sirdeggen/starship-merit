@@ -1,7 +1,7 @@
 // Planet textures painted in code: pure pixel functions (the same seed gives the same picture), so a test can hash them.
 import { fbm, mulberry32, smooth, mix, hex, mixRgb, clamp, makeCanvas } from './noise.js';
 
-const KIND_SIZE = { moon: [1024, 512], phobos: [256, 128], titan: [256, 128], moonlet: [256, 128], earth: [1024, 512], ocean: [1024, 512], mars: [1024, 512], desert: [512, 256], rocky: [512, 256] };
+const KIND_SIZE = { moon: [1536, 768], phobos: [256, 128], titan: [256, 128], moonlet: [256, 128], earth: [1024, 512], ocean: [1024, 512], mars: [1024, 512], desert: [512, 256], rocky: [512, 256], saturn: [1024, 512], ringed: [1024, 512], jupiter: [768, 384] };
 export const sizeOf = (kind) => KIND_SIZE[kind] || [512, 256];
 
 const OCEAN_POLE = hex('#0E4C92'); const OCEAN_EQ = hex('#1B7FC4');
@@ -12,13 +12,18 @@ function put(px, w, x, y, rgb, a = 1) {
   px[i] = mix(px[i], rgb[0], a); px[i + 1] = mix(px[i + 1], rgb[1], a); px[i + 2] = mix(px[i + 2], rgb[2], a); px[i + 3] = 255;
 }
 
-/** A dark-floored crater with a bright rim on the sun side, drawn on a tileable map. */
+/** A crater with a shadowed inner wall on the sun side (upper left), a bright rim and a faint skirt of ejecta. */
 function crater(px, w, h, cx, cy, r, dark = 0.35) {
-  for (let y = Math.max(0, Math.floor(cy - r - 1)); y <= Math.min(h - 1, Math.ceil(cy + r + 1)); y++) {
-    for (let x = Math.floor(cx - r - 1); x <= Math.ceil(cx + r + 1); x++) {
-      const dx = x - cx; const dy = y - cy; const d = Math.hypot(dx, dy); const xx = ((x % w) + w) % w;
-      if (d < r) put(px, w, xx, y, [60, 58, 54], dark * smooth(r, r * 0.4, d) * 0.9 + 0.08);
-      else if (d < r + 1.6 && dx + dy < 0) put(px, w, xx, y, [255, 255, 240], 0.45 * (1 - (d - r) / 1.6));
+  const skirt = r * 1.12 + Math.max(2, r * 0.3);
+  for (let y = Math.max(0, Math.floor(cy - skirt - 1)); y <= Math.min(h - 1, Math.ceil(cy + skirt + 1)); y++) {
+    for (let x = Math.floor(cx - skirt - 1); x <= Math.ceil(cx + skirt + 1); x++) {
+      const dx = x - cx; const dy = y - cy; const d = Math.hypot(dx, dy); if (d > skirt) continue; const xx = ((x % w) + w) % w; const t = d / r;
+      const sunSide = d > 0 ? -(dx + dy) / (d * 1.4142) : 0; // +1 on the side facing the sun
+      if (t < 1) {
+        put(px, w, xx, y, [60, 58, 54], dark * smooth(r, r * 0.45, d) * 0.85 + 0.06);
+        if (t > 0.62 && r > 3) { const wall = smooth(0.62, 0.97, t); if (sunSide > 0) put(px, w, xx, y, [34, 32, 30], 0.5 * wall * sunSide); else put(px, w, xx, y, [255, 252, 240], 0.4 * wall * -sunSide); }
+      } else if (t < 1.12) put(px, w, xx, y, [255, 255, 244], 0.55 * (1 - (t - 1) / 0.12) * (0.55 + 0.45 * Math.max(0, sunSide)));
+      else put(px, w, xx, y, [240, 236, 225], 0.075 * (1 - (d - r * 1.12) / (skirt - r * 1.12)));
     }
   }
 }
@@ -61,17 +66,17 @@ export function paintPixels(kind, seed = 1) {
     out.lights = li;
   } else if (kind === 'moon' || kind === 'rocky' || kind === 'moonlet' || kind === 'phobos') {
     const tone = kind === 'phobos' ? hex('#8A7B6D') : kind === 'rocky' ? hex('#A59686') : hex('#B9B4A8');
-    const mareC = kind === 'phobos' ? hex('#6A5C50') : hex('#6E6A63');
+    const mareC = kind === 'phobos' ? hex('#6A5C50') : hex('#55524E');
     const maria = []; for (let i = 0; i < 5; i++) maria.push([rnd(), 0.25 + rnd() * 0.5, 0.05 + rnd() * 0.09]);
     pixel((u, v) => {
       let m = 0; for (const [mx, my, mr] of maria) { let du = Math.abs(u - mx); du = Math.min(du, 1 - du); m = Math.max(m, smooth(mr * 1.3, mr * 0.5, Math.hypot(du * 2, v - my) / 1)); }
       const n = f1(u * 8, v * 4) * 0.5 + f3(u * 32, v * 16) * 0.5;
-      return mixRgb(tone, mareC, m * (kind === 'rocky' ? 0.2 : 0.8)).map((c) => c * (0.82 + n * 0.36));
+      return mixRgb(tone, mareC, m * (kind === 'rocky' ? 0.2 : 0.95)).map((c) => c * (0.82 + n * 0.36));
     });
     const [rw] = [w];
-    for (let i = 0; i < (rw > 256 ? 260 : 90); i++) crater(map, w, h, rnd() * w, 6 + rnd() * (h - 12), (2 + 18 * rnd() ** 3) * (w / 512));
+    for (let i = 0; i < (rw > 256 ? Math.round(300 * (w / 512) ** 1.3) : 90); i++) crater(map, w, h, rnd() * w, 6 + rnd() * (h - 12), (1.6 + 12 * rnd() ** 3.2) * (w / 512));
     if (kind === 'phobos') crater(map, w, h, w * 0.2, h * 0.45, 22, 0.55);
-    if (kind === 'moon') for (let i = 0; i < 4; i++) crater(map, w, h, rnd() * w, 40 + rnd() * (h - 80), 26 + rnd() * 26, 0.4);
+    if (kind === 'moon') for (let i = 0; i < 6; i++) crater(map, w, h, rnd() * w, 60 + rnd() * (h - 120), (14 + rnd() * 14) * (w / 1024), 0.4);
     if (kind === 'moon') { // one bright ray crater with twelve streaks
       const cx = w * 0.72; const cy = h * 0.62; crater(map, w, h, cx, cy, 5 * (w / 256), 0.1);
       for (let k = 0; k < 12; k++) { const a = (k / 12) * 6.283 + rnd() * 0.2; const len = 18 + rnd() * 26; for (let t = 6; t < len; t++) { const x = Math.round(cx + Math.cos(a) * t); const y = Math.round(cy + Math.sin(a) * t * 0.7); if (y > 0 && y < h) put(map, w, ((x % w) + w) % w, y, [255, 255, 245], 0.28 * (1 - t / len)); } }
