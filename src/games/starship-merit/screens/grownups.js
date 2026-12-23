@@ -8,7 +8,7 @@ export function grownupsScreen(env) {
   const el = h('div', { class: 'screen grownups' });
   const build = () => {
     const { w, h: hh, inset } = env.size(); el.replaceChildren(); const land = w > hh;
-    const sheet = h('div', { class: 'gsheet', style: { left: px(24 + inset.left), top: px(128), right: px(24 + inset.right), bottom: px(24 + inset.bottom), columnCount: land ? 2 : 1 } });
+    const sheet = h('div', { class: w >= 700 ? 'gsheet' : 'gsheet one', style: { left: px(24 + inset.left), top: px(128), right: px(24 + inset.right), bottom: px(24 + inset.bottom) } });
     const F = (t, body) => h('section', {}, h('h3', {}, t), h('p', {}, body));
     sheet.append(h('h2', {}, 'For grown-ups'), F('What this teaches', GROWNUPS.teaches), F('Talk about it', GROWNUPS.ask), F('Away from the screen', GROWNUPS.away), F('The honest log', GROWNUPS.honesty),
       F('Good to know', 'Horizon is a made-up ship, in an orbit like the real space station. The sky pictures in the Moon puzzles are simplified: they show the sky from the equator at the equinox.'), F('Credits', `${GROWNUPS.credits} ${VOICE_CREDIT || ''}`));
