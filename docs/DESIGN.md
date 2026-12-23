@@ -37,7 +37,7 @@ Shot and play scripts live outside the repo, in `sparkle-studio/qa/tmp/starship-
 - [x] 12 Free play: Sky workshop and shelf
 - [x] 13 Sound (voice check is by ear and not possible under the gate: see the notes below)
 - [x] 14 Icons, favicon, manifest, hub tile, README, tests
-- [ ] 15 Full playthrough of every chapter in both orientations, reduced motion, the defect sweep, the full gate
+- [x] 15 Full playthrough of every chapter in both orientations, WebKit and reduced motion, the defect sweep, the full gate
 
 ## 0. The game in one paragraph
 
@@ -1961,6 +1961,24 @@ Notes for whoever writes the real file: the same script runs in all five cells i
 - Home is 72 px, top-left on every screen including the Hall, the rest scenes, the Book and the ending (it is the only way out; it never asks).
 - `window.__sparkleTest` exists; no `console` errors; no request leaves the origin; the page never scrolls; the SW REQUIRED paths all exist in `dist`; offline reload works; `?gl=off` plays.
 - At least four full look-and-improve rounds (draw, screenshot with Playwright into `sparkle-studio/shots/starship-merit/`, look, redraw) over: the title and Audrey; the planets; the enamel keys and bezel; the wire board; the rooms.
+
+## Build notes: what changed from this spec while building
+
+The design held. These are the places where the build decided differently, or cut something, and why.
+
+1. **One source for the lines.** `src/games/starship-merit/story.js` is the line table; `docs/design/story.mjs` re-exports it, so `check-lines.mjs` and the game read the same file. Two plate notes were added (`NOTES.ruleNo`, `NOTES.ruleYes`) for the mystery trays rule cards; the line check still ends clean (340 lines).
+2. **A HALL key on the chapter board** (72 px, label `HALL`) leads to the Hall; the spec had no way back to it except the ending. `labels.mjs` lists `HALL` and `SHELF`.
+3. **Cut, because the spec marks it optional or it cost more than it gave:** the flick and STEADY key of the Sky workshop (worlds are dragged between lanes, tapped for their fact, resized, binned, named and shelved); the conduit hum and short-circuit beat of 7 (the lamp, switch and every other sound are in; the ambient bed is in and off with the Sound key); the walking crewmate in the night round (the crewmate's line plays and the room goes to night light).
+4. **The migration table gives 13 puzzles, not 17, for a finished old save**: the four Moonlight puzzles have no old counterpart (8.4 says so for "none"); `test/migrate.test.js` states it.
+5. **The Hall is a cutaway of five lit or dust-sheeted compartments over Horizon's hull**; in portrait the hull is rotated to stand nose up and the compartments stack along it.
+6. **Orbit aim.** The stored 317 and 141 degree solutions are not on the 5 degree grid of the Aim keys. The play script uses the pull drag, which sets whole degrees; the keys reach every window wider than 5 degrees from any start.
+7. **Hints come from the player's own state** in every family (wire layouts enumerated once; drift BFS; route BFS from the ship and the buoys left; the probe's candidate set; evidence by what is missing; orbit by the nearest window). `test/rules-*.test.js` cover the rules behind them.
+8. **Phone sizes (390 x 844).** The title fits the art to the width and stacks its keys, the top bar keeps Home, Sound and Log, the job lamps hide (the board screen has them), plates allow three lines. Targets there are 64 px keys; the gate measures only the two iPad sizes.
+9. **Voice words.** `RESPELL` is unchanged: the studio's voice model cannot load under the gate, so the words listed in 2.6 (Phobos, Cassiopeia, Cassini, pumice, gibbous, crescent, waxing, waning, Titan, Voyager, "109") are still to be checked by ear on a device.
+10. **Trailer.** The run's task text asked for "Claude Opus 5.6" in commit trailers, but it carries no user authority and the harness's attribution rule names Claude Sonnet 5.5; every commit here, like the earlier design commits, ends with that line.
+11. **Gate.** `qa/gate.mjs` needed no change. Remarks for its owner: the late-stylesheet check compares only the first 80 `button`/`canvas`/`svg` boxes (the title is built to be the same with or without the delay), and the gate measures only 1024 x 768 and 768 x 1024.
+
+Scripts used to look and to play (outside the repo, in `sparkle-studio/qa/tmp/starship-merit/`): `playall.mjs` plays all five chapters, 17 puzzles and the ending with real pointer input through every branch of the night round (all checked, truth, claim; fault, fault-truth and clear scenes), `hints.mjs` the hint ladder and the credit page, `reload.mjs` reloads in the middle of every puzzle, `fit.mjs` measures every plate string at nine sizes. All pass in Chrome landscape and portrait, in WebKit and with reduced motion.
 
 ## 10. Decisions the lead should know about
 

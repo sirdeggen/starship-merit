@@ -16,7 +16,7 @@ export function installTestHook(env) {
       return {
         screen: env.mode || scr?.name || null, settled, saved: env.saved, moves: env.moves, canContinue: hasProgress(env.S),
         chapter: env.S.chapter, puzzle: scr?.name === 'puzzle' ? scr.props.id : null, roundIndex: view?.roundIndex?.() ?? null,
-        solved: Object.keys(env.S.solved), placed: view?.counted?.() ?? 0, plate: env.plate || '', rects: rects(),
+        solved: Object.keys(env.S.solved), placed: view?.counted?.() ?? 0, viewState: view?.state ? JSON.stringify(view.state()) : null, plate: env.plate || '', rects: rects(),
       };
     },
     next() {
