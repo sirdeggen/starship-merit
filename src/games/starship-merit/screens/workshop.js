@@ -39,7 +39,7 @@ export function workshopScreen(env) {
   }
   function renderPanel() {
     el.querySelector('.wpanel')?.remove(); if (sel < 0 || !sketch.worlds[sel]) return; const wd = sketch.worlds[sel]; const { w } = env.size();
-    const p = h('div', { class: 'wpanel', style: { left: px(Math.max(120, w * 0.5 - 220)), top: '124px' } }, h('p', {}, textOf(WORLDS.find((x) => x.id === wd.kind))));
+    const p = h('div', { class: 'wpanel', style: { left: px(Math.max(120, w * 0.5 - 220)), top: '212px' } }, h('p', {}, textOf(WORLDS.find((x) => x.id === wd.kind))));
     const row = h('div', { class: 'wkeys' }); ['SMALL', 'MEDIUM', 'LARGE'].forEach((l, i) => row.append(key({ name: `size:${i}`, label: l, icon: ['small', 'medium', 'large'][i], size: 64, aria: `${l[0] + l.slice(1).toLowerCase()} world`, onPress: () => { wd.size = i; env.sounds.play('place'); save(); renderPanel(); } }))); row.append(key({ name: 'bin', label: 'BIN', icon: 'bin', size: 64, aria: 'Take this world away', onPress: () => { sketch.worlds.splice(sel, 1); sel = -1; env.sounds.play('back'); save(); renderPanel(); } }));
     for (const k of row.children) k.style.position = 'relative'; p.append(row); el.append(p); env.say(WORLDS.find((x) => x.id === wd.kind));
   }
@@ -51,15 +51,15 @@ export function workshopScreen(env) {
     g.setLineDash([]); const sr = 34 * star.r; const gl = g.createRadialGradient(G.cx, G.cy, 4, G.cx, G.cy, sr * 3.2); gl.addColorStop(0, `${star.c[1]}aa`); gl.addColorStop(1, `${star.c[1]}00`); g.fillStyle = gl; g.beginPath(); g.arc(G.cx, G.cy, sr * 3.2, 0, 7); g.fill();
     for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.283 + t * 0.05; const long = i % 2 === 0; g.beginPath(); g.moveTo(G.cx + Math.cos(a - 0.12) * sr * 0.9, G.cy + Math.sin(a - 0.12) * sr * 0.9); g.lineTo(G.cx + Math.cos(a) * sr * (long ? 1.7 : 1.35), G.cy + Math.sin(a) * sr * (long ? 1.7 : 1.35)); g.lineTo(G.cx + Math.cos(a + 0.12) * sr * 0.9, G.cy + Math.sin(a + 0.12) * sr * 0.9); g.closePath(); g.fillStyle = star.c[1]; g.globalAlpha = long ? 0.8 : 0.55; g.fill(); g.globalAlpha = 1; }
     const sg = g.createRadialGradient(G.cx - sr * 0.3, G.cy - sr * 0.3, 2, G.cx, G.cy, sr); sg.addColorStop(0, star.c[0]); sg.addColorStop(0.6, star.c[1]); sg.addColorStop(1, star.c[2]); g.fillStyle = sg; g.beginPath(); g.arc(G.cx, G.cy, sr, 0, 7); g.fill(); g.lineWidth = 3; g.strokeStyle = '#0A1030'; g.stroke();
-    sketch.worlds.forEach((wd, i) => { if (drag && drag.index === i) return; const [x, y] = pos(wd, t); const d = 44 * SIZE[wd.size]; const f = planetFrame(PLANET[wd.kind]); const im = sprite(wd.kind, Math.round(44)); if (im.complete && im.naturalWidth) g.drawImage(im, x - (d * f) / 2, y - (d * f) / 2, d * f, d * f); if (i === sel) { g.strokeStyle = '#FFC93C'; g.lineWidth = 4; g.setLineDash([8, 8]); g.beginPath(); g.arc(x, y, d * 0.8, 0, 7); g.stroke(); g.setLineDash([]); } });
-    if (drag?.live) { const im = sprite(drag.kind, 44); const f = planetFrame(PLANET[drag.kind]); if (im.complete) g.drawImage(im, drag.x - 22 * f * 1.2, drag.y - 22 * f * 1.2, 44 * f * 1.2, 44 * f * 1.2); }
+    sketch.worlds.forEach((wd, i) => { if (drag && drag.index === i) return; const [x, y] = pos(wd, t); const d = 62 * SIZE[wd.size]; const f = planetFrame(PLANET[wd.kind]); const im = sprite(wd.kind, 62); if (im.complete && im.naturalWidth) g.drawImage(im, x - (d * f) / 2, y - (d * f) / 2, d * f, d * f); if (i === sel) { g.strokeStyle = '#FFC93C'; g.lineWidth = 4; g.setLineDash([8, 8]); g.beginPath(); g.arc(x, y, d * 0.8, 0, 7); g.stroke(); g.setLineDash([]); } });
+    if (drag?.live) { const im = sprite(drag.kind, 62); const f = planetFrame(PLANET[drag.kind]); if (im.complete) g.drawImage(im, drag.x - 31 * f * 1.2, drag.y - 31 * f * 1.2, 62 * f * 1.2, 62 * f * 1.2); }
     raf = requestAnimationFrame(frame);
   }
   const laneAt = (x, y) => { const r = Math.hypot(x - G.cx, (y - G.cy) / 0.9); let best = 0; let bd = 1e9; LANES.forEach((l, i) => { const d = Math.abs(r - (l * G.hb) / 0.78 * 0.95); if (d < bd) { bd = d; best = i; } }); return best; };
   const phaseAt = (x, y, lane, t) => ((Math.atan2((y - G.cy) / 0.9, x - G.cx) / (Math.PI * 2)) - (env.reduced ? 0 : t / PERIOD(lane)) + 4) % 1;
   function skyDown(e) {
     const b = el.getBoundingClientRect(); const x = e.clientX - b.left; const y = e.clientY - b.top; const t = (performance.now() - t0) / 1000;
-    let hit = -1; sketch.worlds.forEach((wd, i) => { const [wx, wy] = pos(wd, t); if (Math.hypot(wx - x, wy - y) < 44 * SIZE[wd.size] * 0.9 + 14) hit = i; });
+    let hit = -1; sketch.worlds.forEach((wd, i) => { const [wx, wy] = pos(wd, t); if (Math.hypot(wx - x, wy - y) < 62 * SIZE[wd.size] * 0.7 + 14) hit = i; });
     if (hit < 0) { sel = -1; renderPanel(); return; } e.preventDefault(); const wd = sketch.worlds[hit]; drag = { index: hit, kind: wd.kind, x, y, sx: x, sy: y, live: false, id: e.pointerId };
     const mv = (ev) => { drag.x = ev.clientX - b.left; drag.y = ev.clientY - b.top; if (!drag.live && Math.hypot(drag.x - drag.sx, drag.y - drag.sy) > 10) drag.live = true; };
     const up = (ev) => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); const d = drag; drag = null; if (!d.live) { sel = sel === d.index ? -1 : d.index; env.sounds.play('lift'); renderPanel(); return; } const ux = ev.clientX - b.left; const uy = ev.clientY - b.top; const lane = laneAt(ux, uy); wd.lane = lane; wd.phase = phaseAt(ux, uy, lane, (performance.now() - t0) / 1000); env.sounds.play('world', lane); save(); };
