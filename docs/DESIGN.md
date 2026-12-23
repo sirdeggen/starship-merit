@@ -771,7 +771,7 @@ Every puzzle uses the same three verbs and the same feel, so she learns the hand
 Every puzzle screen is **one full-bleed scene** with a **console** laid over it. The console is part of the illustration (enamel panels bolted to the scene), not a separate page.
 
 - Top left: **Home** (72 px, always the same corner, a small house with a rocket-fin roof). Top right, right to left: **Log book** (72), **Sound** (64, a speaker with waves; off = crossed by a bar, not just a colour), **Read aloud** (72, speaker with a sound bar; repeats the plate line). Top centre: the chapter's **job lamps**, one 64 px lamp key per puzzle of the chapter (lit = done, ring = this one, dim = not yet), each opens its puzzle.
-- Bottom plate: a cream enamel **instruction plate** with the current prompt at 26 px Space Grotesk 500, two lines (three on a 390 px phone), with a small speaker mark at its left. **The plate grows before the type shrinks**: its height is `max(96, lines x 34 + 28)`. Tapping the plate repeats the line.
+- Bottom plate: a cream enamel **instruction plate** with the current prompt at 26 px Space Grotesk 500, two lines (three on a 390 px phone), with a small speaker mark at its left. **The plate grows before the type shrinks**: its height is `max(72, lines x 32 + 30)`, where `lines` is measured once per puzzle as the most lines any of that puzzle's strings needs at the real plate width (so the layout does not jump between lines). Tapping the plate repeats the line.
 - Bottom left: **Pip key** (84 px), the hint button. Bottom right: **Undo** (72) and **Restart** (64), and where a puzzle has a primary action, **its key (84 px)**: Launch, Sign, Rescue.
 - The **board** is the rectangle left between the top bar and the plate. Each puzzle fits its content to the board rectangle with margins of 16 px, in both orientations. Pure function `consoleLayout(w, h, insets)` returns all of these rectangles, tested at every size in 9.5.
 
@@ -1164,3 +1164,324 @@ The facts of each world are there for the asking: tapping a world's panel shows 
 ### 5.5 What persists (all in the one save, 8.1)
 
 Solved puzzles with their `made` objects, helped-by lists, the log entries and stamps, the rounds, discoveries, the current puzzle with its state, the shelf of systems, the sound and voice settings. Nothing is cleared by finishing: she can start any puzzle again.
+
+## 6. Art spec
+
+The look is **glossy mid-century enamel, lit from inside, on deep space**. Not paper, not wood, not gouache, not blueprint. Everything solid is a hard-edged enamel shape with a keyline and one specular strip; everything that glows is a soft additive light; space itself is airbrushed gradient with planets that look like spheres. The two neighbours to stay clear of are *brick-yard* (cyan cyanotype paper, white chalk lines, safety orange isometric parts) and *sparkle-pop-sky* (night gouache, paper lanterns, bubbles, aurora, silhouettes): we do **not** use blueprint line work, chalk, isometric projection, gouache texture, bubbles, lanterns or aurora. We differ by **rendering** (spheres, gloss, backlit panels, starbursts), not only by hue.
+
+### 6.1 Palette
+
+| name | hex | use |
+|---|---|---|
+| Void | `#05081C` | deepest sky, outer vignette |
+| Midnight | `#0B1233` | sky, panels at rest |
+| Navy | `#13214F` | sky glow, shadows on enamel |
+| Ink | `#0A1030` | keylines (3 px), label plates, text on cream |
+| Cream | `#F4E9CE` | enamel base, plates, hull |
+| Cream shade | `#D9C9A3` | shaded side of cream, lower edge |
+| Cream deep | `#B9A77C` | key side walls |
+| Orange | `#FF6A1F` | primary action caps, hull stripes, ponytail tie |
+| Orange deep | `#C9460A` | shaded orange, shadows |
+| Orange light | `#FFA35C` | specular and sunrise |
+| Cyan | `#2FD3E6` | current, power, lenses, "on" lamps |
+| Cyan deep | `#0E8FA3` | shaded cyan |
+| Cyan glow | `#8CF3FF` | light cores |
+| Sunflower | `#FFC93C` | lamps, the Sun, beacons |
+| Go green | `#5BE08A` | "checked" lamps, ok readings |
+| Hot | `#FF4D2E` | hot wire and the heat of a short only (never a "wrong" colour) |
+| Violet | `#6A4CC0` | nebula, night shadows |
+| Magenta | `#C2417D` | nebula |
+| Skin | `#F2D0B1` | all faces and hands (`SKIN` in `cast.js`) |
+
+Orange, cyan and cream do the work; sunflower and green are small accents; violet and magenta appear only in nebulae and night shadows. Text on Cream is Ink (contrast 13:1); text on Midnight is Cream (14:1); cyan lens text is Ink.
+
+### 6.2 Fonts (exact packages, files and licences)
+
+Two families, Latin subset, the brief's own: **Orbitron** for the title, chapter names, big numerals; **Space Grotesk** for everything she reads and every label. **Andika is dropped**: the studio default for body text is overruled by the brief, and the two-family limit leaves no room for a third. Space Grotesk's letters are open and plain at 26 px; set body at weight 500 with `letter-spacing: 0.01em` and `line-height: 1.3`, and the early-reader sentence length (12 words) is the other half of legibility.
+
+```
+cd $(mktemp -d)
+npm pack @fontsource/orbitron@5.3.1 @fontsource/space-grotesk@5.3.1
+tar xzf fontsource-orbitron-5.3.1.tgz && mv package orbitron && tar xzf fontsource-space-grotesk-5.3.1.tgz && mv package grotesk
+```
+
+Copy to `public/fonts/`:
+
+| file in the package | copy to | used for |
+|---|---|---|
+| `orbitron/files/orbitron-latin-900-normal.woff2` (6.4 kB) | `orbitron-900.woff2` | title MERIT, chapter names |
+| `orbitron/files/orbitron-latin-700-normal.woff2` (6.5 kB) | `orbitron-700.woff2` | numerals, grid letters, STARSHIP |
+| `grotesk/files/space-grotesk-latin-500-normal.woff2` (13.3 kB) | `space-grotesk-500.woff2` | plate and story text |
+| `grotesk/files/space-grotesk-latin-700-normal.woff2` (12.8 kB) | `space-grotesk-700.woff2` | labels, wide keys |
+| each package's `LICENSE` (SIL OFL 1.1) | `OFL-Orbitron.txt`, `OFL-SpaceGrotesk.txt` | licence text, as the bible asks |
+
+Delete `public/fonts/fredoka-700.woff2` and `OFL.txt` (Fredoka), and the `@font-face` for Fredoka in `src/style.css`. In `public/sw.js` change the REQUIRED list: remove `/fonts/fredoka-700.woff2` and add the four `/fonts/*.woff2` paths above. **Every REQUIRED path must exist in `dist`** (the build copies `public/` to `dist/`), otherwise the service worker install fails silently and the offline check in the gate fails. Add the four fonts as `<link rel="preload" as="font" type="font/woff2" crossorigin>` in `index.html` for the two used on the title (`orbitron-900`, `space-grotesk-700`). `font-display: swap`.
+
+Sizes: plate and story text 26 px (minimum anywhere 24); chapter and puzzle names 28 to 34 px Orbitron 700; title MERIT 104 to 130 px Orbitron 900; key labels 15 px minimum, wide key labels 20 to 22 px; coordinate letters and numerals 28 px Orbitron 700. Orbitron is wide (about 0.8 em per capital), so **Orbitron is used only for short words and numbers**.
+
+### 6.3 Light and place per chapter
+
+Each chapter has its own place, hour, weather and key light, so the backdrops are not recolours.
+
+| | place | sky gradient (top to bottom) | key light and colour | shadow colour | atmosphere | nebula tint |
+|---|---|---|---|---|---|---|
+| Deck Four | engineering deck; the window shows Earth's limb at sunrise | `#05081C`, `#13214F`, Earth haze `#2FD3E6` at 8% | Sun just over Earth's edge, from lower left, `#FF8A3D`; a second cool fill from Earth, `#8CF3FF` | `#0B1233` | a thin glowing atmosphere line along Earth's limb (orange outside, cyan inside) | none |
+| Moonlight | observatory dome above the Moon's grey horizon | `#05081C` to `#0B1233`, a few stars | earthlight from upper right, `#BFD8FF`, cold and silver | `#1A2A5C` | none (airless); dust glints | faint violet, bottom left |
+| Red Dust | airlock bay and Phobos surface under a huge Mars | `#1A0F1F`, `#4A2230`, Mars haze `#C6612B` low | Mars-glow from above, `#FFB36B`, warm and low, long shadows | `#3A2358` violet | dust haze bands near the ground (3 layered gradients, 18% to 40% opacity) | rusty magenta, top right |
+| Giants | chart room, window onto the belt, Jupiter amber | `#0E0B26`, `#2A1B3A` | Jupiter-glow from the right, `#FFC15E` | `#16124A` indigo | drifting rock silhouettes (8 slow parallax sprites) | amber and violet, right |
+| Rings | bridge and lab at Saturn's rings | `#070A24`, `#16124A`, ring-shine `#F0D9A0` at 10% | ring-shine from above, `#F0D9A0`; the planet's shadow lays a blue band `#2B3C7A` across the rings | `#16124A` | a long soft ring glint along the window | cyan and magenta, left |
+
+The Hall is lit by all five at once: its ship is lit by the Sun from upper left (`#FFE9BC`), its rooms by their own chapter light.
+
+### 6.4 Rendering recipes
+
+**R1. Enamel (every solid object, UI and scene).** Three layers, always in this order.
+1. Base fill: a 160 degree linear gradient from the colour's light tint to the colour to its deep shade (cream: `#FFF6DD`, `#F4E9CE`, `#E4D3A8`).
+2. Keyline: 3 px Ink `#0A1030` outside the shape (2 px on small things under 40 px).
+3. Specular: one rounded strip along the top-left edge, 3 to 5 px wide, `rgba(255,255,255,0.75)`, with `inset 0 2px 0` in CSS, plus a faint lower inner shade `inset 0 -10px 18px rgba(0,0,0,0.12)`.
+Objects on a surface cast a **hard contact shadow** (`0 7px 0` in the side-wall colour) and one soft shadow (`0 14px 22px rgba(0,0,0,0.45)`). In SVG the same is a `<filter>` with `feOffset` and `feGaussianBlur`, defined once in a shared `<defs>`.
+
+**R2. Backlit glass (lamps, lenses, "on" caps, conduits that carry current).** A core in Glow colour, an outer 18 px blur at 55 percent, and an additive halo layer: `mix-blend-mode: screen` radial gradient of radius 2.4 times the object, 35 percent. Colour is always the object's own colour at full saturation. Glow size is the information (brightness, state), never flashing; no flash above 1 Hz anywhere.
+
+**R3. Space (all backgrounds).**
+- Three star canvases (2D, pre-rendered once per chapter, 1.5 x the viewport so they can drift): 140 one-pixel stars, 50 two-pixel stars, 14 three-pixel stars with a 4-point glint (a thin cream plus), seeded `mulberry32(chapterSeed)` so a given chapter looks the same every time. They drift left at 3, 7 and 14 px per second (loop by wrapping); reduced motion: no drift.
+- Nebula: `paintNebula(seed, hueA, hueB)` fills a 256 x 256 canvas with fractal value noise (5 octaves, lacunarity 2, gain 0.5) mapped through a three-stop gradient (deep violet, magenta, cyan at 0, 0.55, 1) and alpha `smoothstep(0.35, 0.8, n) * 0.55`; drawn twice in the scene, scaled 3 x and 5 x, with CSS `filter: blur(8px)` and `mix-blend-mode: screen`, slowly breathing (opacity 0.8 to 1, 20 s).
+- Vignette: a Void radial gradient, transparent at 55 percent, `rgba(5,8,28,0.7)` at the corners.
+- Mid-century motifs sprinkled as **flat enamel decals** (never as clutter): 4-point sparkles, an atomic orbit ellipse with a dot, a swept boomerang, dashed trajectory lines. They sit behind the focal object, at 10 to 18 percent opacity.
+
+**R4. Planets (`planets.js`; true-looking spheres).**
+One shared WebGL canvas (6.7) draws every planet. Geometry: `SphereGeometry(1, 64, 48)`. One `ShaderMaterial` for all, fragment as below; textures are painted on 2D canvases at 512 x 256 (Moon and Phobos 256 x 128) by `paintPlanet(kind, seed)` with fractal value noise and are cached.
+
+```glsl
+uniform sampler2D map, lights, clouds; uniform vec3 sunDir, rim; uniform float hasLights, hasClouds, cloudShift;
+varying vec3 vN, vV; varying vec2 vUv;
+void main() {
+  vec3 n = normalize(vN);
+  float d = dot(n, normalize(sunDir));
+  float day = smoothstep(-0.06, 0.2, d);
+  vec3 a = texture2D(map, vUv).rgb;
+  if (hasClouds > 0.5) { float c = texture2D(clouds, vUv + vec2(cloudShift, 0.0)).r; a = mix(a, vec3(1.0), c * 0.85); }
+  vec3 lit = a * (0.10 + 1.0 * max(d, 0.0));
+  vec3 dark = a * vec3(0.05, 0.07, 0.16) + hasLights * texture2D(lights, vUv).rgb * (1.0 - day);
+  vec3 col = mix(dark, lit, day);
+  float fres = pow(1.0 - max(dot(n, normalize(vV)), 0.0), 3.0);
+  col += rim * fres * (0.25 + 0.75 * day);
+  gl_FragColor = vec4(col, 1.0);
+}
+```
+Per kind:
+- **Earth**: ocean gradient `#0E4C92` (poles) to `#1B7FC4` (equator) plus fine noise; land where `fbm(uv * 4) > 0.52`, coloured `#3E8E41` near the equator, `#B8A261` (desert) in the subtropical belts, ice white above 75 degrees latitude; **clouds** a second texture (`fbm(uv * 6)` thresholded, soft) that turns 6 percent faster than the land; **city lights** on the night side: 400 warm `#FFC96B` dots placed on land near coast cells (seeded). Rim `#7FD6FF`.
+- **Moon**: base `#B9B4A8` plus noise; maria: 5 big dark blobs `#6E6A63`, soft edges; **craters**: 150 craters, radius `r = 2 + 18 * u^3` px (u uniform), each a dark floor `rgba(60,58,54,0.35)` disc and a bright rim arc on the sun-facing side `rgba(255,255,240,0.5)`; one bright ray crater with 12 streaks. No atmosphere (rim off).
+- **Mars**: base `#B5532A`, darker albedo features `#6B3220` (3 big blobs), white caps above 80 degrees, a thin dark canyon streak; faint dust rim `#F2A66A` (thin).
+- **Jupiter**: horizontal bands from a 1-D palette (cream `#E9D5B0`, tan `#C99A66`, brown `#8B5A3C`, white) with turbulence `x += 0.04 * fbm(uv * vec2(3, 14))` so band edges swirl; the Great Red Spot an ellipse `#B84A2E` with a pale ring, at 22 degrees south.
+- **Saturn**: pale gold bands `#E8D3A0` and `#CBB07A`, very soft; **rings**: `RingGeometry(1.24, 2.3, 128)` with a 1024 x 1 radial alpha-and-colour texture: C ring faint (1.24 to 1.53), B ring bright and banded (1.53 to 1.95), **Cassini Division** (1.95 to 2.03) at alpha 0.06, A ring (2.03 to 2.27) with a thin **Encke gap** at 2.21. The planet is tilted 26.7 degrees toward the camera.
+  - Ring shadow on the planet, in the planet's fragment shader: `t = -p.y / sunDir.y; hit = p + t * sunDir; r = length(hit.xz); if (r > 1.24 && r < 2.3) col *= 1.0 - 0.55 * ringAlpha(r);`
+  - Planet shadow on the rings, in the ring's fragment shader: with `p` the ring point and `s = normalize(sunDir)`, `b = dot(p, s); c = dot(p, p) - 1.0; if (b < 0.0 && b * b - c > 0.0) col *= 0.25;`
+- **Phobos**: `IcosahedronGeometry(1, 3)` displaced by 3-D noise (amplitude 0.18), scaled 1.25 x 1.0 x 0.85, flat-shaded, grey-brown `#8A7B6D`, with a large crater (Stickney) on one end.
+- **Titan** (a disc in the Rings scenes): orange haze `#D9A441`, soft, no detail.
+- **Sun**: not a sphere in diagrams: a **sunburst decal** (flat enamel circle `#FFC93C` with 16 alternating long and short triangular rays `#FFA35C`), the mid-century signature.
+Planets rotate slowly (0.6 degrees per second; Jupiter 1.2); the light is fixed per scene; all rotation stops under reduced motion.
+
+**R5. Conduits and current (wire boards).** A conduit is a 14 px cream enamel tube (R1) with a recessed 6 px channel; when powered, the channel shows Cyan with moving dashes (a dash 10 px, gap 14 px, flowing at 80 px per second along the path, direction from plus round to minus); a dead end shows a 12 px amber pulse. A lamp is a glass bulb (R2) of Sunflower; dim lamp: halo radius 1.1 x, core opacity 0.55; bright lamp: halo 2.2 x, core 1.0. Hot wire (short): channel `#FF4D2E` to `#FFF0D0` with a 2 px heat wobble.
+
+**R6. Texture of the illustrations.** Two overlays only, on art layers and never on text plates: (a) a **halftone** `radial-gradient(rgba(255,255,255,0.07) 1px, transparent 1.7px)` on a 6 px grid with `mix-blend-mode: overlay` (the Space Age print screen); (b) a 128 x 128 **grain** tile at 4 percent. These two plus enamel gloss are the look of the game.
+
+**R7. Light helper.** `light(x, y, colour, radius, strength)` returns a positioned element with a radial gradient and `mix-blend-mode: screen`; every scene lists its lights in its sketch below.
+
+### 6.5 Buttons and frames
+
+**Keys.** The key is the one control. Same anatomy everywhere:
+
+```css
+.key { position: relative; width: 72px; height: 72px; border-radius: 22px; border: 3px solid #0A1030;
+  background: linear-gradient(160deg, #FFF6DD 0%, #F4E9CE 45%, #E4D3A8 100%);
+  box-shadow: 0 7px 0 #B9A77C, 0 7px 0 3px #0A1030, 0 14px 22px rgba(0,0,0,.45),
+              inset 0 2px 0 rgba(255,255,255,.8), inset 0 -10px 18px rgba(0,0,0,.12);
+  transition: transform 90ms, box-shadow 90ms; }
+.key:active, .key[aria-pressed=true] { transform: translateY(5px);
+  box-shadow: 0 2px 0 #B9A77C, 0 2px 0 3px #0A1030, 0 5px 10px rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.8); }
+.key .lens { position: absolute; inset: 10px; border-radius: 14px; background:
+  radial-gradient(circle at 50% 38%, #8CF3FF 0%, #2FD3E6 58%, #0E8FA3 100%);
+  box-shadow: 0 0 18px 4px rgba(47,211,230,.55), inset 0 0 0 2px rgba(10,16,48,.6); }
+.key.primary .lens { background: radial-gradient(circle at 50% 38%, #FFA35C 0%, #FF6A1F 58%, #C9460A 100%); box-shadow: 0 0 18px 4px rgba(255,106,31,.55), inset 0 0 0 2px rgba(10,16,48,.6); }
+.key.quiet .lens { background: #13214F; box-shadow: inset 0 0 0 2px #0A1030; }   /* off or unavailable but still pressable */
+.key .label { position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%); white-space: nowrap;
+  padding: 2px 10px; border-radius: 10px; background: #0A1030; color: #F4E9CE;
+  font: 700 15px/20px 'Space Grotesk'; letter-spacing: .06em; text-transform: uppercase; }
+```
+The icon is a 40 px glyph in Ink inside the lens. Sizes: **main 84** (icon 48), **standard 72**, **small 64**. The label plate hangs under the key (24 px high) and is **8 characters at most** (`labels.mjs`; `check-lines.mjs` enforces it), measured at 15 px 700 uppercase plus 0.06 em tracking, about 11 px per character. **Neighbouring keys are at least 128 px apart centre to centre** (so two 8-character plates at about 108 px wide never touch). A key with its label is 72 + 10 + 24 = 106 px high, so the top bar is **112 px** (3 px above, 3 below) and the board starts below it (the layout numbers in 6.6 use this).
+
+**Wide keys** (Begin, Continue, New game, Free play, Look around, Next voyage, Sky workshop): 84 px high, minimum 260 px wide, an enamel pill with a lens at the left (icon 44) and the word at 22 px Space Grotesk 700 in Ink to the right of it on Cream; primary ones have an orange lens and an Ink label on a deeper cream. Two lines only for the continue caption ("Moonlight, job 2") at 15 px in a hanging label plate.
+
+
+**Frames: the bezel.** Every screen is a picture seen through a cream enamel **canopy bezel**: 15 px thick at the viewport edge, with an inner cyan lip and four star-bolts. The art fills everything inside it; the keys and the plate are seated on the bezel and over the art.
+
+```css
+.bezel { position: absolute; inset: 0; pointer-events: none; border-radius: 30px; box-shadow:
+  inset 0 0 0 3px #0A1030, inset 0 0 0 11px #F4E9CE, inset 0 0 0 13px #0A1030,
+  inset 0 0 0 15px #2FD3E6, inset 0 0 44px 26px rgba(5,8,28,.55); }
+```
+The four **star-bolts** are a 4-point star (22 px, Orange with an Ink keyline) in each corner on the bezel. Behind the keys the bezel widens into two **enamel strips** drawn in the same R1 enamel: a swept cream strip across the top (116 px high, 40 percent cream over a navy gradient so the art shows through) and the cream instruction plate along the bottom. Together they make the screen read as one cockpit panel with a picture in it.
+
+### 6.6 Layout system (both orientations)
+
+`consoleLayout(w, h, insets)` is a pure function (tested). Constants: `EDGE 14`, `TOP 116`, `GAP 10`, `CREW_W 176`, `CREW_H 176`, plate height `P = max(72, lines x 32 + 30)`; safe-area insets are added to each edge.
+
+| | landscape 1024 x 768 (P = 94) | portrait 768 x 1024 (P = 94) |
+|---|---|---|
+| top bar | x 14 to 1010, y 0 to 116 | same |
+| plate | x 112 to 820, y 660 to 754 | x 112 to 560, y 916 to 1010 |
+| crew column or strip | column x 14 to 190, y 124 to 650: crew porthole 112 px at the top, Audrey 190 px tall below, Pip hovers | strip x 14 to 754, y 730 to 906: Audrey 170 px tall at the left, crew porthole 112 px at the right |
+| **board** | **x 200, y 124, w 810, h 526** | **x 14, y 124, w 740, h 596** |
+| Pip key (84) | x 14 to 98 on the plate row | same |
+| Undo (72), Restart (64), primary key (84) | the right end of the plate row, x 830 to 1010 | x 570 to 754 |
+
+The plate in landscape is 708 px wide, so 26 px text holds about 52 characters a line; in portrait 448 px, about 34 characters, so long prompts use three lines there (`P = 126`) and the strip shrinks to 150. `lines` is measured against these widths with the real font.
+
+At 1366 x 1024 and 1180 x 820 the board grows (cells scale up to 128 px); at 744 x 1133 and 820 x 1180 the strip stays 176 and the board grows; at 390 x 844 the strip becomes Audrey's bust (96 px), the plate is three lines at 24 px, and grid puzzles shrink their cells to 44 px (below the 64 px target at that size only, without scrolling; the gate measures 1024 x 768 and 768 x 1024).
+
+**Audrey's size** is **at or above a quarter of the screen height** (192 px at 768, 256 at 1024) on the title (39 percent), in the opening panels (30 to 40 percent of the panel), in the rooms (30 percent), in the rest scenes (32 percent) and in the ending (34 percent). On puzzle screens she stands in the crew column at 190 px (25 percent) in landscape and 170 px (17 percent) in portrait, which is the largest the board allows (an exception noted here on purpose); no control ever covers her face.
+
+### 6.7 One WebGL canvas, and the fallback
+
+`planet-stage.js` owns **one** `WebGLRenderer` on one canvas (`powerPreference: 'low-power'`, `antialias: true`, `alpha: true`, pixel ratio capped at 2). It draws any number of planet meshes into scissor viewports of that canvas and is re-parented to whichever screen needs it, so only one GL context ever exists. Screens that need only a small planet (hall windows, discovery cards, room objects) use **`planetSprite(kind, px, sunAngle)`**: the stage renders the planet once into an offscreen target and caches the pixels as a canvas; later uses are plain 2D images. The title uses the live canvas for Saturn (slow turn, ring glint).
+
+If WebGL is missing or fails (`getContext` null, `webglcontextlost`), **`planetSprite2D`** draws the same planets in 2D canvas: the same `paintPlanet` bitmaps (already 2D canvases) clipped to a disc and shaded with two radial gradients (lit side toward the Sun, `rgba(0,0,0,0.65)` terminator, `rgba(255,255,255,0.35)` rim highlight), rings as stroked ellipses. Everything still plays; the Earth and Moon puzzles redraw the 2D sprite each frame at 30 fps. Dev flag `?gl=off` forces the fallback so it is tested.
+
+### 6.8 Every scene, composed for both orientations
+
+Dimensions are px at the reference size; scale with the real board. `board` is the rectangle from 6.6. Audrey is `A`, a crewmate `C`, Pip `P`. Lights use R7.
+
+**S1 Title.**
+- *Landscape 1024 x 768.* Sky Void to Midnight. A violet and magenta nebula glow top-left (radius 420 at (150, 160)). **Saturn** centred at (700, 340), disc 520 px, rings spanning 980 px and cropped by the right edge, the planet's shadow band across the rings. **Horizon** crosses in front, 600 px long, from x 400 to 1000 at y about 470, nose right, tilted -8 degrees, windows sunflower, a cyan engine glow at the tail, Cream hull with an orange belly stripe. **Lettering** on a gantry boom, top-left: "STARSHIP" (Orbitron 700, 44 px, tracking 0.35 em, cyan backlit) above "MERIT" (Orbitron 900, 124 px, Cream letters with an orange extrusion 8 px down-right and a specular strip, a sunflower starburst behind), filling x 60 to 580, y 50 to 270. **Audrey** foreground bottom-left, **300 px tall (39 percent)**, at x 60 to 230, y 440 to 740, standing at the window rail looking toward Saturn, **Pip on her right shoulder**; nothing covers her face. Keys: Home at (14, 10); top right, right to left: Grown-ups (64), Sound (64); bottom right: the key stack below (anchored to x 1000 and y 754).
+- *Portrait 768 x 1024.* Lettering at the top (x 50 to 720, y 36 to 250); Saturn centred (470, 470), disc 470; Horizon crossing at y 700; Audrey 370 px tall bottom-left (x 20 to 220, y 560 to 930) with Pip; the keys stacked at the bottom right (x 330 to 750).
+- *Key stack (both orientations).* Row 1: the primary key, **Begin** or **Continue** (300 x 84; Continue has its caption label "Moonlight, job 2" hanging under it, 34 px). Row 2, 14 px below: two wide keys side by side, 200 x 72 each, 14 px apart: **NEW GAME** (only with a save) and **FREE PLAY**; without a save, **FREE PLAY** is alone (200 x 72). The stack is anchored bottom-right, so Row 1 is at y 550 to 634 and Row 2 at y 682 to 754 with a save (L), clear of Horizon's hull (bottom edge about y 510).
+- *DOM order (fixed, for the gate's late-CSS check)*: Home, Sound, Grown-ups, Begin or Continue, New game (with a save only), Free play. No other `button`, nothing random or timed; Saturn is one `canvas`, Horizon and Audrey two `svg`.
+- *Lights*: Saturn's ring-shine from above (white-gold, 0.35), a cyan engine glow, a warm window light on Audrey's cheek from the left.
+
+**S2 New-game confirm** (over the dimmed title). A Cream enamel card (L 560 x 360, P 600 x 420), centred: left a picture of **a log book closing and a blank one opening** (SVG, 180 px); right the line `title.new-ask` and two equal wide keys **START NEW LOG** and **KEEP OLD LOG**; Pip tilts its lens in thought.
+
+**S3 Grown-ups note.** A full Cream sheet inside the bezel: the five fields of `GROWNUPS` at 24 px in two columns (L) or one (P), a **Back** key (72); the credits include the voice credit (`VOICE_CREDIT` from `src/sound.js`). Not spoken.
+
+**S4 Opening panel** (3 or 4 per chapter). The chapter's full-bleed picture; the caption plate along the bottom (L y 650 to 754; P y 880 to 1010) with the speaker mark and a **NEXT** key (84) at its right end; panel lamps above it. Speakers stand in the foreground at 30 to 40 percent of the picture height, **A at the left, the crewmate at the right**, three-quarter views.
+- Deck Four: (1) Earth's limb at sunrise filling the lower half, Horizon's hull crossing the top, the Sun a starburst at the left edge; (2) the deck: Mommy tall at the right, Audrey centre-left, Daddy behind, Pip on her shoulder, a long window with Earth; (3) the open log book on a desk, Audrey's hand and Mommy's; (4) Pip hovering with its lens lit; (5) Daddy at a panel of loose tiles.
+- Moonlight: (1) the Moon's grey limb across the bottom, Horizon small above; (2) Earth hanging blue over the horizon; (3) Mia in the dome beside the telescope; (4) Mia and Audrey looking up through the open dome.
+- Red Dust: (1) Mars, a huge rust disc, behind Horizon; (2) Olympus Mons with a small Everest silhouette at its base and a "x 2.5" plate; (3) Phobos, a grey-brown potato with a huge crater, Horizon beside it; (4) Luke at the airlock hatch with a floating spanner.
+- Giants: (1) the belt: rocks of many sizes lit amber, the ship small between them with wide gaps; (2) the camera pulled back to show how empty it is; (3) Jupiter banded with the Great Red Spot, amber light on Horizon; (4) Mommy at the chart table with the grid chart.
+- Rings: (1) Saturn's rings tilted, a tiny blue Earth dot beside them for width; (2) the rings from the side, a hair-thin line with a "10 m" ruler mark; (3) Mia and Audrey at the lab bench with sample jars.
+
+**S5 Hall.** See 5.1. *L*: the ship lies horizontally centred at (512, 400), 940 px long, five compartments in a row from the stern (Engineering) to the bow (Bridge and lab), each about 160 wide and 190 tall, lit or dust-sheeted; fins at the stern; the Sun at the upper left, a small Earth lower left, Moon, Mars, Jupiter and Saturn drifting as sprites in the sky; Pip hovers above the next room. The chapter board rises as a Cream tab above a tapped room. *P*: the ship stands nose-up at (384, 540), 800 px tall, rooms stacked 300 wide, 140 tall; planets drift along the right edge.
+
+**S6 Rooms** (five scenes, each drawn lit and in night light). Common composition: floor and `A` at the left (30 percent), `C` at the right at their station, mid-ground furniture with her objects, the window with the chapter's sky behind. `A` at x 60 to 230.
+- *Engineering deck*: a long window with Earth's limb at sunrise (orange rim light from the lower left); cream and orange pipes along the ceiling; a console with three dim lamp panels that light as she wires them; the cabin lamp, the coolant wheel (an orange hand wheel on a cream pipe) and the spare cell (a cyan cylinder in a rack) are the round's three tabs. Daddy at the console.
+- *Observatory*: a cream dome with an open slit showing the Moon's horizon and Earth; a white and orange telescope centred; a bench with the globe, the ruler and the lanterns; the lens cap, the star clock (a dial with 24 ticks) and the dome seal (a rubber ring round the slit) are the tabs. Mia at the telescope.
+- *Airlock bay*: a round hatch door with a cyan lens in the back wall, suits on racks, a window onto Phobos and giant Mars, route cards on a cream pegboard; the tether clip (a clip on a ring), helmet seal (a cream ring) and air gauge (a half dial) are the tabs. Luke by the hatch.
+- *Chart room*: a round table with the grid chart under glass, a window onto the belt and Jupiter, the Cassiopeia W pinned up; the chart lamp (a gooseneck), the beacon list (a clipboard with D5 missing) and the compass ring (a cream ring with a needle) are the tabs. Mommy at the table.
+- *Bridge and lab*: the bow window onto Saturn's rings (the biggest picture in the game), the captain's chair, sample jars on a shelf at the left, trays and the report on the desk; the window latch, the log lock and the bow lamp are the tabs. All five at the ending.
+- *P*: the same elements restacked: window on top, furniture in the middle, floor with `A` and `C` at the bottom.
+
+**S7 Wire board.** Scene: the engineering deck behind, dimmed 35 percent. Board: a navy enamel panel with a faint grid; fixed parts drawn big: the battery (a Cream cylinder with a cyan plus cap and an orange minus cap, "+" and "-" 22 px), lamps (glass bulbs in a socket), the switch (a toggle on a Cream plate). The tray: *L* a vertical strip of three bins on the board's right, 130 px wide (the board is then 680 wide); *P* a horizontal strip under the board, 120 px high. Current as R5. Daddy's porthole bust at the top of the crew column.
+
+**S8 Spin the Earth.** Scene: Moonlight's dark sky. Diagram centred on the board: **Earth** a disc 330 px (L) or 380 px (P) seen from above the North Pole, three.js; the **Sun** a sunburst decal at the right edge with 6 parallel pale ray lines across the board; day and night from the shader; the pin at 40 degrees north (a small orange flag). The **pin's sky window**: 200 x 150, rounded top, with a clock above it (Orbitron 700 28 px, "12:00"), at the bottom-left of the board (L) or under the Earth (P). Two turn keys (72) either side of Earth.
+
+**S9 Pea and seed.** Scene: the observatory dimmed. *Stage 1*: a horizontal **ruler lane** across the board (a Cream ruler, cm ticks, a 10 px band) with **Earth the pea** (a glossy blue-green 28 px pea) at its left end, **the Moon seed** (an 8 px grey seed) at its right end, a **counter plate** "30 Earths" (Orbitron) above it, the tray (ones, ten-bars) below. *Stage 2*: a **place-value mat** (three columns, Hundreds, Tens, Ones, each 170 x 280 in L) with a big numeral window ("109", Orbitron 900, 96 px) above it, the tray to the right (L) or below (P). Beads are warm gold (`#E8B33A`, a white specular dot).
+
+**S10 Moon faces.** Diagram as S8 with the Moon ring at radius 150 and the Moon a 70 px three.js sphere on it; a round **porthole** (220 px, bezel ring) showing the Moon as seen from Earth, and the target card beside it (the phase picture, its name in Orbitron 700 28 px, and its one-line meaning at 24 px). *L*: the diagram on the left half of the board, porthole and card on the right; *P*: the diagram on top, the porthole and card below.
+
+**S11 Moon window.** Diagram at about 60 percent (left in L, top in P); the **pin's window** right or below, a tall rounded window 300 x 340 (L) with a dark hill horizon and the sky: day `#4FA3E0` to `#BFE6FF` at the horizon, sunset bands (`#FF6A1F`, `#FFC93C`, `#C2417D` low), night stars; the Sun starburst, the Moon with its phase; beside it the **target card** with the same window drawn small (200 x 230).
+
+**S12 Drift walk.** Scene: the Phobos surface, huge Mars in the upper background, butterscotch light. Board: a dark gravel field with an enamel rim all round; cells 90 to 112 px drawn as very faint squares; rocks faceted boulders (4 to 6 flat-shaded polygons, `#6E5A52` with a lit edge); rails short Cream bars with two bolts; hatches round cyan doors with orange chevrons, labelled **a** or **b** where there are two; Audrey and Luke seen from above at 78 px in suits (the clear dome and her ponytail visible); a dotted trail follows each push. Luke's porthole bust at the top of the crew column.
+
+**S13 Chart** (plot, route, probe). Scene: the chart room dimmed. Board: a dark glass grid table with fine cyan lines, letters and numerals on Cream plates along the bottom and left (28 px). *Plot*: beacons as sunflower stars joined by a Cream line; *Route*: the ship (Cream, orange stripe, 56 px), rocks (faceted, 60 px), buoys (orange spheres), the port (a ring station), the route chips along the board's lower edge; *Probe*: given pings in cyan, hers in amber, diamonds of tinted squares with a big numeral on the ping square, a dark circle where the probe will appear.
+
+**S14 Evidence bench.** Scene: the lab at Saturn, window at the left. *L*: three tools across the top (the **tank** 220 x 160, a glass box of blue water; the **heat lamp** on an arm over a pad; the **magnet** a red and Cream horseshoe on a stand), the sample tray at the left, three bins along the bottom with rule cards (three mini rows each: a test icon and a tick or dash); *P*: tools in a row at the top, the tray under them, bins at the bottom. Samples are 78 px enamel lumps (chunk, flake, pebble) in white, grey or brown with chip rings.
+
+**S15 Orbit.** Scene: Saturn's rings, deep indigo. The 1000 x 1000 world square fills the board's shorter side, centred, the art continuing round it: Saturn (a sprite) with its rings at a low angle, Titan in the slingshot; a Cream launch rail at the pad with the probe (a Cream capsule, orange band); beacons as cyan rings that fill with light when passed; the pull-back band cyan to orange; the angle ring (ticks every 15 degrees) round the probe only while she holds it; earlier trails faded.
+
+**S16 Discovery card** (after every puzzle). A Cream card slides up over the dimmed puzzle, L 600 x 330, P 640 x 380: a picture of the thing (a planet sprite, a Moon face, a lamp), 150 px, on the left; the fact at 26 px on the right; the crewmate's bust at its top corner reacting glad; two equal 84 px keys **NEXT JOB** and **SHIP** at the bottom.
+
+**S17 Night round.** The room in night light: Midnight gradient, the room's lamps at 30 percent, three tab lamps glowing amber (each a 72 px lens on the wall with its name on a plate), the crewmate leaving (a figure walking toward a door at the edge), `A` foreground at 30 percent, Pip sleepy on her shoulder. At the bottom: the **round plate** with three lamp dots (go green when checked) and the 84 px **SIGN** key.
+
+**S18 Sign card.** Over the dimmed room: a Cream card (L 700 x 380) titled "What goes in the log?", two **equal picture cards** (each 300 x 220: a log page with three lamp dots lit as claimed on it and the sentence); one tap hears it, a second chooses it. Pip beside, its lens turning from one card to the other.
+
+**S19 Mend scenes** (turn, wipe, clip, plot, switch). The room at night with the faulty thing enlarged in the board's centre (a 300 px hand wheel, a dewy lens, a floating tether and ring, a mini grid with the beacon square, a lamp with its switch), the crewmate's hand beside hers when they help, the instruction in the plate. Gestures: **turn**: drag round the wheel, one full turn snugs it; **wipe**: rub back and forth, the dew clears as the path is rubbed, done at 60 percent coverage; **clip**: drag the clip to the ring (snap radius 50); **plot**: tap the called square; **switch**: tap the toggle or drag it.
+
+**S20 Log book.** A two-page open book on a dark desk filling the bezel: **enamel covers** in orange, a Cream page block, a spiral of 12 Cream rings; pages Cream with faint cyan ruling, text Space Grotesk 24 px Ink, headings Orbitron 700 26 px. *L*: two 440 x 520 pages, the two tab keys (LOG, FACTS) above the left page, page-turn keys (72) at the lower corners; *P*: one tall page at a time (700 x 800) with the turn keys at the bottom. Entry rows are 120 px high with the small drawing (96 px) at the left, the text, and stamp outlines (84 px) at the right.
+
+**S21 Credit page.** The book open at the chapter's credit page: each helped puzzle is a row with its drawing, line and the crewmate's blank stamp outline (84 px, dashed), with the **INK** key (84) fixed at the lower right on a stamp-pad drawing; she drags or taps. An inked stamp shows the crewmate's name in orange ink in a circle with a small star.
+
+**S22 Rest scene.** The chapter's lit room, full-bleed, the objects she made visible and lit, `A` 32 percent at the left looking at them, Pip beside, `C` at the right. The narrator line in the plate (no keys in the plate). **Three equal wide keys** along the bottom (L x 150 to 870, each 224 x 84; P stacked in a column at x 260), each with a lens icon: **LOOK AROUND** (an eye), **NEXT VOYAGE** (a small ship, the next chapter's name on a label plate under it), **SKY WORKSHOP** (a star and a planet).
+
+**S23 Ending.** The bridge window at full width, Saturn small behind and the Earth crescent ahead growing, all five crew at the window lit from the front (`A` centre, 34 percent), Pip on the console. The Ring Report opens as an overlay card (L 760 x 480): the discoveries in a row above, five stamp circles (84) along the bottom.
+
+**S24 Sky workshop.** Deep space with a faint nebula; the star at the board's centre; five dashed orbit circles round it; worlds as sprites; the star picker (four 72 px keys) in a row at the top-left under the top bar; the tray of seven worlds (64 px sprites in enamel pockets) along the board's bottom (L) or right edge (P); Pip key and STEADY key; NAME key at the top right. The **shelf** is its own scene: a mid-century wall shelf (a Cream board with orange brackets, two rows of four slots) holding the saved systems as small discs (96 px) with their worlds circling; a NEW key and a BACK key.
+
+### 6.9 Characters
+
+**Method.** SVG built in code by `figure({ who, pose, mood, suit })`: one function, one set of shape recipes, no images. Everyone shares the enamel look (keyline 3 px Ink, base fill, one shade layer `multiply 18 percent` on the lower right, one specular strip). Child proportions: head 24 percent of height, a short neck, round cheeks. Faces are **natural children's faces**: round Ink eyes (ellipses 11 x 14 px at 200 x 360) with a white highlight dot, short curved brows, a small nose curve, a smile stroke, two soft cheek circles; **no eyelashes, no lipstick, no make-up look**. Everyone wears **fully covering practical clothes** (long sleeves, long trousers, boots); no pose shows skin beyond face and hands.
+
+**Audrey** (`viewBox 0 0 200 360`; the same girl everywhere): golden blonde `#E2BD5F` (`CAST.audrey.hair`), a **ponytail** swept to her right side with an orange tie, a side-swept fringe, clearly five or six.
+
+| part | recipe (200 x 360 box) |
+|---|---|
+| boots | rounded rects (62, 322, 34 x 28) and (104, 322, 34 x 28), `#E9E2CF`, orange sole stripe at y 344 to 350 |
+| trousers | rects (66, 258, 28 x 70) and (106, 258, 28 x 70), Cream, right sides shaded |
+| torso | a rounded trapezoid from (58, 168) to (142, 284), Cream; an orange collar ellipse at (100, 150) 26 x 9; a navy belt (58, 226, 84 x 12) with an orange buckle; a cyan chest panel (80, 174, 40 x 30, r 8) with three tiny lamps (orange, cream, go green) |
+| arms | full-length sleeves as thick round strokes (26 px Cream over a 32 px Ink under-stroke) from (60, 160) and (140, 160); orange cuffs; **mitten hands** r 12 in Skin with a small thumb circle |
+| neck, ears | neck rect (90, 128, 20 x 22) Skin; ears circles r 8 at (56, 96) and (144, 96) |
+| head | circle (100, 92) r 44, Skin |
+| face | eyes at (84, 98) and (116, 98), highlights r 2 at (86, 95) and (118, 95); brows 3 px `#A5773F`; a nose arc at (100, 108); mouth `M88 118 Q100 128 112 118` 3 px `#8B3A3A`; cheeks r 8 at (72, 112) and (128, 112), `#FF8A7A` at 28 percent |
+| hair | cap `M56 92 Q56 46 100 44 Q144 46 144 92 Q132 66 100 66 Q68 66 56 92 Z`; a fringe sweeping from (70, 62) to (126, 70); **ponytail** `M136 64 Q176 58 180 100 Q182 140 160 156 Q170 120 152 96 Q146 80 136 76 Z`, an orange tie ellipse (140, 70) 8 x 10, a `#F3D98A` highlight stroke |
+| spacesuit variant | adds a backpack (70, 150, 60 x 90, r 14, orange panels) behind the body, a ring at each wrist, and a **clear bubble helmet**: circle (100, 92) r 60, a 4 px Cream rim at the neck ring, glass `rgba(180,230,255,0.18)`, one curved white highlight. **The dome is clear: her face and the whole ponytail show through it**, the ponytail drawn inside the dome behind her head. No visor, no tint above 18 percent, no mirror. |
+
+**States** (all share the base; only these change):
+
+| state | what changes |
+|---|---|
+| idle | arms down, calm smile; 2 px breathing bob every 5 s; blink every 4 s |
+| glad | both arms up in a V, a wide smile `Q100 134`, brows raised, a tiny sparkle by each hand |
+| thinking | right hand to the chin, head tilted -6 degrees, pupils shifted (-2, -2), small closed smile |
+| point | right arm out and up 40 degrees, a finger drawn |
+| carry | both arms forward holding an item |
+| wave | right arm raised, the hand swings 20 degrees twice |
+
+**The crew** use the same body with changes, hair colours from `cast.js`: **Mia** and **Luke** are children a little taller (scale 1.1), Mia with long black hair and a cyan scarf-collar, Luke with dark swept hair and orange sleeves; **Mommy** and **Daddy** are adults (box 200 x 440, head 15 percent of the height, longer legs, broader shoulders), Mommy with long light-brown hair falling behind the shoulders and a navy jacket over the Cream coverall, Daddy with short blond hair and an orange vest. All have the same three states. A porthole bust (112 px, a bezel ring, a small enamel nameplate under it) shows head and shoulders only.
+
+**Pip** (`viewBox 0 0 120 120`): a body circle r 44 at (60, 64), Cream with an orange belt band; a **single cyan lens eye** r 17 at (60, 58) with an Ink iris r 8 and a highlight; an antenna with an orange bulb at (60, 16); two small stub arms; a cyan glow ellipse under it (60, 112, 20 x 6) as a hover jet. States: idle (a 6 px bob, 3 s), glad (a hop, the lens a smiling arc), thinking (the lens looks up-left, the bulb blinks at 1 Hz), point (a stub arm extends and a pale cone of light goes to the target), sleepy (the lens half-lidded, bulb dim; used in rounds), wiggle (rotate +-8 degrees x 3). Pip's lights speak: steady cyan "yes", a sunflower pulse "look here".
+
+### 6.10 Motion, transitions, reduced motion
+
+Everything is slow and physical; nothing flashes faster than 1 Hz.
+
+| thing | motion |
+|---|---|
+| star layers | drift left 3, 7, 14 px per second |
+| nebulae | opacity breathing 0.8 to 1, 20 s |
+| planets | turn 0.6 degrees per second (Jupiter 1.2); Saturn's ring glint sweeps once per 12 s |
+| Pip | idle bob; hovers over the next room in the Hall; wiggle on idle (3.4) |
+| Audrey and crew | breathing 5 s, blink 4 s; a reaction plays once per event (glad 1.2 s, thinking 2 s) |
+| keys | press sinks 5 px in 90 ms, glow brightens 20 percent |
+| electrons | 80 px per second along conduits; stop at a break |
+| drift glide | 3.2 cells per second, ease-out in the last 0.12 s |
+| route flight | 0.35 s per cell with a short thruster flare |
+| orbit flight | the sim drawn 4 times faster than real, the trail drawn as it goes |
+| tether return | 0.8 s ease-in-out to the pad |
+| lamps | warm up in 400 ms |
+| card in | slides up 40 px and fades over 280 ms |
+| page turn | a 400 ms flip with a slight shadow |
+| the next room in the Hall | breathes 4 s |
+
+**Transitions.** Between scenes an **iris**: a Cream ring (a porthole) closes to the centre in 380 ms and opens on the next scene in 380 ms. The Log book **slides up** from the bottom in 300 ms. Into a puzzle from the chapter board: a quick zoom (scale 1.04 to 1) with a fade, 300 ms. No loading spinner: each scene is drawn in the frame the iris closes.
+
+**Reduced motion** (`matchMedia`, read at start and on change): star drift, nebula breathing, planet turn and idle bobs off; glides and flights become **instant** (the final state is drawn at once with a 150 ms fade); transitions become 150 ms cross-fades; page turns cut; electrons become static dashes; Pip's wiggle becomes a one-time ring pulse. **No game logic waits on an animation**: state flips first, drawing follows.
+
+**Hidden page.** `visibilitychange` pauses the render loop, the star drift, the planet turn and the audio bed, and resumes cleanly.
+
+### 6.11 Icon, favicon, manifest, hub tile
+
+- **Icon source** (`scripts/make-icons.mjs`, rewritten; it draws birch, oak and walnut now): a rounded square (22 percent radius) Midnight field with a Void vignette; Saturn as a **Cream disc** (radius 28 percent of the width) with two thin `#CBB07A` bands; a **tilted ring ellipse** (22 degrees) in Orange with an Ink under-stroke 4 percent wide, passing behind the disc on top and in front below; a **cyan four-point star** at the upper left (14 percent) and a small **sunflower dot** at the lower right; a thin cyan lip. Drawn with the file's own raster helpers (signed-distance fills, anti-aliased) into `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` (the same art inside the safe zone, Midnight to the edge) and `apple-touch-icon.png` (180). Remove its `PAPER`, `BIRCH`, `OAK`, `WALNUT`, `SAGE`, `OCHRE` palette.
+- **`public/favicon.svg`**: the same icon as a 32 x 32 SVG (disc, ring, star; flat fills only).
+- **`manifest.webmanifest`**: `name` "Starship Merit", `short_name` "Merit", `description` "A space adventure for a young cadet: circuits, the Moon, the planets and an honest log.", `background_color` `#05081C`, `theme_color` `#0B1233`.
+- **`index.html`**: `<meta name="theme-color" content="#0B1233">`, the same `description`, `html, body { background: #05081C }`, the preload links for the two title fonts.
+- **`src/games/starship-merit/meta.js`** hub tile (160 x 150 SVG): Midnight rounded rect, Saturn disc (r 34 at (80, 78)) in Cream with two band lines, the orange ring ellipse, a cyan star at (30, 36), a tiny Horizon silhouette at the lower right; `tone` changed to a dark tone the studio hub knows (`'night'` if it exists, otherwise leave `'sky'`).
+- **README.md**: new description, controls, the three virtue moments in two sentences, `npm run dev | test | build`, and the gate command.
