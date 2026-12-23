@@ -2,6 +2,7 @@
 import { h, px } from '../ui.js';
 import { parse, push, solved as isSolved, solve } from '../rules/drift.js';
 import { NOTES } from '../story.js';
+import { instrumentPanel, rockShape } from '../art/panel.js';
 
 const DIR = { U: [0, -1], R: [1, 0], D: [0, 1], L: [-1, 0] };
 const INK = '#0A1030';
@@ -19,19 +20,16 @@ export function createView(ctx) {
   const S = (t, a = {}, ...k) => { const e = document.createElementNS(NS, t); for (const [n, v] of Object.entries(a)) if (v != null) e.setAttribute(n, v); for (const c of k.flat()) if (c) e.append(c); return e; };
   function draw(live) {
     svg.replaceChildren(); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    // gravel field with an enamel rim
-    svg.append(S('rect', { x: ox - 12, y: oy - 12, width: cs * g.w + 24, height: cs * g.h + 24, rx: 20, fill: '#2A1F38', stroke: INK, 'stroke-width': 4 }), S('rect', { x: ox - 6, y: oy - 6, width: cs * g.w + 12, height: cs * g.h + 12, rx: 14, fill: '#3A2B44', stroke: '#F4E9CE', 'stroke-width': 3 }));
-    for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) svg.append(S('rect', { x: ox + x * cs + 2, y: oy + y * cs + 2, width: cs - 4, height: cs - 4, rx: 8, fill: (x + y) % 2 ? '#43324E' : '#3C2D46', opacity: 0.9 }));
-    for (let i = 0; i < 2; i++) if (trails[i].length > 1) svg.append(S('path', { d: `M${trails[i].map((p) => cell(...p).join(' ')).join(' L')}`, fill: 'none', stroke: i === 0 ? '#FFA35C' : '#8CF3FF', 'stroke-width': 4, 'stroke-dasharray': '2 10', 'stroke-linecap': 'round', opacity: 0.8 }));
+    instrumentPanel(S, svg, { ox, oy, cs, cols: g.w, rows: g.h, id: 'd', limb: 'mars', seed: 7 });
+    for (let i = 0; i < 2; i++) if (trails[i].length > 1) svg.append(S('path', { d: `M${trails[i].map((p) => cell(...p).join(' ')).join(' L')}`, fill: 'none', stroke: i === 0 ? '#FFA35C' : '#8CF3FF', 'stroke-width': 4, 'stroke-dasharray': '2 10', 'stroke-linecap': 'round', opacity: 0.9 }));
     for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) {
       const ch = g.rows[y][x]; const [cx, cy] = cell(x, y); const r = cs * 0.42;
-      if (ch === '#') { const pts = [[-0.9, -0.2], [-0.5, -0.8], [0.2, -0.9], [0.85, -0.4], [0.8, 0.5], [0.1, 0.85], [-0.7, 0.6]].map(([a, b]) => `${(cx + a * r).toFixed(1)},${(cy + b * r).toFixed(1)}`); svg.append(S('polygon', { points: pts.join(' '), fill: '#6E5A52', stroke: INK, 'stroke-width': 3, 'stroke-linejoin': 'round' }), S('polygon', { points: `${pts[0]} ${pts[1]} ${pts[2]} ${cx.toFixed(1)},${cy.toFixed(1)}`, fill: '#9A8478', opacity: 0.7 })); }
-      if (ch === 'r') svg.append(S('g', { transform: `translate(${cx} ${cy})` }, S('rect', { x: -r, y: -r * 0.2, width: r * 2, height: r * 0.4, rx: r * 0.2, fill: '#F4E9CE', stroke: INK, 'stroke-width': 3 }), S('circle', { cx: -r * 0.7, cy: 0, r: 4, fill: '#FF6A1F', stroke: INK, 'stroke-width': 1.6 }), S('circle', { cx: r * 0.7, cy: 0, r: 4, fill: '#FF6A1F', stroke: INK, 'stroke-width': 1.6 })));
-      if ('Hab'.includes(ch)) svg.append(S('g', { transform: `translate(${cx} ${cy})` }, S('circle', { r: r * 1.05, fill: '#F4E9CE', stroke: INK, 'stroke-width': 3 }), S('circle', { r: r * 0.78, fill: '#2FD3E6', stroke: INK, 'stroke-width': 3 }), S('circle', { r: r * 1.0, fill: 'url(#dglow)', opacity: 0.5 }), S('path', { d: `M${-r * 0.3} ${r * 0.15} L0 ${-r * 0.2} L${r * 0.3} ${r * 0.15}`, fill: 'none', stroke: '#FF6A1F', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }), ch !== 'H' ? S('text', { y: r * 0.62, 'text-anchor': 'middle', 'font-family': 'Orbitron, sans-serif', 'font-weight': 700, 'font-size': r * 0.5, fill: INK }, ch) : null));
+      if (ch === '#') svg.append(rockShape(S, cx, cy, r));
+      if (ch === 'r') svg.append(S('g', { transform: `translate(${cx} ${cy})` }, S('rect', { x: -r, y: -r * 0.2, width: r * 2, height: r * 0.4, rx: r * 0.2, fill: '#F4E9CE', stroke: INK, 'stroke-width': 3 }), S('rect', { x: -r * 0.9, y: -r * 0.15, width: r * 1.8, height: r * 0.1, rx: 3, fill: 'rgba(255,255,255,.8)' }), S('circle', { cx: -r * 0.7, cy: 0, r: 4.4, fill: '#FF6A1F', stroke: INK, 'stroke-width': 1.6 }), S('circle', { cx: r * 0.7, cy: 0, r: 4.4, fill: '#FF6A1F', stroke: INK, 'stroke-width': 1.6 })));
+      if ('Hab'.includes(ch)) svg.append(S('g', { transform: `translate(${cx} ${cy})` }, S('circle', { r: r * 1.2, fill: 'url(#dglow)', opacity: 0.8 }), S('circle', { r: r * 1.05, fill: '#F4E9CE', stroke: INK, 'stroke-width': 3 }), S('circle', { r: r * 0.78, fill: '#2FD3E6', stroke: INK, 'stroke-width': 3 }), S('circle', { r: r * 0.5, fill: '#B8F8FF', opacity: 0.55 }), S('path', { d: `M${-r * 0.3} ${r * 0.15} L0 ${-r * 0.2} L${r * 0.3} ${r * 0.15}`, fill: 'none', stroke: '#FF6A1F', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }), ch !== 'H' ? S('text', { y: r * 0.66, 'text-anchor': 'middle', 'font-family': 'Orbitron, sans-serif', 'font-weight': 700, 'font-size': r * 0.5, fill: INK }, ch) : null));
     }
-    const defs = S('defs'); const rg = S('radialGradient', { id: 'dglow' }); rg.append(S('stop', { offset: 0, 'stop-color': '#8CF3FF' }), S('stop', { offset: 1, 'stop-color': '#8CF3FF', 'stop-opacity': 0 })); defs.append(rg); svg.prepend(defs);
     pos.forEach((p, i) => { const q = live && live.i === i ? live.p : cell(p[0], p[1]); const s = cs * 0.92; const wg = S('g', { transform: `translate(${q[0]} ${q[1]})`, 'data-rect': `walker:${i}`, class: 'walker', role: 'button', tabindex: 0, 'aria-label': `${who(i)}${sel === i ? ', selected' : ''}. Drag to push.` });
-      wg.append(S('ellipse', { cx: 0, cy: s * 0.36, rx: s * 0.4, ry: s * 0.12, fill: 'rgba(0,0,0,.35)' }), suitSvg(i, s));
+      wg.append(S('ellipse', { cx: 0, cy: s * 0.46, rx: s * 0.36, ry: s * 0.09, fill: 'rgba(0,0,0,.4)' }), suitSvg(i, s));
       if (sel === i) wg.append(S('circle', { r: s * 0.6, fill: 'none', stroke: '#FFC93C', 'stroke-width': 4, 'stroke-dasharray': '8 8' }));
       if (hintOn && hintOn.w === i) wg.append(S('circle', { r: s * 0.66, fill: 'none', stroke: '#FF6A1F', 'stroke-width': 5, class: 'ringpulse' }));
       svg.append(wg); });
@@ -39,14 +37,27 @@ export function createView(ctx) {
     wire();
     chevrons();
   }
-  function suitSvg(i, s) { // a walker seen from above in a suit: backpack, shoulders, helmet dome, ponytail for Audrey
-    const body = i === 0 ? '#F4E9CE' : '#F4E9CE'; const accent = i === 0 ? '#FF6A1F' : '#2FD3E6'; const r = s * 0.36;
-    return S('g', {}, S('rect', { x: -r * 0.8, y: -r * 0.95, width: r * 1.6, height: r * 1.9, rx: r * 0.5, fill: '#E4D3A8', stroke: INK, 'stroke-width': 3 }),
-      S('ellipse', { rx: r * 1.12, ry: r * 0.9, fill: body, stroke: INK, 'stroke-width': 3 }), S('rect', { x: -r * 1.2, y: -r * 0.18, width: r * 0.5, height: r * 0.36, rx: 6, fill: accent, stroke: INK, 'stroke-width': 2.4 }), S('rect', { x: r * 0.7, y: -r * 0.18, width: r * 0.5, height: r * 0.36, rx: 6, fill: accent, stroke: INK, 'stroke-width': 2.4 }),
-      S('circle', { cy: -r * 0.1, r: r * 0.78, fill: 'rgba(180,230,255,.28)', stroke: '#fff', 'stroke-width': 2.4 }), S('circle', { cy: -r * 0.1, r: r * 0.58, fill: i === 0 ? '#E2BD5F' : '#4A3224', stroke: INK, 'stroke-width': 2.4 }),
-      i === 0 ? S('path', { d: `M${r * 0.3} ${-r * 0.5} q${r * 0.7} ${r * 0.2} ${r * 0.35} ${r * 0.9}`, fill: 'none', stroke: '#E2BD5F', 'stroke-width': r * 0.28, 'stroke-linecap': 'round' }) : null,
-      S('circle', { cx: -r * 0.2, cy: -r * 0.05, r: r * 0.09, fill: INK }), S('circle', { cx: r * 0.2, cy: -r * 0.05, r: r * 0.09, fill: INK }),
-      S('path', { d: `M${-r * 0.5} ${-r * 0.65} Q0 ${-r * 1.05} ${r * 0.5} ${-r * 0.65}`, fill: 'none', stroke: '#fff', 'stroke-width': 2.4, opacity: 0.8, 'stroke-linecap': 'round' }));
+  function suitSvg(i, s) { // a small suited crew mate: backpack, helmet with a face, mitten gloves, boots, ponytail for Audrey
+    const accent = i === 0 ? '#FF6A1F' : '#2FD3E6'; const hair = i === 0 ? '#E2BD5F' : '#4A3224'; const u = s / 100;
+    const body = [
+      S('rect', { x: 26, y: 50, width: 48, height: 30, rx: 10, fill: '#E4D3A8', stroke: INK, 'stroke-width': 3.4 }),
+      S('path', { d: 'M38 74 L36 94 M62 74 L64 94', stroke: INK, 'stroke-width': 15, 'stroke-linecap': 'round' }), S('path', { d: 'M38 74 L36 93 M62 74 L64 93', stroke: '#F4E9CE', 'stroke-width': 10, 'stroke-linecap': 'round' }),
+      S('rect', { x: 28, y: 93, width: 17, height: 9, rx: 4, fill: '#E9E2CF', stroke: INK, 'stroke-width': 3 }), S('rect', { x: 55, y: 93, width: 17, height: 9, rx: 4, fill: '#E9E2CF', stroke: INK, 'stroke-width': 3 }),
+      S('rect', { x: 29, y: 97, width: 12, height: 3, rx: 1.5, fill: accent }), S('rect', { x: 59, y: 97, width: 12, height: 3, rx: 1.5, fill: accent }),
+      S('path', { d: 'M32 54 Q32 48 42 48 H58 Q68 48 68 54 L66 76 Q50 84 34 76Z', fill: '#F8F0DA', stroke: INK, 'stroke-width': 3.4, 'stroke-linejoin': 'round' }),
+      S('rect', { x: 41, y: 57, width: 18, height: 11, rx: 3.5, fill: '#2FD3E6', stroke: INK, 'stroke-width': 2.2 }), S('circle', { cx: 46, cy: 62.5, r: 1.8, fill: accent }), S('circle', { cx: 54, cy: 62.5, r: 1.8, fill: '#F4E9CE' }),
+      S('path', { d: 'M31 54 L21 70 M69 54 L79 70', stroke: INK, 'stroke-width': 12, 'stroke-linecap': 'round' }), S('path', { d: 'M31 54 L21 70 M69 54 L79 70', stroke: '#F8F0DA', 'stroke-width': 7.4, 'stroke-linecap': 'round' }),
+      S('circle', { cx: 20, cy: 72, r: 6, fill: accent, stroke: INK, 'stroke-width': 2.6 }), S('circle', { cx: 80, cy: 72, r: 6, fill: accent, stroke: INK, 'stroke-width': 2.6 }),
+      S('circle', { cx: 50, cy: 31, r: 25, fill: 'rgba(190,235,255,.26)', stroke: '#fff', 'stroke-width': 2.4 }),
+      i === 0 ? S('path', { d: 'M66 22 Q82 24 78 42 Q76 50 70 52 Q73 40 66 34Z', fill: hair, stroke: INK, 'stroke-width': 2.6, 'stroke-linejoin': 'round' }) : null,
+      S('circle', { cx: 50, cy: 33, r: 17.5, fill: '#F2D0B1', stroke: INK, 'stroke-width': 2.8 }),
+      S('path', { d: i === 0 ? 'M32.5 31 Q32 15 50 14.5 Q68 15 67.5 31 Q60 23 50 24 Q40 23 32.5 31Z' : 'M32.5 31 Q31 14 51 14 Q69 15 67.5 31 Q62 22 46 24 Q37 25 32.5 31Z', fill: hair, stroke: INK, 'stroke-width': 2.6, 'stroke-linejoin': 'round' }),
+      S('ellipse', { cx: 43.4, cy: 34, rx: 2.5, ry: 3.2, fill: INK }), S('ellipse', { cx: 56.6, cy: 34, rx: 2.5, ry: 3.2, fill: INK }), S('circle', { cx: 44.2, cy: 32.8, r: 1, fill: '#fff' }), S('circle', { cx: 57.4, cy: 32.8, r: 1, fill: '#fff' }),
+      S('path', { d: 'M44 41 Q50 46 56 41', fill: 'none', stroke: '#8B3A3A', 'stroke-width': 2.2, 'stroke-linecap': 'round' }),
+      S('circle', { cx: 38, cy: 38.5, r: 3.2, fill: '#FF8A7A', opacity: 0.3 }), S('circle', { cx: 62, cy: 38.5, r: 3.2, fill: '#FF8A7A', opacity: 0.3 }),
+      S('path', { d: 'M33 20 Q38 10 50 9', fill: 'none', stroke: '#fff', 'stroke-width': 3.2, 'stroke-linecap': 'round', opacity: 0.85 }),
+    ];
+    return S('g', { transform: `scale(${u}) translate(-50 -56)` }, ...body);
   }
 
   function chevrons() {
