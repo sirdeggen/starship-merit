@@ -10,7 +10,7 @@ Companion files, all in `docs/design/` and all committed:
 | `check.mjs` | solves every puzzle with the real rules, verifies them, and writes `puzzles.json` (data plus stored solutions) and `report.txt` |
 | `wire.mjs` `drift.mjs` `chart.mjs` `probe.mjs` `orbit.mjs` `sky.mjs` | the rules and solvers, written so they can be ported to `src/` with little change |
 | `story.mjs` | every line the game speaks, in final wording, with its speaker |
-| `check-lines.mjs` | checks speakers, the 12-word limit and plain punctuation on all 314 lines |
+| `check-lines.mjs` | checks speakers, the 12-word limit and plain punctuation on all 342 lines |
 | `render.mjs`, `render-story.mjs` | print the tables pasted into this file |
 
 Run `node docs/design/check.mjs && node docs/design/check-lines.mjs` after any change to a puzzle or a line. Both must end clean.
@@ -170,7 +170,7 @@ Each chapter has its own place, hour, weather and palette bias (6.3), so no two 
 
 ### 2.5 Every line (final wording)
 
-All lines are in `docs/design/story.mjs`, keyed as `chapter.puzzle.field`, and `check-lines.mjs` verifies them: 314 lines, every speaker one of `narrator, audrey, mommy, daddy, mia, luke`, **12 words at most (the longest is 12)**, no ellipsis. Prompts are shown as text at 26 px or more and spoken; tapping the text or the speaker key repeats it. A line with `{leg}`, `{route}` or `{name}` is filled in by the game.
+All lines are in `docs/design/story.mjs`, keyed as `chapter.puzzle.field`, and `check-lines.mjs` verifies them: 342 lines, every speaker one of `narrator, audrey, mommy, daddy, mia, luke`, **12 words at most (the longest is 12)**, no ellipsis. Prompts are shown as text at 26 px or more and spoken; tapping the text or the speaker key repeats it. A line with `{leg}`, `{route}` or `{name}` is filled in by the game.
 
 Notes on fields:
 
@@ -674,6 +674,46 @@ Notes on fields:
 | `hint.look` | narrator | Look where Pip points. |
 | `hint.show` | any | Watch. I will do one step. |
 
+**Hall**
+
+| key | who | line |
+|---|---|---|
+| `hall.hall-first` | narrator | Horizon rests. Tap a room to look inside. |
+| `hall.hall-next` | narrator | The next room is glowing. |
+
+**Sky workshop: one line per kind of world**
+
+| key | who | line |
+|---|---|---|
+| `world.rocky` | mia | A rocky world has a hard ground to stand on. |
+| `world.ocean` | mia | An ocean world is wet, and its clouds are white. |
+| `world.desert` | mia | Mars is a desert world, red with rusty dust. |
+| `world.ice` | mia | An ice world is cold, and its ground is frozen. |
+| `world.gas` | mia | A gas giant has no ground to stand on. |
+| `world.ringed` | mia | Saturn's rings are made of ice, rock and dust. |
+| `world.moon` | mia | A moon is a small world that circles a bigger one. |
+
+**Plate notes (feedback, not instructions; text always, voice on tap)**
+
+| key | who | line |
+|---|---|---|
+| `note.wireShort` | narrator | The power found a shortcut round the lamp. |
+| `note.wireGap` | narrator | The loop has a gap. The power stops there. |
+| `note.plotWrong` | narrator | That square is {label}. Try the called one. |
+| `note.routeBlocked` | narrator | A rock is in the way. |
+| `note.routeOff` | narrator | Pick a square in line with the ship. |
+| `note.probeEmpty` | narrator | Nothing at {label}. The rings will help. |
+| `note.beadsOver` | narrator | Too many. Take one back. |
+| `note.beadsShort` | narrator | Not full yet. |
+| `note.untested` | narrator | Not enough evidence yet. Test it first. |
+| `note.wrongTray` | narrator | The tests say it belongs elsewhere. |
+| `note.orbitLanded` | narrator | It landed on Saturn. The tether brings it back. |
+| `note.orbitLost` | narrator | It flew away. The tether brings it back. |
+| `note.orbitClose` | narrator | Close. Try a little different. |
+| `note.driftNo` | narrator | Something is right in the way. |
+
+**Chapter names** (said once when the chapter board opens): `deck-four` Deck Four, `moonlight` Moonlight, `red-dust` Red Dust, `giants` Giants, `rings` Rings.
+
 
 ### 2.6 Facts checked
 
@@ -1054,3 +1094,73 @@ ALL PUZZLES VERIFIED
 ### 4.4 Stored solutions for the play script
 
 `puzzles.json` holds `solution` (and `solutions` for the orbit puzzles) for every puzzle. `window.__sparkleTest.next()` (9.4) turns them into screen points. A stored solution is **never** used as a hint (3.4), only by tests and the play script.
+
+## 5. What she builds, how it is kept and visited
+
+### 5.1 The Hall: Horizon in cutaway
+
+The Hall is the hub she returns to between jobs. It is **a cutaway drawing of Horizon**, in the style of a 1950s illustrated rocket-liner poster: a long cream and orange hull with swept fins, windows lit, the **five rooms** drawn as lit compartments, a small Earth, Moon and Saturn in the sky behind, Pip bobbing above the ship. In landscape the ship lies horizontally across the lower two thirds; in portrait it stands nose-up filling the board, rooms stacked (6.8).
+
+- Rooms are **dark and blue-grey (dust sheets over the furniture, dim windows) until their chapter has begun**, and **lit, warm, with her objects** once its first puzzle is solved. A room that has not been reached is drawn as a dark compartment with no padlock and no label teasing: it is simply the unlit part of the ship.
+- The next chapter's room **breathes** a soft glow (a slow 4 s lamp pulse) and Pip hovers at its door. Any room she has reached can be tapped to **visit** it.
+- The Hall also shows the **chapter board** for a tapped room: the room's name plate and its puzzle lamps (3.2) to enter a job, and a **Visit** key.
+- Free play is a **key on the Hall's console** ("Sky workshop"), and the Log book key is in the corner everywhere.
+
+### 5.2 The rooms and what is in them
+
+Each room is a full-bleed illustration (6.8) with a **fixed place for each of her objects**. Objects are drawn **from her own saved work** (stored in `solved[id].made`, 8.1), so the room holds exactly what she built.
+
+| room | puzzle | the object, and what it shows of hers | tap it |
+|---|---|---|---|
+| Engineering deck | lamp-on | a framed brass-free panel showing her loop as she wired it, the lamp glowing | reads her log line |
+| | two-lamps | her two lamps on a rail, **glowing dim if she wired them in a row, bright if side by side** | reads the fact she earned |
+| | bright-lamps | her switch board, the switch clicking; lamp two follows it | flips the switch |
+| Observatory | spin-earth | a small globe on the bench, resting at the last angle she set | spins it a little |
+| | pea-seed | a ruler with a pea-Earth and a seed-Moon at 30, and the number 109 on a slate | reads the fact |
+| | moon-faces | six Moon lanterns on a rail, each lit as she made it | each lantern says its name |
+| | moon-window | the last sky she matched, framed on the wall | reads the fact |
+| Airlock bay | push-off | a route card: her pushes drawn as a path on a tiny Phobos map | replays her path (animation only) |
+| | handrails | the same, her path with the rails she grabbed highlighted | same |
+| | buddy-line | the two-walker card: Audrey's path in orange, Luke's in cyan | same |
+| Chart room | which-square | the Cassiopeia W pinned on the big chart with her five beacons labelled | reads the five names |
+| | safe-lane | her flight route drawn on the chart | reads the route (`A4 D4 C4 C3 F3 F6`) |
+| | lost-probe | a model probe on the table, its square label "G4" | reads the fact |
+| Bridge and lab | ring-samples | three jars labelled ICE, ROCK, IRON holding the samples she sorted | reads the fact |
+| | falling-around | a glowing orbit trail picture framed beside the window | reads the fact |
+| | mystery-trays | two trays with the rule card "FLOATS" | reads the fact |
+| | slingshot-home | the path she bent round Saturn, drawn on the window | reads the fact |
+| | the last round | the bow lamp, lit | switches it |
+
+Visiting is quiet: she can tap objects to hear their line, and each object has a small **Do it again** key (a circular arrow) that opens that puzzle in a fresh state. Her saved object is **never replaced** by a replay (the first solution is the one she made, and the replay's solution is simply discarded).
+
+Rooms also change **with the round**: the night version of the room (blue, few amber lamps) is used for the round and fallout; the lit version for everything else. They are the same illustration with a different light recipe (6.4).
+
+### 5.3 The Log book (and the Discoveries)
+
+A two-page book, opened from the Log key anywhere (it pauses the puzzle and closes back to it). Pages 72 px page-turn keys at the lower corners; a tab key at top for each of its two sections.
+
+- **Log** (merit entries). One entry per solved puzzle, in solving order, each with the puzzle's small drawing of her work on the left and, on the right, her first-person line (spoken in her voice when tapped), the **stamps** that belong to it (her own, always printed; crewmates' blank outlines or inked) and, for night rounds, the entry for the round with its gold underline if it was corrected and the struck-out line still readable beneath. A crewmate's blank stamp is a dashed circle with their small portrait; tapping it opens the pad key to ink it.
+- **Discoveries** (facts). One card per fact she has earned, grouped by chapter, with a picture of the planet or thing and the line read in the crewmate's voice. **Facts she has not earned yet are not shown and not teased**: no empty slots.
+- **Earlier voyages**: a page appears at the front only for a migrated save (8.4), a plain page: "Earlier entries: N jobs kept." No detail is invented.
+
+### 5.4 Free play: the Sky workshop
+
+Open from the title (a key), the Hall and every rest scene, **from the first minute**, with nothing to earn. It is a maker mode, not a puzzle.
+
+**What it is.** She builds **a star family**: a star in the middle of a dark sky with orbit lanes, and worlds that circle it. The sky is the same three.js stage (one shared renderer, 6.7) as the planets elsewhere.
+
+**Steps and controls** (all 64 px or more):
+
+1. A **star picker** across the top: four enamel star keys (a yellow star, an orange star, a red dwarf, a blue-white star). The star's light colour and size change at once.
+2. A **tray of worlds** along the bottom or side: rocky (grey-brown), ocean (blue-green), desert (rust), ice (white-blue), gas giant (banded), ringed giant (banded with rings), small moon (grey). Drag a world out of the tray into the sky and let go. It **joins the nearest orbit lane** (five lanes at radii 18, 30, 44, 60, 78 percent of the half-board) and circles the star with period proportional to `radius^1.5` (the lane nearest the star takes 12 s, the outermost about 70 s: real Kepler spacing, shown at a calm speed).
+3. **Tap a world**: it gets a ring and a small panel with three size keys, a **Name** key and a bin key (take it away). Moving a world to another lane is a drag.
+4. **Flick** (optional, discoverable by Pip): a quick flick of a world gives it a push and it follows a stretched orbit (the same sim as `orbit.js`, star gravity only, worlds do not pull each other). A world that wanders off the sky **fades and returns to the tray**; nothing is ever lost. The Pip key shows a ring "Steady orbit" key that returns every world to a circle.
+5. Up to **8 worlds** (a 9th drag puts a ring round the full tray; no message).
+6. **Name the system**: the Name key opens a two-column picker of eight describing words and eight nouns (Silver, Amber, Quiet, Bright, Little, Golden, Blue, Dancing x Garden, Harbour, Lantern, Meadow, Orchard, Pond, Lighthouse, Kite), each a 72 px picture key; pairing them names the system ("Amber Lantern"). The name is spoken. No typing.
+7. **The shelf**: every named system sits on a mid-century shelf as a small snow-globe-like model (a tiny lit disc with its worlds circling) and can be opened, changed and saved again; up to 8 systems (a new one when full asks which to replace, with the models side by side). The current unnamed sketch autosaves.
+
+The facts of each world are there for the asking: tapping a world's panel shows its kind name and one true line ("A gas giant has no ground to stand on.") in Mia's voice, the 7 lines `WORLDS` in `story.mjs`.
+
+### 5.5 What persists (all in the one save, 8.1)
+
+Solved puzzles with their `made` objects, helped-by lists, the log entries and stamps, the rounds, discoveries, the current puzzle with its state, the shelf of systems, the sound and voice settings. Nothing is cleared by finishing: she can start any puzzle again.

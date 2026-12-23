@@ -391,3 +391,40 @@ export const GROWNUPS = {
   honesty: 'The log never scolds. If a night round was signed without checking, the story finds it kindly, and she can cross out the line and write what really happened.',
   credits: 'Words, drawings and sounds were made for this game. Fonts: Orbitron and Space Grotesk, SIL Open Font Licence. Planet facts checked against NASA sources.',
 };
+
+export const HALL = [
+  { id: 'hall-first', who: 'narrator', text: 'Horizon rests. Tap a room to look inside.' },
+  { id: 'hall-next', who: 'narrator', text: 'The next room is glowing.' },
+];
+
+/** Spoken once each time the chapter board opens. */
+export const CHAPTER_NAMES = { 'deck-four': 'Deck Four', moonlight: 'Moonlight', 'red-dust': 'Red Dust', giants: 'Giants', rings: 'Rings' };
+
+/** Sky workshop: one true line per kind of world, said by Mia when its panel opens. */
+export const WORLDS = [
+  { id: 'rocky', who: 'mia', text: 'A rocky world has a hard ground to stand on.' },
+  { id: 'ocean', who: 'mia', text: 'An ocean world is wet, and its clouds are white.' },
+  { id: 'desert', who: 'mia', text: 'Mars is a desert world, red with rusty dust.' },
+  { id: 'ice', who: 'mia', text: 'An ice world is cold, and its ground is frozen.' },
+  { id: 'gas', who: 'mia', text: 'A gas giant has no ground to stand on.' },
+  { id: 'ringed', who: 'mia', text: 'Saturn\'s rings are made of ice, rock and dust.' },
+  { id: 'moon', who: 'mia', text: 'A moon is a small world that circles a bigger one.' },
+];
+
+/** Plate notes for things that are not instructions. Shown at 26 px; read aloud only when the plate is tapped. */
+export const NOTES = {
+  wireShort: { who: 'narrator', text: 'The power found a shortcut round the lamp.' },
+  wireGap: { who: 'narrator', text: 'The loop has a gap. The power stops there.' },
+  plotWrong: { who: 'narrator', text: 'That square is {label}. Try the called one.' },
+  routeBlocked: { who: 'narrator', text: 'A rock is in the way.' },
+  routeOff: { who: 'narrator', text: 'Pick a square in line with the ship.' },
+  probeEmpty: { who: 'narrator', text: 'Nothing at {label}. The rings will help.' },
+  beadsOver: { who: 'narrator', text: 'Too many. Take one back.' },
+  beadsShort: { who: 'narrator', text: 'Not full yet.' },
+  untested: { who: 'narrator', text: 'Not enough evidence yet. Test it first.' },
+  wrongTray: { who: 'narrator', text: 'The tests say it belongs elsewhere.' },
+  orbitLanded: { who: 'narrator', text: 'It landed on Saturn. The tether brings it back.' },
+  orbitLost: { who: 'narrator', text: 'It flew away. The tether brings it back.' },
+  orbitClose: { who: 'narrator', text: 'Close. Try a little different.' },
+  driftNo: { who: 'narrator', text: 'Something is right in the way.' },
+};

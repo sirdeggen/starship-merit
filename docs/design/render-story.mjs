@@ -25,4 +25,8 @@ out.push(section('Credit stamps', S.STAMPS, 'stamps'));
 out.push(section('Ending', S.ENDING, 'ending'));
 out.push(section('Free play', S.FREEPLAY, 'freeplay'));
 out.push(section('Hints', S.HINTS, 'hint'));
+out.push(section('Hall', S.HALL, 'hall'));
+out.push(section('Sky workshop: one line per kind of world', S.WORLDS, 'world'));
+out.push(section('Plate notes (feedback, not instructions; text always, voice on tap)', S.NOTES, 'note'));
+out.push(`**Chapter names** (said once when the chapter board opens): ${Object.entries(S.CHAPTER_NAMES).map(([k, v]) => `\`${k}\` ${v}`).join(', ')}.\n`);
 console.log(out.join('\n'));

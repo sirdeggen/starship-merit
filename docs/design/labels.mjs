@@ -1,0 +1,3 @@
+// Visible text on keys. Small and standard keys: 8 characters at most (15 px, 700, uppercase). Wide keys: 14 characters (20 px).
+export const LABELS = ['HOME', 'LOG', 'SOUND', 'HEAR', 'HINT', 'UNDO', 'RESTART', 'LAUNCH', 'SIGN', 'NEXT JOB', 'SHIP', 'VISIT', 'AGAIN', 'CHECK IT', 'LEAVE IT', 'TURN', 'INK', 'KEEP', 'START', 'BACK', 'PAGE', 'LOG', 'FACTS', 'RESCUE', 'DIP', 'WARM', 'MAGNET', 'ANGLE', 'POWER', 'NAME', 'BIN', 'SMALL', 'MEDIUM', 'LARGE', 'STEADY'];
+export const WIDE_LABELS = ['BEGIN', 'CONTINUE', 'NEW GAME', 'FREE PLAY', 'GROWN-UPS', 'LOOK AROUND', 'NEXT VOYAGE', 'SKY WORKSHOP', 'START AGAIN', 'KEEP OLD LOG', 'START NEW LOG'];
