@@ -4,14 +4,14 @@ export const meta = {
   tone: 'sky',
   icon: `
     <svg viewBox="0 0 160 150" aria-hidden="true">
-      <circle cx="36" cy="112" r="22" fill="#93AAB7" stroke="#5E4632" stroke-width="3"/>
-      <path d="M20 108 Q32 96 40 112 Q30 122 20 108 Z" fill="#9DB08F" stroke="#5E4632" stroke-width="3" stroke-linejoin="round"/>
-      <path d="M108 22 L132 78 H84 Z" fill="#F5EFE4" stroke="#5E4632" stroke-width="3" stroke-linejoin="round"/>
-      <path d="M92 78 H124 V108 H92 Z" fill="#E6D5B8" stroke="#5E4632" stroke-width="3" stroke-linejoin="round"/>
-      <circle cx="108" cy="92" r="8" fill="#D4A857" stroke="#5E4632" stroke-width="3"/>
-      <path d="M96 108 L108 132 L120 108" fill="#C98A6A" stroke="#5E4632" stroke-width="3" stroke-linejoin="round"/>
-      <circle cx="138" cy="40" r="12" fill="#D4A857" stroke="#5E4632" stroke-width="3"/>
-      <path d="M138 32 V48 M130 40 H146" stroke="#5E4632" stroke-width="3" stroke-linecap="round"/>
+      <rect x="4" y="4" width="152" height="142" rx="22" fill="#0B1233" stroke="#0A1030" stroke-width="3"/>
+      <path d="M30 20 L33 30 L43 33 L33 36 L30 46 L27 36 L17 33 L27 30Z" fill="#2FD3E6"/>
+      <ellipse cx="80" cy="80" rx="58" ry="16" transform="rotate(-18 80 80)" fill="none" stroke="#0A1030" stroke-width="12"/>
+      <ellipse cx="80" cy="80" rx="58" ry="16" transform="rotate(-18 80 80)" fill="none" stroke="#FF6A1F" stroke-width="7"/>
+      <circle cx="80" cy="78" r="34" fill="#F4E9CE" stroke="#0A1030" stroke-width="3"/>
+      <path d="M50 84 H110 M53 70 H107" stroke="#CBB07A" stroke-width="3"/>
+      <path d="M96 116 L124 108 L132 114 L124 120 L100 124Z" fill="#F4E9CE" stroke="#0A1030" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="119" cy="114" r="3" fill="#FFC93C"/>
     </svg>
   `,
 };

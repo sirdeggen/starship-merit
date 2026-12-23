@@ -21,129 +21,42 @@ function blend(img, x, y, r, g, b, a) {
   img.data[i + 3] = out * 255;
 }
 
-const PAPER = [245, 239, 228, 255];
-const BIRCH = [230, 213, 184, 255];
-const OAK = [201, 167, 124, 255];
-const WALNUT = [94, 70, 50, 255];
-const SAGE = [157, 176, 143, 255];
-const OCHRE = [212, 168, 87, 255];
+// The icon: Saturn as a cream disc with a tilted orange ring, a cyan four-point star and a sunflower dot, on Midnight.
+// Drawn by evaluating the picture at every pixel (3 x 3 samples each), so edges are smooth and nothing is imported.
+const VOID = [5, 8, 28]; const MIDNIGHT = [11, 18, 51]; const INK = [10, 16, 48]; const CREAM = [244, 233, 206]; const CREAM_SHADE = [217, 201, 163];
+const ORANGE = [255, 106, 31]; const CYAN = [47, 211, 230]; const SUN = [255, 201, 60]; const BAND = [203, 176, 122];
+const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 
-function fillSolid(img, color) {
-  const [r, g, b, a] = color;
-  for (let i = 0; i < img.data.length; i += 4) {
-    img.data[i] = r;
-    img.data[i + 1] = g;
-    img.data[i + 2] = b;
-    img.data[i + 3] = a;
-  }
-}
-
-function fillCircle(img, cx, cy, rad, color) {
-  const [r, g, b, a] = color;
-  const y0 = Math.max(0, Math.floor(cy - rad - 1));
-  const y1 = Math.min(img.h - 1, Math.ceil(cy + rad + 1));
-  const x0 = Math.max(0, Math.floor(cx - rad - 1));
-  const x1 = Math.min(img.w - 1, Math.ceil(cx + rad + 1));
-  for (let y = y0; y <= y1; y += 1) {
-    for (let x = x0; x <= x1; x += 1) {
-      const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
-      const cov = Math.max(0, Math.min(1, rad + 0.75 - d));
-      if (cov > 0) blend(img, x, y, r, g, b, a * cov);
-    }
-  }
-}
-
-function fillEllipse(img, cx, cy, rx, ry, color, rot = 0) {
-  const [r, g, b, a] = color;
-  const pad = Math.max(rx, ry) + 2;
-  const y0 = Math.max(0, Math.floor(cy - pad));
-  const y1 = Math.min(img.h - 1, Math.ceil(cy + pad));
-  const x0 = Math.max(0, Math.floor(cx - pad));
-  const x1 = Math.min(img.w - 1, Math.ceil(cx + pad));
-  const cos = Math.cos(rot);
-  const sin = Math.sin(rot);
-  for (let y = y0; y <= y1; y += 1) {
-    for (let x = x0; x <= x1; x += 1) {
-      const dx = x + 0.5 - cx;
-      const dy = y + 0.5 - cy;
-      const lx = dx * cos + dy * sin;
-      const ly = -dx * sin + dy * cos;
-      const d = Math.hypot(lx / rx, ly / ry);
-      const cov = Math.max(0, Math.min(1, 1.08 - d));
-      if (cov > 0) blend(img, x, y, r, g, b, a * cov * 0.92 + (d < 1 ? a * 0.08 : 0));
-    }
-  }
-}
-
-function pointInPoly(x, y, pts) {
-  let inside = false;
-  for (let i = 0, j = pts.length - 1; i < pts.length; j = i, i += 1) {
-    const xi = pts[i][0];
-    const yi = pts[i][1];
-    const xj = pts[j][0];
-    const yj = pts[j][1];
-    const intersect = (yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi + 0.00001) + xi;
-    if (intersect) inside = !inside;
-  }
-  return inside;
-}
-
-function fillPoly(img, pts, color) {
-  const [r, g, b, a] = color;
-  let minX = img.w;
-  let minY = img.h;
-  let maxX = 0;
-  let maxY = 0;
-  for (const [x, y] of pts) {
-    minX = Math.min(minX, x);
-    minY = Math.min(minY, y);
-    maxX = Math.max(maxX, x);
-    maxY = Math.max(maxY, y);
-  }
-  const x0 = Math.max(0, Math.floor(minX));
-  const y0 = Math.max(0, Math.floor(minY));
-  const x1 = Math.min(img.w - 1, Math.ceil(maxX));
-  const y1 = Math.min(img.h - 1, Math.ceil(maxY));
-  for (let y = y0; y <= y1; y += 1) {
-    for (let x = x0; x <= x1; x += 1) {
-      let hits = 0;
-      for (const [ox, oy] of [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]) {
-        if (pointInPoly(x + ox, y + oy, pts)) hits += 1;
-      }
-      if (hits) blend(img, x, y, r, g, b, a * (hits / 4));
-    }
-  }
-}
-
-function drawScene(img, pad) {
-  const s = img.w;
-  const u = (n) => pad + (n / 100) * (s - pad * 2);
-  const span = s - pad * 2;
-  fillCircle(img, u(68), u(28), span * 0.1, OCHRE);
-  fillEllipse(img, u(50), u(74), span * 0.4, span * 0.14, SAGE);
-  fillPoly(img, [
-    [u(30), u(58)],
-    [u(70), u(58)],
-    [u(70), u(82)],
-    [u(30), u(82)],
-  ], PAPER);
-  fillPoly(img, [
-    [u(24), u(60)],
-    [u(50), u(36)],
-    [u(76), u(60)],
-  ], OAK);
-  fillPoly(img, [
-    [u(45), u(68)],
-    [u(55), u(68)],
-    [u(55), u(82)],
-    [u(45), u(82)],
-  ], WALNUT);
+/** One sample of the picture at (u, v) in 0..1: [r, g, b, a] with a in 0..1. */
+function sample(u, v, maskable) {
+  const rr = 0.22; let inside = true;
+  if (!maskable) { const cx = Math.min(Math.max(u, rr), 1 - rr); const cy = Math.min(Math.max(v, rr), 1 - rr); inside = Math.hypot(u - cx, v - cy) <= rr; }
+  if (!inside) return [0, 0, 0, 0];
+  const k = maskable ? 0.74 : 1; const x = (u - 0.5) / k; const y = (v - 0.5) / k; // the maskable icon keeps its art inside the safe zone
+  let c = mix(MIDNIGHT, VOID, Math.min(1, Math.hypot(u - 0.5, v - 0.5) * 1.5));
+  if (!maskable && Math.hypot(u - (0.5 - 0.5 * 0.0), v - 0.5) > 0.0) { const lip = Math.min(u, v, 1 - u, 1 - v); if (lip < 0.02 && lip > 0.008) c = mix(c, CYAN, 0.7); }
+  // a cyan four-point star at the upper left
+  const sx = x + 0.28; const sy = y + 0.26; const sr = 0.14; if (Math.abs(sx) ** 0.55 + Math.abs(sy) ** 0.55 < sr ** 0.55) c = CYAN; else if (Math.abs(sx) ** 0.55 + Math.abs(sy) ** 0.55 < (sr * 1.3) ** 0.55) c = mix(c, CYAN, 0.25);
+  // the ring and the disc; the back of the ring passes behind the disc, the front in front
+  const th = (22 * Math.PI) / 180; const rx = x * Math.cos(th) + y * Math.sin(th); const ry = -x * Math.sin(th) + y * Math.cos(th); const A = 0.44; const B = 0.13; const e = Math.hypot(rx / A, ry / B);
+  const discR = 0.28; const d = Math.hypot(x, y); const ringIn = Math.abs(e - 1) < 0.1; const ringInk = Math.abs(e - 1) < 0.1 + 0.07;
+  const paintRing = () => { if (ringInk) c = INK; if (ringIn) c = mix(ORANGE, [255, 163, 92], Math.max(0, -ry / B) * 0.4); };
+  if (ry < 0) paintRing();
+  if (d < discR + 0.018) c = INK;
+  if (d < discR) { const lit = Math.max(0, 1 - Math.hypot(x + 0.09, y + 0.1) / 0.5); c = mix(CREAM_SHADE, CREAM, Math.min(1, lit * 1.2 + 0.2)); if (Math.abs(y - 0.05) < 0.016 || Math.abs(y + 0.07) < 0.012) c = mix(c, BAND, 0.9); }
+  if (ry >= 0) paintRing();
+  // a sunflower dot at the lower right
+  if (Math.hypot(x - 0.3, y - 0.3) < 0.05) c = SUN; else if (Math.hypot(x - 0.3, y - 0.3) < 0.065) c = INK;
+  return [c[0], c[1], c[2], 1];
 }
 
 function render(size, maskable) {
-  const img = create(size, size);
-  fillSolid(img, BIRCH);
-  drawScene(img, maskable ? size * 0.18 : size * 0.08);
+  const img = create(size, size); const n = 3;
+  for (let py = 0; py < size; py += 1) for (let px = 0; px < size; px += 1) {
+    let r = 0; let g = 0; let b = 0; let a = 0;
+    for (let sy = 0; sy < n; sy += 1) for (let sx = 0; sx < n; sx += 1) { const s = sample((px + (sx + 0.5) / n) / size, (py + (sy + 0.5) / n) / size, maskable); r += s[0] * s[3]; g += s[1] * s[3]; b += s[2] * s[3]; a += s[3]; }
+    if (a > 0) blend(img, px, py, r / a, g / a, b / a, (a / (n * n)) * 255);
+  }
   return img;
 }
 

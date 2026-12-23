@@ -65,9 +65,9 @@ export function createView(ctx) {
     if (flying || done) return; ctx.acted(); tries++; ctx.moveMade(); const r = fly(P, angle, notch); ctx.sfx('launch'); hintOn = null; ctx.save(state());
     if (trail.length) ghosts.push(trail); trail = []; passed = new Set();
     const hitGate = (q) => P.gates.forEach((g, i) => { if (Math.hypot(q[0] - g[0], q[1] - g[1]) < P.gateR) passed.add(i); });
-    const end = () => { flying = false; probeAt = null; draw(); after(r); };
+    const end = () => { flying = false; ctx.busy(false); probeAt = null; draw(); after(r); };
     if (ctx.reduced) { trail = r.path; r.path.forEach(hitGate); end(); return; }
-    flying = true; let i = 0; const tick = () => { if (!el.isConnected) return; const n = Math.min(r.path.length, i + 1); trail = r.path.slice(0, n); const q = r.path[n - 1]; probeAt = q; if (n > 1) flyRot = (Math.atan2(q[1] - r.path[n - 2][1], q[0] - r.path[n - 2][0]) * 180) / Math.PI + 90; hitGate(q); draw(); i++; if (i < r.path.length) setTimeout(tick, 25); else end(); }; tick();
+    flying = true; ctx.busy(true); let i = 0; const tick = () => { if (!el.isConnected) return; const n = Math.min(r.path.length, i + 1); trail = r.path.slice(0, n); const q = r.path[n - 1]; probeAt = q; if (n > 1) flyRot = (Math.atan2(q[1] - r.path[n - 2][1], q[0] - r.path[n - 2][0]) * 180) / Math.PI + 90; hitGate(q); draw(); i++; if (i < r.path.length) setTimeout(tick, 25); else end(); }; tick();
     el.addEventListener('pointerdown', () => { if (flying && !(el._callHome)) { el._callHome = true; i = r.path.length; } }, { once: true });
   }
   function after(r) {

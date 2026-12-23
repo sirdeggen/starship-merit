@@ -2,13 +2,13 @@
   "id": "/",
   "name": "Starship Merit",
   "short_name": "Merit",
-  "description": "Starship Merit — standalone iPad web game.",
+  "description": "A space adventure for a young cadet: circuits, the Moon, the planets and an honest log.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#F5EFE4",
-  "theme_color": "#E6D5B8",
+  "background_color": "#05081C",
+  "theme_color": "#0B1233",
   "lang": "en",
   "icons": [
     {

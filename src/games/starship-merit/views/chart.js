@@ -85,9 +85,9 @@ export function createView(ctx) {
     }
     snap(); const from = at; at = [c, r]; legs.push(lab); ctx.sfx('route'); ctx.moveMade(); hintSq = null; ctx.plate(null);
     for (const [x, y] of cells) { const b = g.buoys.findIndex((q) => q[0] === x && q[1] === y); if (b >= 0) got.add(b); }
-    const finish = () => { busy = false; shipPos = null; draw(); save(); if (got.size === g.buoys.length && at[0] === g.port[0] && at[1] === g.port[1]) { done = true; ctx.solved({ legs: [...legs] }); } };
+    const finish = () => { busy = false; ctx.busy(false); shipPos = null; draw(); save(); if (got.size === g.buoys.length && at[0] === g.port[0] && at[1] === g.port[1]) { done = true; ctx.solved({ legs: [...legs] }); } };
     if (ctx.reduced) { finish(); return; }
-    busy = true; const a = ctr(...from); const b = ctr(c, r); const dur = Math.max(250, (Math.abs(c - from[0]) + Math.abs(r - from[1])) * 350); const t0 = performance.now();
+    busy = true; ctx.busy(true); const a = ctr(...from); const b = ctr(c, r); const dur = Math.max(250, (Math.abs(c - from[0]) + Math.abs(r - from[1])) * 350); const t0 = performance.now();
     const tick = () => { const t = Math.min(1, (performance.now() - t0) / dur); const k = t * t * (3 - 2 * t); shipPos = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; draw(); if (t < 1) setTimeout(tick, 16); else finish(); }; tick();
   }
   function rescue() {

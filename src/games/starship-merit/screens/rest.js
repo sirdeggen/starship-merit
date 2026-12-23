@@ -1,0 +1,34 @@
+// S22: the resting scene. What she made, lit. Three equal keys; nothing starts by itself.
+import { h, wideKey, bezel, place, px } from '../ui.js';
+import { hud } from '../hud.js';
+import { roomScene } from '../art/rooms.js';
+import { CHAPTERS as ST, TITLE, STAMPS } from '../story.js';
+import { CHAPTER_IDS } from '../save.js';
+import { CHAPTER_NAMES } from '../data.js';
+import { blanksIn } from './credits.js';
+import { CAST } from '../../../cast.js';
+import { textOf, fill } from '../lines.js';
+import { icon } from '../icons.js';
+
+export function restScreen(env, { chapter }) {
+  const el = h('div', { class: 'screen rest' }); const idx = CHAPTER_IDS.indexOf(chapter); const next = CHAPTER_IDS[idx + 1];
+  env.sessionChapters = (env.sessionChapters || 0) + (env.restCounted === chapter ? 0 : 1); env.restCounted = chapter;
+  const pause = env.sessionChapters >= 3 && !env.pauseSaid;
+  const build = () => {
+    const { w, h: hh, inset } = env.size(); el.replaceChildren(); const land = w > hh;
+    const room = roomScene({ chapter, w, h: hh, mode: 'lit', dim: pause ? 0.25 : 0, done: new Set(Object.keys(env.S.solved)), flags: { bowOn: true, twoDim: env.S.solved['two-lamps']?.made?.dim }, who: { audrey: 'glad', crew: 'idle' }, pipState: 'glad', dpr: env.dpr, seed: 4 });
+    el.append(room.el, bezel());
+    const line = ST[chapter].rest[0]; const text = textOf(line); const ph = 90; const plate = h('div', { class: 'plate', role: 'status', 'aria-live': 'polite' }, h('span', { class: 'pmark', html: icon('hear', 30) }), h('span', { class: 'ptext' }, text)); place(plate, [10 + inset.left, 128, w - 20 - inset.left - inset.right, ph]); plate.style.display = 'none'; el.append(plate);
+    const kw = 270; const by = hh - 10 - inset.bottom - 84; const gap = 16; const total = kw * 3 + gap * 2;
+    const mk = (name, label, ic, fn, cap) => wideKey({ name, label, icon: ic, w: kw, h: 84, caption: cap, onPress: fn });
+    const keys = [mk('lookAround', 'LOOK AROUND', 'look', () => env.go('room', { chapter })), next ? mk('nextVoyage', 'NEXT VOYAGE', 'voyage', () => env.enterChapter(next), CHAPTER_NAMES[next]) : mk('endingKey', 'NEXT VOYAGE', 'voyage', () => env.go('ending')), mk('workshop', 'SKY WORKSHOP', 'workshop', () => env.go('workshop'))];
+    if (land) keys.forEach((k, i) => place(k, [(w - total) / 2 + i * (kw + gap), by, kw, 84]));
+    else keys.forEach((k, i) => place(k, [(w - kw) / 2, hh - 10 - inset.bottom - 84 - (2 - i) * 120, kw, 84]));
+    const cap = h('div', { class: 'restline' }, text); place(cap, [10 + inset.left, land ? by - 150 : hh * 0.1, w - 20 - inset.left - inset.right, 60]);
+    el.append(cap, ...keys, ...hud(env, { hear: false })); env.plate = text;
+  };
+  build(); env.say(ST[chapter].rest[0]);
+  const blanks = blanksIn(env.S, chapter); if (blanks.length && !env.lateSaid?.has(chapter)) { (env.lateSaid ||= new Set()).add(chapter); setTimeout(() => env.say(fill(STAMPS.late, { name: CAST[blanks[0].c].name })), 2500); }
+  if (pause) { env.pauseSaid = true; setTimeout(() => env.say(TITLE.find((l) => l.id === 'pause')), 5200); }
+  return { el, resize: build };
+}

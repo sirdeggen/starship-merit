@@ -67,10 +67,10 @@ export function createView(ctx) {
     if (!next) { ctx.sfx('bump'); ctx.plate(NOTES.driftNo, 'note'); sel = i; draw(); return false; }
     const from = pos[i]; const to = next[i]; const cells = Math.abs(to[0] - from[0]) + Math.abs(to[1] - from[1]);
     stack.push(`${i}${d}`); pos = next; sel = null; trails[i].push(from); hintOn = null; ctx.plate(null); ctx.sfx('push'); ctx.moveMade();
-    const finish = () => { anim = null; trails[i].push(to); ctx.sfx('grab'); draw(); ctx.save(state()); if (isSolved(g, pos, goals)) { done = true; ctx.setAudrey?.('glad'); ctx.solved({ pushes: [...stack] }); } };
+    const finish = () => { anim = null; ctx.busy(false); trails[i].push(to); ctx.sfx('grab'); draw(); ctx.save(state()); if (isSolved(g, pos, goals)) { done = true; ctx.setAudrey?.('glad'); ctx.solved({ pushes: [...stack] }); } };
     if (ctx.reduced || cells === 0) { finish(); return true; }
     const a = cell(...from); const b = cell(...to); const dur = (cells / 3.2) * 1000; const t0 = performance.now();
-    anim = true; const tick = () => { const t = Math.min(1, (performance.now() - t0) / dur); const e = t < 1 ? t : 1; const k = 1 - (1 - e) ** 1.0; draw({ i, p: [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k] }); if (t < 1) setTimeout(tick, 16); else finish(); };
+    anim = true; ctx.busy(true); const tick = () => { const t = Math.min(1, (performance.now() - t0) / dur); const e = t < 1 ? t : 1; const k = 1 - (1 - e) ** 1.0; draw({ i, p: [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k] }); if (t < 1) setTimeout(tick, 16); else finish(); };
     pos = next; tick(); return true;
   }
   const goalsOf = () => goals;

@@ -1,0 +1,41 @@
+// S23: the ending. Saturn small behind Horizon, Earth ahead; the Ring Report; the stamps; Mommy reads the log and says one true line.
+import { h, key, wideKey, bezel, place, px } from '../ui.js';
+import { hud } from '../hud.js';
+import { roomScene } from '../art/rooms.js';
+import { bust } from '../art/figure.js';
+import { CAST } from '../../../cast.js';
+import { ENDING, CHAPTERS as ST } from '../story.js';
+import { textOf } from '../lines.js';
+import { CREW_IDS } from '../save.js';
+import { PUZ, storyOf } from '../data.js';
+
+const L = (id) => ENDING.find((l) => l.id === id);
+export function endingScreen(env) {
+  const el = h('div', { class: 'screen ending' }); let step = 0;
+  const trust = () => (Object.values(env.S.rounds).some((r) => r.corrected) ? L('end-trust-fix') : Object.values(env.S.rounds).some((r) => r.signed === 'truth' && r.checked.length < 3) ? L('end-trust-truth') : L('end-trust-clean'));
+  const lines = () => [L('end-1'), L('end-2'), trust(), L('end-5')];
+  const build = () => {
+    const { w, h: hh, inset } = env.size(); el.replaceChildren(); const land = w > hh; const line = lines()[step];
+    const room = roomScene({ chapter: 'rings', w, h: hh, mode: 'lit', done: new Set(Object.keys(env.S.solved)), flags: { bowOn: true }, who: { audrey: 'glad', crew: 'wave' }, pipState: 'glad', dpr: env.dpr, seed: 8 });
+    el.append(room.el, bezel());
+    const crewIds = ['daddy', 'mia', 'luke', 'mommy'];
+    if (step >= 1 && step <= 2) {
+      const cw = land ? Math.min(760, w - 60) : Math.min(700, w - 24); const ch = land ? 440 : 560; const card = h('div', { class: 'reportcard', style: { left: px((w - cw) / 2), top: px(land ? 110 : 120), width: px(cw), minHeight: px(ch) } });
+      const facts = env.S.facts.length; card.append(h('h2', {}, 'Ring Report'), h('p', { class: 'rcount' }, `${facts} discoveries made.`));
+      const stamps = h('div', { class: 'stampboard' });
+      for (const c of [...crewIds, 'audrey']) { const earned = c === 'audrey' || Object.keys(env.S.solved).some((p) => env.S.solved[p].helped.includes(c)); const inked = c === 'audrey' || Object.values(env.S.stamps).some((s) => s[c]) || !earned; const b = h('button', { type: 'button', class: `stamp${inked ? ' inked' : ''}`, 'data-rect': `stamp:${c}`, 'aria-label': `${CAST[c].name}'s stamp, ${inked ? 'inked' : 'blank. Press to ink.'}`, html: inked ? `<b>${CAST[c].name}</b>` : bust(c, 'idle').replace('class="bust"', 'class="bust sm"') });
+        b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (inked) return; env.update((s) => { for (const p of Object.keys(s.solved)) if (s.solved[p].helped.includes(c)) (s.stamps[p] ||= {})[c] = true; }); env.sounds.play('stamp'); build(); }); stamps.append(b); }
+      card.append(stamps); el.append(card);
+    }
+    const plate = h('div', { class: 'plate', role: 'status', 'aria-live': 'polite' }, h('span', { class: 'ptext' }, textOf(line))); const ph = 90; place(plate, [10 + inset.left, hh - 10 - inset.bottom - ph, w - 20 - inset.left - inset.right - (step < 3 ? 110 : 0), ph]); el.append(plate);
+    if (step < 3) { const nx = key({ name: 'next', label: 'NEXT', icon: 'next', size: 84, primary: true, aria: 'Next', onPress: () => { step++; env.moves++; build(); env.say(lines()[step]); } }); nx.style.left = `${w - 10 - inset.right - 84}px`; nx.style.top = `${hh - 10 - inset.bottom - 87}px`; el.append(nx); }
+    else {
+      const kw = 270; const y = hh - 10 - inset.bottom - ph - 100; const mk = (name, label, ic, fn) => wideKey({ name, label, icon: ic, w: kw, h: 84, onPress: fn });
+      const ks = [mk('lookAround', 'LOOK AROUND', 'look', () => env.go('hall')), mk('again', 'NEW GAME', 'fresh', () => env.go('confirm')), mk('workshop', 'SKY WORKSHOP', 'workshop', () => env.go('workshop'))];
+      ks[1].setAttribute('aria-label', 'Start the voyage again'); ks.forEach((k, i) => place(k, land ? [(w - (kw * 3 + 32)) / 2 + i * (kw + 16), y, kw, 84] : [(w - kw) / 2, y - (2 - i) * 100, kw, 84])); el.append(...ks);
+    }
+    el.append(...hud(env, { hear: false })); env.plate = textOf(line);
+  };
+  build(); env.say(lines()[0]); void ST; void PUZ; void storyOf; void CREW_IDS;
+  return { el, resize: build };
+}

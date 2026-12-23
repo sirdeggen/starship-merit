@@ -25,7 +25,7 @@ export function mount(root, { audio, onHome }) {
   env.reset = () => { const keep = { settings: env.S.settings, shelf: env.S.free.shelf }; env.S = freshSave(); env.S.settings = keep.settings; env.S.free.shelf = keep.shelf; env.flush(); };
   env.say = (line) => { if (env.S.settings.voice) { try { speech.speak(line); } catch { /* voice never stops the game */ } } };
   env.hush = () => speech.cancel();
-  env.setSound = (on) => { env.update((s) => { s.settings.sound = on; }); sounds.setEnabled(on); env.soundKey?.setAttribute('aria-label', on ? 'Sound on' : 'Sound off'); env.go(env.screen.name, env.screen.props, { instant: true }); };
+  env.setSound = (on) => { env.update((s) => { s.settings.sound = on; }); sounds.setEnabled(on); env.bedOn = false; env.soundKey?.setAttribute('aria-label', on ? 'Sound on' : 'Sound off'); env.go(env.screen.name, env.screen.props, { instant: true }); };
   sounds.setEnabled(env.S.settings.sound);
   flow(env);
 
@@ -51,10 +51,10 @@ export function mount(root, { audio, onHome }) {
     env.hushUntil = performance.now() + 420;
     setTimeout(() => { if (mine === env.nav) env.settled = true; }, instant && old ? 30 : 430);
   };
-  stage.addEventListener('pointerdown', () => { env.busyUntil = performance.now() + 380; env.sounds.unlock?.(); }, { capture: true, passive: true });
+  stage.addEventListener('pointerdown', () => { env.busyUntil = performance.now() + 380; env.sounds.unlock?.(); if (!env.bedOn && env.S.settings.sound && !document.hidden) { env.bedOn = true; env.sounds.bed(true); } }, { capture: true, passive: true });
   observer = new ResizeObserver(() => { env.screen?.resize?.(); });
   observer.observe(stage);
-  const onVis = () => { stage.classList.toggle('hidden', document.hidden); if (document.hidden) env.flush(); };
+  const onVis = () => { stage.classList.toggle('hidden', document.hidden); if (document.hidden) { env.flush(); env.sounds.bed(false); env.bedOn = false; } };
   document.addEventListener('visibilitychange', onVis); window.addEventListener('pagehide', env.flush);
   const q = new URLSearchParams(location.search); const at = q.get('at');
   if (at && SCREENS[at]) { env.flush = () => {}; env.go(at, Object.fromEntries(q)); } else env.go('title');

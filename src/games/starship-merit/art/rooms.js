@@ -114,15 +114,15 @@ export function roomScene({ chapter, w, h, crewWho, calm = false, mode = 'lit', 
     case 'red-dust': {
       put('hatch', w * (land ? 0.8 : 0.5), floorY + 6, {}, 'object:hatch', 1.0);
       put('clip', w * (land ? 0.52 : 0.2), floorY + 4, {}, 'tab:clip', 1.0);
-      put('ring', w * (land ? 0.6 : 0.8), floorY + 4, {}, 'tab:seal', 0.9);
-      put('gauge', w * (land ? 0.67 : 0.62), floorY - u * 0.8, {}, 'tab:gauge', 0.9);
+      put('ring', w * (land ? 0.6 : 0.8), floorY + 4, {}, 'tab:helmet', 0.9);
+      put('gauge', w * (land ? 0.67 : 0.62), floorY - u * 0.8, {}, 'tab:air', 0.9);
       break;
     }
     case 'giants': {
       put('table', w * (land ? 0.6 : 0.5), floorY + 10, { w: dn('which-square') ? `M${-u * 1.5},${-u * 1.0} L${-u * 0.9},${-u * 1.3} L${-u * 0.3},${-u * 1.0} L${u * 0.3},${-u * 1.3} L${u * 0.9},${-u * 1.0}` : '' }, 'object:table', 1.1);
       put('lamp', w * (land ? 0.36 : 0.18), floorY + 2, {}, 'tab:lamp', 0.9);
       put('clipboard', w * (land ? 0.86 : 0.82), floorY + 4, {}, 'tab:list', 0.95);
-      put('ring', w * (land ? 0.46 : 0.66), floorY + 4, {}, 'tab:compass', 0.8);
+      put('ring', w * (land ? 0.46 : 0.66), floorY + 4, {}, 'tab:ring', 0.8);
       break;
     }
     default: {

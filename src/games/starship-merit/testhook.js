@@ -11,7 +11,7 @@ export function installTestHook(env) {
   window.__sparkleTest = {
     state() {
       const scr = env.screen; const now = performance.now();
-      const settled = env.settled && now > (env.hushUntil || 0) && now > env.busyUntil;
+      const settled = env.settled && !env.viewBusy && now > (env.hushUntil || 0) && now > env.busyUntil;
       const view = scr?.view;
       return {
         screen: env.mode || scr?.name || null, settled, saved: env.saved, moves: env.moves, canContinue: hasProgress(env.S),
