@@ -19,7 +19,7 @@ const uniq = (a) => [...new Set(a)];
 
 export function freshSave() {
   return {
-    v: VERSION, started: false, chapter: 1, solved: {}, stamps: {}, rounds: {}, facts: [], log: [], current: null, drafts: {}, pending: null,
+    v: VERSION, started: false, chapter: 1, solved: {}, stamps: {}, rounds: {}, facts: [], log: [], current: null, drafts: {}, ink: {}, pending: null,
     free: { sketch: { star: 0, worlds: [] }, shelf: [] }, settings: { sound: true, voice: true }, seen: { intros: [], hall: false }, legacy: null,
   };
 }
@@ -113,6 +113,7 @@ export function cleanV3(raw) {
     if (round) out.current = { id: c.id, round: 0, state: plain(c.state) ? { phase: ['tabs', 'card', 'again', 'mend'].includes(c.state.phase) ? c.state.phase : 'tabs', checked: uniq(list(c.state.checked, 3).map((x) => str(x, 8))), signedPending: Boolean(c.state.signedPending) } : null };
     else if (PUZZLE_IDS.includes(c.id)) out.current = { id: c.id, round: int(c.round, 0, 9, 0), state: cleanState(c.id, c.state) };
   }
+  if (plain(raw.ink)) out.ink = Object.fromEntries(CREW_IDS.filter((c) => raw.ink[c]).map((c) => [c, true]));
   if (plain(raw.drafts)) for (const [id, d] of Object.entries(raw.drafts).slice(0, 20)) if (PUZZLE_IDS.includes(id) && plain(d) && !out.solved[id]) { const st = cleanState(id, d.state); if (st) out.drafts[id] = { round: int(d.round, 0, 9, 0), state: st }; }
   if (plain(raw.pending) && raw.pending.kind === 'fallout' && CHAPTER_IDS.includes(raw.pending.chapter)) out.pending = { kind: 'fallout', chapter: raw.pending.chapter };
   if (plain(raw.free)) {
