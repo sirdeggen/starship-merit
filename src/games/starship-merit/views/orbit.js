@@ -32,7 +32,7 @@ export function createView(ctx) {
 
   function layout(w, hh, safeRect) {
     W = w; H = hh; safe = safeRect || [0, 0, w, hh]; const [sx, sy, sw, sh] = safe; narrow = sw < 520;
-    const cw = narrow ? Math.min(sw - 8, 330) : Math.min(sw - 8, 548); const chh = narrow ? 164 : 114;
+    const cw = narrow ? Math.min(sw - 8, 330) : Math.min(sw - 8, 530); const chh = narrow ? 164 : 114;
     Object.assign(consoleEl.style, { left: px(w > hh && !narrow ? sx + sw - cw - 4 : sx + (sw - cw) / 2), top: px(sy + sh - chh), width: px(cw), height: px(chh) }); consoleEl.classList.toggle('narrow', narrow);
     const size = Math.max(160, Math.min(sw, sh - chh - 6)); sc = size / span; ox = sx + sw / 2; oy = sy + (sh - chh - 6) / 2;
     oy = Math.max(oy, sy + 8 + (cy0 - P.view[1]) * sc); // the whole winning flight stays below the top bar
@@ -73,7 +73,7 @@ export function createView(ctx) {
     const [ax, ay] = P.orbitAround; const main = P.bodies[0];
     // the grid of the sky: faint orbit rings round the main body and crosshair lines, so distance reads at a glance
     const ring = (r, o, dash) => svg.append(S('circle', { cx: wx(ax), cy: wy(ay), r: r * sc, fill: 'none', stroke: '#8CF3FF', 'stroke-width': 1.6, 'stroke-opacity': o, 'stroke-dasharray': dash }));
-    for (const r of [150, 250, 350, 450, 550]) ring(r, 0.1, '2 9');
+    for (const r of [150, 250, 350, 450, 550]) ring(r, 0.34 - r / 2200, r < 300 ? '' : '3 7');
     const padR = Math.hypot(P.pad[0] - ax, P.pad[1] - ay); ring(padR, 0.3, '10 8');
     svg.append(S('path', { d: `M${wx(ax) - 640 * sc} ${wy(ay)} H${wx(ax) + 640 * sc} M${wx(ax)} ${wy(ay) - 640 * sc} V${wy(ay) + 640 * sc}`, stroke: '#8CF3FF', 'stroke-opacity': 0.07, 'stroke-width': 1.4 }));
     // the planets, one big and one small, each with a warm halo
