@@ -18,7 +18,7 @@ export function endingScreen(env) {
   const lines = () => [L('end-1'), L('end-2'), trust(), L('end-5')];
   const build = () => {
     const { w, h: hh, inset } = env.size(); el.replaceChildren(); const land = w > hh; const line = lines()[step];
-    const room = roomScene({ chapter: 'rings', w, h: hh, mode: 'lit', done: new Set(Object.keys(env.S.solved)), flags: { bowOn: true }, who: { audrey: 'glad', crew: 'wave' }, pipState: 'glad', dpr: env.dpr, seed: 8 });
+    const room = roomScene({ chapter: 'rings', w, h: hh, mode: 'lit', done: new Set(Object.keys(env.S.solved)), flags: { bowOn: true }, who: { audrey: 'glad', crew: 'wave' }, pipState: 'glad', dpr: env.dpr, seed: 8, lift: step >= 3 ? (land ? 0.125 : 0.31) : 0.03 });
     el.append(room.el, bezel());
     const crewIds = ['daddy', 'mia', 'luke', 'mommy'];
     if (step >= 1 && step <= 2) {
