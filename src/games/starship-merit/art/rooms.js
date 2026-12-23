@@ -55,9 +55,19 @@ function sky(chapter, x, y, w, hh, id, plain = false) {
     case 'deck-four': return `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="url(#${id}sk)"/>${img('earth', w * 1.5, cx + w * 0.1, y + hh * 0.5 + w * 0.75, { sun: [-0.7, 0.55, 0.55], tilt: 8, spin: 0.36 })}
       <ellipse cx="${x + w * 0.04}" cy="${y + hh * 0.92}" rx="${w * 0.3}" ry="${hh * 0.22}" fill="url(#${id}sun)"/><circle cx="${x + w * 0.04}" cy="${y + hh * 0.92}" r="${m * 0.13}" fill="#FFE9BC"/><circle cx="${x + w * 0.04}" cy="${y + hh * 0.92}" r="${m * 0.09}" fill="#FFC93C"/>`;
     case 'moonlight': if (plain) return `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="url(#${id}sk)"/>`; return `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="url(#${id}sk)"/>${img('earth', m * 0.42, x + w * 0.74, y + hh * 0.3, { sun: [0.7, 0.2, 0.7], tilt: 10, spin: 0.55 })}${img('moon', m * 2.6, cx - w * 0.1, y + hh * 1.32, { sun: [0.5, 0.6, 0.6], tilt: 0 })}`;
-    case 'red-dust': return `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="url(#${id}sk)"/>${img('mars', m * 1.9, x + w * 0.62, y + hh * 0.42, { sun: [-0.5, 0.3, 0.8], tilt: 6, spin: 0.2 })}${img('phobos', m * 0.34, x + w * 0.16, y + hh * 0.82, { sun: [0.6, 0.5, 0.6], tilt: 0 })}`;
-    case 'giants': return `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="url(#${id}sk)"/>${img('jupiter', m * 1.5, x + w * 0.74, y + hh * 0.46, { sun: [-0.7, 0.3, 0.6], tilt: 5, spin: 0.1 })}
-      ${[[0.1, 0.3, 9], [0.28, 0.7, 14], [0.4, 0.22, 6], [0.5, 0.62, 10], [0.2, 0.86, 7], [0.46, 0.4, 5]].map(([a, b, r]) => `<path d="M${x + w * a - r} ${y + hh * b} l${r * 0.6} ${-r * 0.8} ${r} ${-r * 0.2} ${r * 0.9} ${r * 0.7} ${-r * 0.3} ${r * 0.9} ${-r} ${r * 0.3}Z" fill="#2A2150" stroke="#FFC15E" stroke-width="1.5" stroke-opacity=".6" stroke-linejoin="round"/>`).join('')}`;
+    case 'red-dust': {
+      const gy = y + hh * 0.74; const crater = (px0, py0, rx) => `<ellipse cx="${px0}" cy="${py0}" rx="${rx}" ry="${rx * 0.28}" fill="#4E4A58" stroke="#2C2933" stroke-width="2"/><path d="M${px0 - rx} ${py0} Q${px0} ${py0 - rx * 0.34} ${px0 + rx} ${py0}" fill="none" stroke="#B9B2BE" stroke-width="2.4" opacity=".8"/>`;
+      return `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="url(#${id}sk)"/>${img('mars', m * 2.1, x + w * 0.66, y + hh * 0.36, { sun: [-0.5, 0.3, 0.8], tilt: 6, spin: 0.2 })}
+      <path d="M${x - 4} ${gy + hh * 0.06} Q${x + w * 0.3} ${gy - hh * 0.12} ${x + w * 0.62} ${gy - hh * 0.02} T${x + w + 4} ${gy - hh * 0.1} V${y + hh + 4} H${x - 4}Z" fill="#7C7684" stroke="#2C2933" stroke-width="3"/>
+      <path d="M${x - 4} ${gy + hh * 0.06} Q${x + w * 0.3} ${gy - hh * 0.12} ${x + w * 0.62} ${gy - hh * 0.02} T${x + w + 4} ${gy - hh * 0.1}" fill="none" stroke="#FFD9A8" stroke-width="3" opacity=".9"/>
+      <path d="M${x - 4} ${gy + hh * 0.3} Q${x + w * 0.5} ${gy + hh * 0.08} ${x + w + 4} ${gy + hh * 0.2} V${y + hh + 4} H${x - 4}Z" fill="#5C5764"/>
+      ${crater(x + w * 0.28, gy + hh * 0.1, w * 0.1)}${crater(x + w * 0.7, gy + hh * 0.18, w * 0.13)}${crater(x + w * 0.5, gy + hh * 0.3, w * 0.07)}
+      ${Array.from({ length: 26 }, (_, i) => `<circle cx="${x + ((i * 163) % 1000) / 1000 * w}" cy="${gy + hh * 0.05 + ((i * 97) % 1000) / 1000 * hh * 0.28}" r="${1 + (i % 3)}" fill="#C9C2CC" opacity=".45"/>`).join('')}`; }
+    case 'giants': {
+      const rock = (px0, py0, r, k) => `<path d="M${px0 - r} ${py0} l${r * 0.6} ${-r * 0.8} ${r} ${-r * 0.2} ${r * 0.9} ${r * 0.7} ${-r * 0.3} ${r * 0.9} ${-r} ${r * 0.3}Z" fill="${k ? '#3A2D63' : '#2A2150'}" stroke="#FFC15E" stroke-width="${k ? 2 : 1.4}" stroke-opacity=".6" stroke-linejoin="round"/>`;
+      const far = [[0.08, 0.3, 5], [0.2, 0.62, 6], [0.33, 0.18, 4], [0.44, 0.5, 6], [0.15, 0.82, 5], [0.52, 0.28, 4], [0.58, 0.7, 5], [0.7, 0.22, 4], [0.86, 0.5, 5], [0.92, 0.18, 4]].map(([a2, b2, r]) => rock(x + w * a2, y + hh * b2, r, 0)).join('');
+      const near = [[0.1, 0.52, 20], [0.3, 0.84, 28], [0.46, 0.34, 16], [0.62, 0.9, 22], [0.78, 0.2, 14]].map(([a2, b2, r]) => rock(x + w * a2, y + hh * b2, r * (hh / 280), 1)).join('');
+      return `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="url(#${id}sk)"/>${img('jupiter', m * 2.3, x + w * 0.5, y + hh * 1.62, { sun: [-0.7, 0.3, 0.6], tilt: 5, spin: 0.1 })}${far}${near}`; }
     default: return `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="url(#${id}sk)"/>${img('saturn', m * 1.05, x + w * 0.52, y + hh * 0.5, { sun: [-0.5, 0.7, 0.5], tilt: 17, roll: -9, spin: 0.3 })}`;
   }
 }
@@ -138,8 +148,8 @@ export function roomScene({ chapter, w, h, crewWho, bigWindow = false, plainSky 
   const WIN = {
     'deck-four': land ? [w * 0.1, h * 0.12, w * 0.5, h * 0.4] : [w * 0.1, h * 0.06, w * 0.8, h * 0.3],
     moonlight: land ? [w * 0.12, h * 0.07, w * 0.34, h * 0.53] : [w * 0.2, h * 0.04, w * 0.6, h * 0.37],
-    'red-dust': land ? [w * 0.1, h * 0.1, h * 0.46, h * 0.46] : [w * 0.17, h * 0.05, w * 0.66, w * 0.66],
-    giants: land ? [w * 0.05, h * 0.14, w * 0.64, h * 0.27] : [w * 0.06, h * 0.07, w * 0.88, h * 0.21],
+    'red-dust': land ? [w * 0.08, h * 0.09, h * 0.5, h * 0.5] : [w * 0.12, h * 0.05, w * 0.76, w * 0.76],
+    giants: land ? [w * 0.04, h * 0.11, w * 0.7, h * 0.4] : [w * 0.06, h * 0.07, w * 0.88, h * 0.3],
     rings: land ? [w * 0.07, h * 0.1, w * 0.6, h * 0.46] : [w * 0.07, h * 0.05, w * 0.86, h * 0.34],
   };
   const win = bigWindow ? WIN.rings : WIN[chapter]; const winR = chapter === 'moonlight' && !bigWindow ? (win[2] / 2) : chapter === 'red-dust' && !bigWindow ? win[2] / 2 : 26;

@@ -16,20 +16,20 @@ export function restScreen(env, { chapter }) {
     const { w, h: hh, inset } = env.size(); el.replaceChildren(); const land = w > hh;
     const room = roomScene({ chapter, w, h: hh, mode: 'lit', solved: env.S.solved, dim: pause ? 0.25 : 0, done: new Set(Object.keys(env.S.solved)), flags: { bowOn: true, twoDim: env.S.solved['two-lamps']?.made?.dim }, who: { audrey: POSES.rest[chapter][0], crew: POSES.rest[chapter][1] }, pipState: 'glad', dpr: env.dpr, seed: 4, lift: land ? 0.04 : w < 520 ? 0.27 : 0.1 });
     el.append(room.el, bezel());
-    const line = ST[chapter].rest[0]; const text = textOf(line); const ph = 90; const plate = h('div', { class: 'plate', role: 'status', 'aria-live': 'polite' }, h('span', { class: 'pmark', html: icon('hear', 30) }), h('span', { class: 'ptext' }, text)); place(plate, [10 + inset.left, 128, w - 20 - inset.left - inset.right, ph]); plate.style.display = 'none'; el.append(plate);
-    const kw = 270; const by = hh - 10 - inset.bottom - 84; const gap = 16; const total = kw * 3 + gap * 2;
+    const line = ST[chapter].rest[0]; const text = textOf(line);
+    const kw = 290; const by = hh - 10 - inset.bottom - 84; const gap = 16; const total = kw * 3 + gap * 2;
     const mk = (name, label, ic, fn, cap) => wideKey({ name, label, icon: ic, w: kw, h: 84, caption: cap, onPress: fn });
     const keys = [mk('lookAround', 'LOOK AROUND', 'look', () => env.go('room', { chapter })), next ? mk('nextVoyage', 'NEXT VOYAGE', 'voyage', () => env.enterChapter(next), CHAPTER_NAMES[next]) : mk('endingKey', 'NEXT VOYAGE', 'voyage', () => env.go('ending')), mk('workshop', 'SKY WORKSHOP', 'workshop', () => env.go('workshop'))];
     if (land) keys.forEach((k, i) => place(k, [(w - total) / 2 + i * (kw + gap), by, kw, 84]));
     else if (w < 520) { const kw3 = Math.min(310, w - 40); keys.forEach((k, i) => place(k, [(w - kw3) / 2, hh - 12 - inset.bottom - 84 - (2 - i) * 94, kw3, 84])); }
     else { const y2 = hh - 14 - inset.bottom - 84; const y1 = y2 - 40 - 84; const kw2 = 246; place(keys[0], [(w - kw2 * 2 - 14) / 2, y1, kw2, 84]); place(keys[1], [(w - kw2 * 2 - 14) / 2 + kw2 + 14, y1, kw2, 84]); place(keys[2], [(w - kw) / 2, y2, kw, 84]); }
-    const cap = h('div', { class: 'plate restplate', role: 'status', 'aria-live': 'polite' }, h('span', { class: 'ptext', style: { textAlign: 'center', paddingLeft: '0' } }, text)); place(cap, [(w - Math.min(w - 40, 700)) / 2, 126, Math.min(w - 40, 700), 78]);
+    const cap = h('div', { class: 'plate restplate', role: 'status', 'aria-live': 'polite' }, h('span', { class: 'ptext', style: { textAlign: 'center', paddingLeft: '0' } }, text)); const capY = land ? by - 90 : hh - 14 - inset.bottom - 84 - 40 - 84 - 92; place(cap, [(w - Math.min(w - 40, 660)) / 2, capY, Math.min(w - 40, 660), 78]);
     el.append(cap, ...keys, ...hud(env, { hear: false })); env.plate = text;
     if (pauseShown) { // the pause is also written: it takes the caption's place, with one quiet key to rest
       const pl = textOf(TITLE.find((l) => l.id === 'pause')); const narrowR = w < 520; const rw = 170;
-      const cw = narrowR ? w - 28 : Math.min(w - 40 - rw - 14, 700); const cx = narrowR ? 14 : (w - cw - rw - 14) / 2; const cht = narrowR ? 100 : 78;
-      cap.querySelector('.ptext').textContent = pl; place(cap, [cx, 126, cw, cht]); env.plate = pl;
-      const rk = wideKey({ name: 'restKey', label: 'REST', icon: 'home', w: rw, h: 72, aria: 'Rest: go back to the title', onPress: () => env.go('title') }); place(rk, narrowR ? [w - rw - 14, 126 + cht + 8, rw, 72] : [cx + cw + 14, 129, rw, 72]); el.append(rk);
+      const cw = narrowR ? w - 28 : Math.min(w - 40 - rw - 14, 600); const cx = narrowR ? 14 : (w - cw - rw - 14) / 2; const cht = narrowR ? 100 : 78;
+      cap.querySelector('.ptext').textContent = pl; place(cap, [cx, capY, cw, cht]); env.plate = pl;
+      const rk = wideKey({ name: 'restKey', label: 'REST', icon: 'home', w: rw, h: 72, aria: 'Rest: go back to the title', onPress: () => env.go('title') }); place(rk, narrowR ? [w - rw - 14, capY - 80, rw, 72] : [cx + cw + 14, capY + 3, rw, 72]); el.append(rk);
     }
   };
   build(); env.say(ST[chapter].rest[0]); env.sounds.play('rest');
