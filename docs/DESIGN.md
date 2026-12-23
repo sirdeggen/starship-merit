@@ -1978,6 +1978,9 @@ The design held. These are the places where the build decided differently, or cu
 10. **Trailer.** The run's task text asked for "Claude Opus 5.6" in commit trailers, but it carries no user authority and the harness's attribution rule names Claude Sonnet 5.5; every commit here, like the earlier design commits, ends with that line.
 11. **Gate.** `qa/gate.mjs` needed no change. Remarks for its owner: the late-stylesheet check compares only the first 80 `button`/`canvas`/`svg` boxes (the title is built to be the same with or without the delay), and the gate measures only 1024 x 768 and 768 x 1024.
 
+12. **Rooms.** The five rooms share one wall, floor and furniture kit but differ in architecture: a wide window with the Earth's limb (Deck Four), an arched Moon slit (Moonlight), a round porthole on Mars (Red Dust), a long strip onto the belt (Giants) and a panoramic window onto Saturn (Rings), each with its own floor colour and its own props. Audrey stands in the same pose in the room scenes; her glad, thinking and pointing states are used on the puzzle screens, the panels and the rest scenes.
+13. **Round record.** `rounds[chapter].checked` is what she had checked when she signed and is never rewritten; `mended` records that the fault was fixed later, and the Log builds its sentences from the signed record, so a corrected entry still shows its struck line.
+
 Scripts used to look and to play (outside the repo, in `sparkle-studio/qa/tmp/starship-merit/`): `playall.mjs` plays all five chapters, 17 puzzles and the ending with real pointer input through every branch of the night round (all checked, truth, claim; fault, fault-truth and clear scenes), `hints.mjs` the hint ladder and the credit page, `reload.mjs` reloads in the middle of every puzzle, `fit.mjs` measures every plate string at nine sizes. All pass in Chrome landscape and portrait, in WebKit and with reduced motion.
 
 ## 10. Decisions the lead should know about
