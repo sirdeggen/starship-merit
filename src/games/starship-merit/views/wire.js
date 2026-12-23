@@ -189,7 +189,7 @@ export function createView(ctx) {
     if (drag) return; e.preventDefault(); const [x, y] = local(e); drag = { id: e.pointerId, sx: x, sy: y, moved: false, ...from };
     const move = (ev) => {
       if (ev.pointerId !== drag.id) return; const [px, py] = local(ev);
-      if (!drag.moved && Math.hypot(px - drag.sx, py - drag.sy) > 10) { drag.moved = true; ctx.acted(); lift(); }
+      if (!drag.moved && Math.hypot(px - drag.sx, py - drag.sy) > 10 && (drag.bin || at(drag.c, drag.r))) { drag.moved = true; ctx.acted(); lift(); }
       if (drag.moved && ghost) ghost.style.transform = `translate(${px - geo.cs / 2}px, ${py - geo.cs / 2 - 8}px)`;
     };
     const up = (ev) => {
@@ -257,7 +257,7 @@ export function createView(ctx) {
   function testPlan() {
     const steps = []; const sol = P.solution; const cur = new Map(placed.map((t) => [`${t.c},${t.r}`, t]));
     const want = new Map(sol.map((t) => [`${t.c},${t.r}`, t]));
-    for (const q of placed) { const t = want.get(`${q.c},${q.r}`); if (!t || t.type !== q.type) steps.push({ type: 'drag', from: `cell:${q.c},${q.r}`, to: 'tray', note: 'take back' }); }
+    for (const q of placed) { const t = want.get(`${q.c},${q.r}`); if (!t || t.type !== q.type) steps.push({ type: 'drag', from: `cell:${q.c},${q.r}`, to: `tray:${q.type}`, note: 'take back' }); }
     for (const t of sol) {
       const q = cur.get(`${t.c},${t.r}`); const same = q && q.type === t.type;
       if (!same) { steps.push({ type: 'drag', from: `tray:${t.type}`, to: `cell:${t.c},${t.r}`, note: `place ${t.type}` }); for (let i = 0; i < t.rot % (t.type === 'S' ? 2 : 4); i++) steps.push({ type: 'tap', from: `cell:${t.c},${t.r}`, note: 'turn' }); }
@@ -267,7 +267,7 @@ export function createView(ctx) {
     return steps;
   }
   function undo() { const s = undoStack.pop(); if (!s) return; placed = s.placed; sw = s.sw; hintRing = null; ctx.sfx('back'); ctx.moveMade(); draw(); note(); save(); }
-  function restart() { undoStack.length = 0; placed = []; for (const k of Object.keys(sw)) sw[k] = false; hintRing = null; selected = null; draw(); note(); save(); }
+  function restart() { if (!placed.length && !Object.values(sw).some(Boolean)) return; stay(() => { placed = []; for (const k of Object.keys(sw)) sw[k] = false; }); hintRing = null; selected = null; draw(); note(); save(); }
   const counted = () => placed.length;
   return { el, resize(r) { layout(r.w, r.h, r.portrait); draw(); }, restore, state, undo, restart, nextStep, hint, testPlan, counted, destroy() { ghost?.remove(); }, needH: (portrait) => (portrait ? board.h * 64 + 118 + 40 : board.h * 64 + 40) };
 }

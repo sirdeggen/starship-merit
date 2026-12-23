@@ -119,6 +119,6 @@ export function createView(ctx) {
   function restore(s) { if (!s) return; chips = s.chips || {}; bins = { ...(mystery ? Object.fromEntries([...P.trays.A.map((x) => [x.id, 'A']), ...P.trays.B.map((x) => [x.id, 'B'])]) : {}), ...(s.bins || {}) }; rule = s.rule || ''; draw(); }
   return { el, resize: (r) => layout(r.w, r.h), restore, state, hint, testPlan, nextStep: nextStepE, counted: () => Object.keys(chips).length + Object.keys(bins).length + (rule ? 1 : 0), roundIndex: () => 0,
     undo() { const u = undo.pop(); if (!u) return; chips = u.chips; bins = u.bins; rule = u.rule; ctx.sfx('back'); draw(); save(); },
-    restart() { chips = {}; bins = mystery ? Object.fromEntries([...P.trays.A.map((s) => [s.id, 'A']), ...P.trays.B.map((s) => [s.id, 'B'])]) : {}; rule = ''; sel = null; undo.length = 0; draw(); save(); }, needH: () => 520 };
+    restart() { snap(); chips = {}; bins = mystery ? Object.fromEntries([...P.trays.A.map((s) => [s.id, 'A']), ...P.trays.B.map((s) => [s.id, 'B'])]) : {}; rule = ''; sel = null; draw(); save(); }, needH: () => 520 };
 }
 void fill; void MAT_NAMES;

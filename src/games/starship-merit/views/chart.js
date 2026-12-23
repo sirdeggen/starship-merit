@@ -121,7 +121,7 @@ export function createView(ctx) {
   }
   const api = { el, resize: (r) => layout(r.w, r.h), restore, state, hint, testPlan, nextStep: nextStepSq, counted: () => (mode === 'plot' ? placed.length : mode === 'route' ? legs.length : pings.length), roundIndex: () => round,
     undo() { const u = undo.pop(); if (!u || busy) return; placed = u.placed; at = u.at; legs = u.legs; got = u.got; round = u.round; pings = u.pings; selected = u.selected; if (mode === 'plot') ctx.setRound(round); ctx.sfx('back'); draw(); save(); },
-    restart() { placed = []; round = 0; at = mode === 'route' ? [...g.start] : null; legs = []; got = new Set(); pings = mode === 'probe' ? [] : null; selected = null; undo.length = 0; found = false; if (mode === 'plot') ctx.setRound(0); draw(); save(); },
+    restart() { snap(); placed = []; round = 0; at = mode === 'route' ? [...g.start] : null; legs = []; got = new Set(); pings = mode === 'probe' ? [] : null; selected = null; found = false; if (mode === 'plot') ctx.setRound(0); draw(); save(); },
     needH: (p) => (p ? g.h * cs0(g) + 80 : g.h * 64 + 80) };
   if (mode === 'probe') api.primary = { label: 'RESCUE', icon: 'rescue', aria: 'Send the rescue buoy', onPress: rescue };
   return api;

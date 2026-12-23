@@ -10,7 +10,7 @@ const NS = 'http://www.w3.org/2000/svg';
 export function createView(ctx) {
   const P = ctx.puzzle; const g = parse(P.rows.map((r) => r.replace(/[AL]/g, '.'))); const goals = P.goals;
   const el = h('div', { class: 'driftview' }); const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'dsvg'); el.append(svg);
-  let pos = P.walkers.map((q) => [...q]); let stack = []; let sel = null; let cs = 80; let ox = 0; let oy = 0; let W = 0; let H = 0; let anim = null; let done = false; let hintOn = null; const trails = [[], []];
+  let pos = P.walkers.map((q) => [...q]); let stack = []; let sel = null; let cs = 80; let ox = 0; let oy = 0; let W = 0; let H = 0; let anim = null; let done = false; let hintOn = null; let stash = null; const trails = [[], []];
   const chev = h('div', { class: 'chevs' }); el.append(chev);
   const cell = (x, y) => [ox + (x + 0.5) * cs, oy + (y + 0.5) * cs];
   const who = (i) => (i === 0 ? 'Audrey' : 'Luke');
@@ -57,11 +57,13 @@ export function createView(ctx) {
   function wire() {
     for (const w of svg.querySelectorAll('.walker')) { const i = Number(w.dataset.rect.slice(7)); w.addEventListener('pointerdown', (e) => { if (anim || done) return; e.preventDefault(); ctx.acted(); dr = { i, x: e.clientX, y: e.clientY, id: e.pointerId }; }); w.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { sel = sel === i ? null : i; draw(); } const m = { ArrowUp: 'U', ArrowRight: 'R', ArrowDown: 'D', ArrowLeft: 'L' }[e.key]; if (m) doPush(i, m); }); }
   }
-  window.addEventListener('pointerup', (e) => {
+  const onUp = (e) => {
     if (!dr || e.pointerId !== dr.id) return; const d = dr; dr = null; const dx = e.clientX - d.x; const dy = e.clientY - d.y;
     if (Math.hypot(dx, dy) < 24) { sel = sel === d.i ? null : d.i; ctx.sfx('lift'); draw(); return; }
     doPush(d.i, Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U'));
-  });
+  };
+  const onCancel = (e) => { if (dr && e.pointerId === dr.id) dr = null; };
+  window.addEventListener('pointerup', onUp); window.addEventListener('pointercancel', onCancel);
   function doPush(i, d, fromHint) {
     if (anim || done) return false; const next = push(g, pos, i, d);
     if (!next) { ctx.sfx('bump'); ctx.plate(NOTES.driftNo, 'note'); sel = i; draw(); return false; }
@@ -88,6 +90,6 @@ export function createView(ctx) {
   const state = () => ({ pos: pos.map((p) => [...p]), stack: [...stack] });
   function restore(s) { if (!s) return; pos = s.pos.map((p) => [...p]); stack = [...s.stack]; draw(); }
   return { el, resize: (r) => layout(r.w, r.h), restore, state, hint, testPlan, nextStep, counted: () => stack.length, roundIndex: () => 0,
-    undo() { if (anim || !stack.length) return; stack.pop(); let p = P.walkers.map((q) => [...q]); for (const s of stack) { const n = push(g, p, Number(s[0]), s[1]); if (n) p = n; } pos = p; trails[0] = []; trails[1] = []; ctx.sfx('back'); sel = null; draw(); ctx.save(state()); },
-    restart() { pos = P.walkers.map((q) => [...q]); stack = []; trails[0] = []; trails[1] = []; sel = null; hintOn = null; draw(); ctx.save(state()); }, needH: (p) => (p ? g.h * 64 + 40 : g.h * 64 + 40), destroy() { void goalsOf; } };
+    undo() { if (anim) return; if (!stack.length && stash) { stack = stash; stash = null; } else if (!stack.length) return; else stack.pop(); let p = P.walkers.map((q) => [...q]); for (const s of stack) { const n = push(g, p, Number(s[0]), s[1]); if (n) p = n; } pos = p; trails[0] = []; trails[1] = []; ctx.sfx('back'); sel = null; draw(); ctx.save(state()); },
+    restart() { if (stack.length) stash = stack; pos = P.walkers.map((q) => [...q]); stack = []; trails[0] = []; trails[1] = []; sel = null; hintOn = null; draw(); ctx.save(state()); }, needH: (p) => (p ? g.h * 64 + 40 : g.h * 64 + 40), destroy() { window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onCancel); void goalsOf; } };
 }

@@ -56,12 +56,14 @@ export function createView(ctx) {
       const line = story.solvedStages[stage]; ctx.plate(line, 'solved'); ctx.env.say(line); stage++; tokens = []; undo.length = 0; ctx.setRound(stage); setTimeout(() => { ctx.plate(null); draw(); ctx.save(state()); }, ctx.reduced ? 100 : 1600); draw();
     }
   }
-  const nextStep = () => { const sol = st().solutions[0]; const best = st().solutions.map((s) => ({ s, d: ['H', 'T', 'U'].reduce((a, k) => a + Math.max(0, cnt(k) - s[k]), 0) })).sort((a, b) => a.d - b.d)[0]; const s = best.s; for (const k of ['H', 'T', 'U']) if (cnt(k) > s[k]) return { kind: 'remove', t: k }; for (const k of ['H', 'T', 'U']) if (cnt(k) < s[k]) return { kind: 'add', t: k }; return null; };
+  // the hint teaches the fewest beads (a hundred slab, not ten tens); among equals, the one nearest what she has built
+  const fewest = () => { const all = st().solutions; const tot = (s) => s.H + s.T + s.U; const m = Math.min(...all.map(tot)); return all.filter((s) => tot(s) === m); };
+  const nextStep = () => { const best = fewest().map((s) => ({ s, d: ['H', 'T', 'U'].reduce((a, k) => a + Math.max(0, cnt(k) - s[k]), 0) })).sort((a, b) => a.d - b.d)[0]; const s = best.s; for (const k of ['H', 'T', 'U']) if (cnt(k) > s[k]) return { kind: 'remove', t: k }; for (const k of ['H', 'T', 'U']) if (cnt(k) < s[k]) return { kind: 'add', t: k }; return null; };
   function hint(rung) { const s = nextStep(); if (!s) return null; const b = el.getBoundingClientRect(); const r = el.querySelector(`[data-rect="${s.kind === 'add' ? 'tray' : 'placed'}:${s.t}"]`)?.getBoundingClientRect(); const out = r ? { x: r.left + r.width / 2, y: r.top + r.height / 2, vars: {} } : { x: b.left + 100, y: b.top + 100, vars: {} }; if (rung === 0) return out; if (rung === 3) { ctx.acted(); if (s.kind === 'add') add(s.t); else remove(s.t); return null; } hintOn = s.t; draw(); return out; }
-  function testPlan() { const sol = st().solutions[0]; const steps = []; for (const k of ['H', 'T', 'U']) { for (let i = 0; i < cnt(k) - sol[k]; i++) steps.push({ type: 'tap', from: `placed:${k}`, note: 'take back' }); } for (const k of ['H', 'T', 'U']) for (let i = 0; i < sol[k] - cnt(k); i++) steps.push({ type: 'tap', from: `tray:${k}`, note: 'add' }); return steps; }
+  function testPlan() { const sol = fewest()[0]; const steps = []; for (const k of ['H', 'T', 'U']) { for (let i = 0; i < cnt(k) - sol[k]; i++) steps.push({ type: 'tap', from: `placed:${k}`, note: 'take back' }); } for (const k of ['H', 'T', 'U']) for (let i = 0; i < sol[k] - cnt(k); i++) steps.push({ type: 'tap', from: `tray:${k}`, note: 'add' }); return steps; }
   const state = () => ({ stage, tokens: { U: cnt('U'), T: cnt('T'), H: cnt('H') } });
   function restore(s) { if (!s) return; stage = s.stage; tokens = ['H', 'T', 'U'].flatMap((k) => Array(s.tokens[k]).fill(k)); ctx.setRound(stage); draw(); }
   return { el, resize: (r) => layout(r.w, r.h), restore, state, hint, testPlan, nextStep, counted: () => stage * 1000 + tokens.length, roundIndex: () => stage,
     undo() { const u = undo.pop(); if (!u) return; stage = u.stage; tokens = u.tokens; ctx.sfx('back'); ctx.setRound(stage); draw(); ctx.save(state()); },
-    restart() { tokens = []; stage = 0; undo.length = 0; ctx.setRound(0); draw(); ctx.save(state()); }, needH: () => 400 };
+    restart() { if (!tokens.length && stage === 0) return; snapshot(); tokens = []; stage = 0; ctx.setRound(0); draw(); ctx.save(state()); }, needH: () => 400 };
 }
