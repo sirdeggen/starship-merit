@@ -5,6 +5,7 @@ const g = (body) => body;
 export const ICONS = {
   home: g(`<path ${S} d="M7 20 L20 8 L33 20 M11 18 V32 H29 V18"/><path ${F} d="M17 32 V24 H23 V32Z"/><path ${S} d="M20 8 V3 M16 6 L20 3 L24 6"/>`),
   log: g(`<path ${S} d="M8 8 H30 V33 H8Z M8 8 V33 M13 14 H25 M13 19 H25 M13 24 H21"/>`),
+  shelf: g(`<path ${S} d="M4 33 H36"/><path ${F} d="M7 33 V15 H13 V33Z M15 33 V9 H21 V33Z"/><circle ${S} cx="28.5" cy="24" r="5"/><path ${S} d="M22 26 Q28.5 20 35 23"/>`),
   sound: g(`<path ${F} d="M6 15 H13 L21 8 V32 L13 25 H6Z"/><path ${S} d="M26 14 Q30 20 26 26 M30 10 Q37 20 30 30"/>`),
   soundOff: g(`<path ${F} d="M5 15 H12 L20 8 V32 L12 25 H5Z"/><path ${S} d="M25 14 L35 26 M35 14 L25 26"/>`),
   hear: g(`<path ${F} d="M6 14 H13 L21 7 V33 L13 26 H6Z"/><path ${S} d="M26 13 Q31 20 26 27"/><path ${S} d="M28 33 H36"/>`),
