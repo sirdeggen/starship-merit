@@ -31,10 +31,10 @@ evidence mystery-trays: single tests that split the examples: [floats] (want exa
   new samples: 6; 2 would be put in the wrong tray by the "melts" rule, so the pumice teaches the real rule
 orbit falling-around: all solving windows by power notch {"6":[[79,101],[259,281]]}
   stored: notch 6 angle 90 | notch 6 angle 270; widest windows: n6 79-101 (23 deg), n6 259-281 (23 deg)
-  view [0,0,1000,1000] (1000 units square); all winning paths fit: bounding box 261, 296, 739, 702
+  view [150,130,850,850] (700 units square); all winning paths fit: bounding box 261, 296, 739, 702
 orbit slingshot-home: all solving windows by power notch {"3":[[110,112],[115,115],[177,177],[180,181]],"4":[[92,94],[131,150],[302,331]],"5":[[83,85],[105,107],[352,356]],"6":[[3,6],[77,79],[95,96]],"7":[[10,13],[73,75],[89,89]],"8":[[15,18],[70,72]],"9":[[19,21],[67,69]],"10":[[22,24],[65,67]]}
   straight shot (bearing 46 deg, notch 10): landed
   stored: notch 4 angle 317 | notch 4 angle 141; widest windows: n4 302-331 (30 deg), n4 131-150 (20 deg)
-  view [-200,-200,1200,1200] (1400 units square); all winning paths fit: bounding box -151, -88, 1156, 1160
+  view [-160,-100,1160,1220] (1320 units square); all winning paths fit: bounding box -151, -88, 1156, 1160
 
 ALL PUZZLES VERIFIED

@@ -12,6 +12,7 @@ import { VIEWS } from '../views/index.js';
 import M from '../measured.json' with { type: 'json' };
 import { icon } from '../icons.js';
 import { puzzlePic } from '../art/pics.js';
+import { spaceBackdrop } from '../art/space.js';
 
 const IDLE_MS = 25000;
 const prettify = (id) => id.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
@@ -96,14 +97,15 @@ export function puzzleScreen(env, { id }) {
     const { w, h: hh, inset } = env.size(); const land = w > hh;
     const first = consoleLayout(w, hh, { lines: 2, needH: 0, inset }); const lines = lineCount(strings, first.plate[2]);
     L = consoleLayout(w, hh, { lines, needH: view ? view.needH(!land) : 380, inset });
-    bg.replaceChildren(roomScene({ chapter: cid, w, h: hh, mode: 'lit', calm: true, dim: 0.4, dpr: env.dpr, seed: 3 }).el);
-    place(strip, [0, 0, w, 112 + inset.top]); place(plateEl, L.plate); place(boardEl, L.board);
+    if (P.family === 'orbit') { bg.replaceChildren(); const sky = h('div', { class: 'layer' }); bg.append(sky); spaceBackdrop(sky, { seed: 19, w, h: hh, sky: ['#04061A', '#0E1A4A'], dpr: env.dpr, drift: !env.reduced, neb: [{ x: w * 0.7, y: hh * 0.3, size: Math.max(w, hh) * 0.9, a: '#6A4CC0', b: '#C2417D', c: '#2FD3E6', o: 0.55 }, { x: w * 0.2, y: hh * 0.8, size: Math.max(w, hh) * 0.6, a: '#1B2A66', b: '#2FD3E6', c: '#6A4CC0', o: 0.4 }] }); }
+    else bg.replaceChildren(roomScene({ chapter: cid, w, h: hh, mode: 'lit', calm: true, dim: 0.4, dpr: env.dpr, seed: 3 }).el);
+    place(strip, [0, 0, w, 112 + inset.top]); place(plateEl, L.plate); place(boardEl, view?.fullBleed ? [0, 0, w, hh] : L.board);
     place(audreyEl, L.audrey); setAudrey(audreyState === 'idle' || audreyState === 'lean' ? restPose() : audreyState);
     place(bustEl, L.bust); bustEl.innerHTML = bust(crew, 'idle');
     for (const [name, r] of Object.entries(L.keys)) place(keys[name] || { style: {} }, r);
     if (keys.primary) place(keys.primary, L.keys.primary);
     plateEl.style.height = `${L.plate[3]}px`; plateEl.style.fontSize = '26px';
-    view?.resize({ w: L.board[2], h: L.board[3], portrait: !land });
+    view?.fullBleed ? view.resize({ w, h: hh, portrait: !land, safe: [L.board[0], L.board[1], L.board[2], L.board[3]] }) : view?.resize({ w: L.board[2], h: L.board[3], portrait: !land });
     renderPlate();
     positionPip();
   }

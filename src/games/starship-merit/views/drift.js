@@ -16,7 +16,7 @@ export function createView(ctx) {
   const cell = (x, y) => [ox + (x + 0.5) * cs, oy + (y + 0.5) * cs];
   const who = (i) => (i === 0 ? 'Audrey' : 'Luke');
 
-  function layout(w, hh) { W = w; H = hh; cs = Math.max(48, Math.min(112, Math.floor(Math.min((w - 28) / g.w, (hh - 28) / g.h)))); ox = (w - cs * g.w) / 2; oy = (hh - cs * g.h) / 2; draw(); }
+  function layout(w, hh) { W = w; H = hh; cs = Math.max(40, Math.min(112, Math.floor(Math.min((w - 48) / g.w, (hh - 48) / g.h)))); ox = (w - cs * g.w) / 2; oy = (hh - cs * g.h) / 2; draw(); }
   const S = (t, a = {}, ...k) => { const e = document.createElementNS(NS, t); for (const [n, v] of Object.entries(a)) if (v != null) e.setAttribute(n, v); for (const c of k.flat()) if (c) e.append(c); return e; };
   function draw(live) {
     svg.replaceChildren(); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);

@@ -20,7 +20,7 @@ export function createView(ctx) {
   const given = mode === 'probe' ? P.pings.map((q) => ({ at: cellOf(q.at), d: q.d, given: true })) : [];
   const px0 = (c) => ox + c * cs; const py0 = (r) => oy + (g.h - 1 - r) * cs; const ctr = (c, r) => [px0(c) + cs / 2, py0(r) + cs / 2];
 
-  function layout(w, hh) { W = w; H = hh; cs = Math.max(40, Math.min(128, Math.floor(Math.min((w - 70) / g.w, (hh - 70) / g.h)))); ox = 50 + (w - 50 - cs * g.w) / 2 - 6; oy = (hh - 40 - cs * g.h) / 2; draw(); }
+  function layout(w, hh) { W = w; H = hh; cs = Math.max(36, Math.min(128, Math.floor(Math.min((w - 96) / g.w, (hh - 84) / g.h)))); ox = (w - (cs * g.w + 88)) / 2 + 70; oy = (hh - cs * g.h - 62) / 2 + 18; draw(); }
 
   function rock(cx, cy, r) { const pts = [[-0.9, -0.2], [-0.5, -0.85], [0.3, -0.9], [0.9, -0.3], [0.8, 0.5], [0.1, 0.9], [-0.7, 0.6]].map(([a, b]) => `${(cx + a * r).toFixed(1)},${(cy + b * r).toFixed(1)}`); return S('g', { class: flash?.rock && flash.rock[0] === 0 ? '' : '' }, S('polygon', { points: pts.join(' '), fill: '#5A4A78', stroke: INK, 'stroke-width': 3, 'stroke-linejoin': 'round' }), S('polygon', { points: `${pts[0]} ${pts[1]} ${pts[2]} ${cx},${cy}`, fill: '#8C7AB0', opacity: 0.7 })); }
   const buoy = (cx, cy, r) => S('g', {}, S('circle', { cx, cy, r, fill: '#FF6A1F', stroke: INK, 'stroke-width': 3 }), S('circle', { cx: cx - r * 0.3, cy: cy - r * 0.3, r: r * 0.28, fill: '#fff', opacity: 0.8 }), S('path', { d: `M${cx} ${cy - r} V${cy - r * 1.6}`, stroke: INK, 'stroke-width': 3 }), S('circle', { cx, cy: cy - r * 1.7, r: r * 0.2, fill: '#FFC93C', stroke: INK, 'stroke-width': 2 }));

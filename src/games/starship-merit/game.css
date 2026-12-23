@@ -246,3 +246,11 @@
 @media (max-width: 520px) { .dcard { grid-template-columns: 1fr; padding: 22px 16px 18px; } .dcard .dpic { display: none; } .dcard .dfacts { padding-top: 34px; } .dlog { grid-column: 1; } .dkeys { grid-column: 1; flex-direction: column; align-items: center; gap: 14px; } .dkeys .wide { width: 240px !important; } .plate { font-size: 24px !important; } }
 @media (max-width: 520px) { .gsheet { font-size: 16px; padding: 18px 20px; } .gsheet h2 { font-size: 26px; } .gsheet h3 { font-size: 15px; } }
 .fig { overflow: visible; }
+/* the orbit scene is full-bleed; its console strip carries angle and power */
+.fam-orbit .boardbox { pointer-events: none; } .orbitview .osvg { pointer-events: none; } .orbitview .probe { pointer-events: auto; }
+.oconsole { position: absolute; z-index: 6; display: flex; align-items: flex-start; justify-content: center; gap: 14px; padding: 12px 12px 0; border-radius: 24px; border: 3px solid var(--ink); background: linear-gradient(180deg, #1B2A66, #0C1544); box-shadow: inset 0 0 0 2px rgba(140,243,255,.38), 0 8px 18px rgba(0,0,0,.45); pointer-events: auto; }
+.oconsole .og { display: flex; align-items: flex-start; gap: 8px; } .oconsole .osep { width: 3px; align-self: stretch; margin: 4px 2px 26px; background: rgba(140,243,255,.3); border-radius: 2px; }
+.oread { min-width: 96px; height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 14px; background: #07103A; border: 2px solid rgba(140,243,255,.45); }
+.olab { font: 700 15px/1 var(--display); letter-spacing: .08em; color: var(--cyan, #8CF3FF); } .oval { font: 700 28px/1.1 var(--display); color: #F4E9CE; }
+.opips { display: flex; gap: 3px; margin-top: 4px; } .opips i { width: 9px; height: 24px; border-radius: 3px; background: #26325F; border: 2px solid var(--ink); box-sizing: border-box; } .opips i.on { background: var(--orange, #FF6A1F); box-shadow: 0 0 8px rgba(255,106,31,.8); }
+.oconsole.narrow { flex-direction: row; gap: 10px; padding: 6px 8px 0; } .oconsole.narrow .og { flex-direction: column; align-items: center; gap: 6px; } .oconsole.narrow .og > :nth-child(2) { order: -1; } .oconsole.narrow .og { display: grid; grid-template-columns: auto auto; } .oconsole.narrow .og .oread { grid-column: 1 / -1; order: -1; min-width: 0; width: 100%; height: 48px; } .oconsole.narrow .osep { display: none; }

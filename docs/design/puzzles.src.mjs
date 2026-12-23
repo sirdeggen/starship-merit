@@ -101,11 +101,11 @@ export const SRC = {
   'falling-around': {
     family: 'orbit', difficulty: 6,
     pad: [500, 300], bodies: [{ name: 'Saturn', x: 500, y: 500, R: 90, mu: 1.61e6 }], orbitAround: [500, 500],
-    gates: [[700, 500], [500, 700], [300, 500]], gateR: 40, anyOrder: true, view: [0, 0, 1000, 1000],
+    gates: [[700, 500], [500, 700], [300, 500]], gateR: 40, anyOrder: true, view: [150, 130, 850, 850],
   },
   'slingshot-home': {
     family: 'orbit', difficulty: 10,
     pad: [110, 880], bodies: [{ name: 'Saturn', x: 480, y: 520, R: 100, mu: 1.61e6 }, { name: 'Titan', x: 790, y: 610, R: 34, mu: 3.2e5 }], orbitAround: [480, 520],
-    gates: [[880, 130]], gateR: 60, anyOrder: false, view: [-200, -200, 1200, 1200],
+    gates: [[880, 130]], gateR: 60, anyOrder: false, view: [-160, -100, 1160, 1220],
   },
 };
