@@ -21,29 +21,57 @@ const LOOK = {
 export const FIG_RATIO = { child: 200 / 360, adult: 200 / 440 };
 export const isAdult = (who) => Boolean(LOOK[who]?.adult);
 
-const arm = (pts, sleeve, cuff, hand = true, ph = 0) => {
-  const d = `M${pts.map((p) => p.join(' ')).join(' L')}`; const [hx, hy] = pts[pts.length - 1];
-  const [px, py] = pts[pts.length - 2]; const a = Math.atan2(hy - py, hx - px);
-  const cx = hx - Math.cos(a) * 3; const cy = hy - Math.sin(a) * 3;
-  return `<path d="${d}" fill="none" stroke="${INK}" stroke-width="33" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="${d}" fill="none" stroke="${sleeve}" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="${d}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" transform="translate(-5 -4)"/>
-    <circle cx="${cx}" cy="${cy}" r="14" fill="${cuff}" stroke="${INK}" stroke-width="3"/>
-    ${hand ? `<circle cx="${hx + Math.cos(a) * 11}" cy="${hy + Math.sin(a) * 11}" r="12.5" fill="${SKIN}" stroke="${INK}" stroke-width="3"/><circle cx="${hx + Math.cos(a + 1.2) * 15}" cy="${hy + Math.sin(a + 1.2) * 15}" r="5.2" fill="${SKIN}" stroke="${INK}" stroke-width="2.4"/>` : ''}`;
+/** Silhouettes: half-widths at the shoulder, waist and hip. Daddy is broader, Mia and Audrey slighter. */
+const BODY = {
+  audrey: { sw: 44, ww: 35, hw: 37, k: 1 }, mia: { sw: 42, ww: 33, hw: 36, k: 0.97 }, luke: { sw: 47, ww: 39, hw: 40, k: 1.05 },
+  mommy: { sw: 46, ww: 35, hw: 42, k: 1 }, daddy: { sw: 58, ww: 49, hw: 44, k: 1.02 },
 };
 
-/** Poses: where the arms go. Returns [leftArmPts, rightArmPts] (left is the viewer's left). */
-function poseArms(state, adult) {
-  const y0 = adult ? 164 : 162;
-  const L0 = [60, y0]; const R0 = [140, y0];
+/** One arm: a tapering sleeve, a cuff ring and a mitten with a thumb. `side` is -1 for the viewer's left. */
+const arm = (pts, sleeve, cuff, side = -1) => {
+  const d = `M${pts.map((p) => p.join(' ')).join(' L')}`; const [hx, hy] = pts[pts.length - 1];
+  const [qx, qy] = pts[pts.length - 2]; const a = Math.atan2(hy - qy, hx - qx); const deg = (a * 180) / Math.PI;
+  const cx = hx - Math.cos(a) * 4; const cy = hy - Math.sin(a) * 4;
+  const mx = hx + Math.cos(a) * 12; const my = hy + Math.sin(a) * 12;
+  const tx = hx + Math.cos(a) * 6 - Math.sin(a) * side * -13; const ty = hy + Math.sin(a) * 6 + Math.cos(a) * side * -13;
+  return `<path d="${d}" fill="none" stroke="${INK}" stroke-width="33" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="${d}" fill="none" stroke="${sleeve}" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="${d}" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" transform="translate(-5 -4)"/>
+    <path d="${d}" fill="none" stroke="rgba(255,150,70,.28)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" transform="translate(9 5)"/>
+    <ellipse cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" rx="9" ry="6.5" transform="rotate(${(deg + side * -40).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)})" fill="#F4E9CE" stroke="${INK}" stroke-width="3"/>
+    <ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="9" ry="15.5" transform="rotate(${(deg + 90).toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)})" fill="${cuff}" stroke="${INK}" stroke-width="3"/>
+    <ellipse cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" rx="14.5" ry="12.5" transform="rotate(${deg.toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)})" fill="#F8F0DA" stroke="${INK}" stroke-width="3"/>
+    <path d="M${(mx - 5).toFixed(1)} ${(my - 6).toFixed(1)} q5 -3 9 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>`;
+};
+
+/** Poses: where the arms go, as offsets from the shoulders. Returns [left, right] point lists (left is the viewer's left). */
+function poseArms(state, y0, sw) {
+  const L0 = [100 - sw + 9, y0]; const R0 = [100 + sw - 9, y0];
+  const at = (o, p) => [o[0] + p[0], o[1] + p[1]];
+  const P = (o, list) => [o, ...list.map((p) => at(o, p))];
   switch (state) {
-    case 'glad': return [[L0, [34, y0 - 30], [24, y0 - 78]], [R0, [166, y0 - 30], [176, y0 - 78]]];
-    case 'thinking': return [[L0, [50, y0 + 52], [54, y0 + 92]], [R0, [158, y0 + 34], [124, y0 - 36]]];
-    case 'point': return [[L0, [50, y0 + 52], [54, y0 + 92]], [R0, [158, y0 - 6], [184, y0 - 44]]];
-    case 'carry': return [[L0, [52, y0 + 40], [86, y0 + 70]], [R0, [148, y0 + 40], [114, y0 + 70]]];
-    case 'wave': return [[L0, [50, y0 + 52], [54, y0 + 92]], [R0, [164, y0 - 6], [172, y0 - 58]]];
-    default: return [[L0, [50, y0 + 52], [54, y0 + 92]], [R0, [150, y0 + 52], [146, y0 + 92]]];
+    case 'glad': return [P(L0, [[-26, -30], [-36, -78]]), P(R0, [[26, -30], [36, -78]])];
+    case 'thinking': return [P(L0, [[-10, 50], [-8, 92]]), P(R0, [[20, 36], [-14, -30]])];
+    case 'point': return [P(L0, [[-10, 50], [-8, 92]]), P(R0, [[22, -4], [50, -40]])];
+    case 'carry': return [P(L0, [[-8, 40], [26, 70]]), P(R0, [[8, 40], [-26, 70]])];
+    case 'wave': return [P(L0, [[-10, 50], [-8, 92]]), P(R0, [[26, -6], [34, -58]])];
+    case 'walk': return [P(L0, [[-4, 44], [-22, 84]]), P(R0, [[6, 44], [24, 80]])];
+    case 'lean': return [P(L0, [[-14, 44], [-10, 86]]), P(R0, [[18, 32], [36, 50]])];
+    default: return [P(L0, [[-10, 50], [-8, 92]]), P(R0, [[10, 50], [8, 92]])];
   }
+}
+
+/** A tapering leg with a knee line, then a boot with a sole. (tx,ty) is the hip, (bx,by) the ankle. */
+function leg(id, tx, ty, bx, by, w0, w1, dir = 1) {
+  const l0 = tx - w0 / 2; const r0 = tx + w0 / 2; const l1 = bx - w1 / 2; const r1 = bx + w1 / 2; const my = (ty + by) / 2;
+  const kx = (tx + bx) / 2 + dir * 2;
+  const bootW = 46; const bx0 = bx - w1 / 2 - 7 + (dir > 0 ? 0 : 0);
+  return `<path d="M${l0} ${ty} Q${kx - w0 / 2 - 1} ${my} ${l1} ${by} L${r1} ${by} Q${kx + w0 / 2 + 1} ${my} ${r0} ${ty}Z" fill="url(#${id}t)" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M${l0 + 4} ${my - 4} Q${kx} ${my + 6} ${r0 - 4} ${my - 4}" fill="none" stroke="rgba(10,16,48,.28)" stroke-width="3" stroke-linecap="round"/>
+    <path d="M${bx0} ${by - 4} H${bx0 + bootW} V${by + 18} Q${bx0 + bootW + 4} ${by + 30} ${bx0 + bootW - 8} ${by + 30} H${bx0 + 6} Q${bx0 - 2} ${by + 30} ${bx0} ${by + 18}Z" fill="#E9E2CF" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="${bx0 - 1}" y="${by + 25}" width="${bootW + 3}" height="8" rx="3.5" fill="#1B2A66" stroke="${INK}" stroke-width="2.6"/>
+    <path d="M${bx0 + 3} ${by + 7} H${bx0 + bootW - 3}" stroke="#FF6A1F" stroke-width="5" stroke-linecap="round"/>
+    <path d="M${bx0 + 5} ${by + 14} Q${bx0 + 12} ${by + 11} ${bx0 + 20} ${by + 14}" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="3" stroke-linecap="round"/>`;
 }
 
 function hairBack(look, suit) {
@@ -83,35 +111,38 @@ function face(state, look) {
  */
 export function figure(who, state = 'idle', opts = {}) {
   const look = LOOK[who] || LOOK.audrey; const id = `f${uid++}`; const adult = look.adult; const H = adult ? 440 : 360;
-  const suit = Boolean(opts.suit); const arms = poseArms(state, adult);
-  const legTop = adult ? 286 : 262; const legBot = adult ? 402 : 322; const bootY = adult ? 400 : 320;
-  const tw = adult ? 50 : 58;
-  const bot = adult ? 304 : 274; const hip = adult ? 14 : 12;
-  const torsoL = `M${tw + 4} 162 Q${tw + 4} 148 80 146 L120 146 Q${196 - tw} 148 ${196 - tw} 162 L${196 - tw - 2} ${bot - 30} Q${196 - tw - hip} ${bot} ${tw + hip + 4} ${bot} Q${tw + 6} ${bot - 4} ${tw + 6} ${bot - 30}Z`;
+  const B = BODY[who] || BODY.audrey; const { sw, ww, hw } = B;
+  const suit = Boolean(opts.suit); const y0 = adult ? 164 : 162; const arms = poseArms(state, y0, sw);
+  const hipY = adult ? 290 : 252; const ankleY = adult ? 388 : 302; const bot = adult ? 304 : 270; const waistY = adult ? 236 : 214;
+  const walking = state === 'walk';
+  const lx = walking ? [86, 68] : [82, 76]; const rx = walking ? [114, 132] : [118, 124]; const rUp = walking ? 12 : 0;
+  const torso = `M${100 - sw} 164 Q${100 - sw} 148 82 146 L118 146 Q${100 + sw} 148 ${100 + sw} 164 L${100 + sw - 2} 196 Q${100 + ww} ${waistY - 14} ${100 + ww} ${waistY} Q${100 + hw + 2} ${bot - 22} ${100 + hw} ${bot} Q100 ${bot + 8} ${100 - hw} ${bot} Q${100 - hw - 2} ${bot - 22} ${100 - ww} ${waistY} Q${100 - ww} ${waistY - 14} ${100 - sw + 2} 196Z`;
   const headT = adult ? 'translate(100 136) scale(.84) translate(-100 -136)' : '';
-  const clothes = look.vest ? `<path d="M${tw + 6} 160 L84 150 L100 214 L116 150 L${194 - tw} 160 L${194 - tw - 2} 270 Q100 296 ${tw + 6} 270Z" fill="${look.vest}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` : look.jacket ? `<path d="M${tw + 2} 160 Q${tw + 4} 148 80 146 L92 148 L100 280 Q80 306 ${tw + 8} 298Z M${198 - tw} 160 Q${196 - tw} 148 120 146 L108 148 L100 280 Q120 306 ${192 - tw} 298Z" fill="${look.jacket}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` : '';
-  const legs = `<g>
-    <rect x="${adult ? 62 : 66}" y="${legTop}" width="${adult ? 32 : 28}" height="${legBot - legTop}" rx="12" fill="url(#${id}t)" stroke="${INK}" stroke-width="3"/>
-    <rect x="${adult ? 106 : 106}" y="${legTop}" width="${adult ? 32 : 28}" height="${legBot - legTop}" rx="12" fill="url(#${id}t)" stroke="${INK}" stroke-width="3"/>
-    <rect x="${adult ? 54 : 60}" y="${bootY}" width="${adult ? 46 : 40}" height="30" rx="12" fill="#E9E2CF" stroke="${INK}" stroke-width="3"/><rect x="${adult ? 100 : 100}" y="${bootY}" width="${adult ? 46 : 40}" height="30" rx="12" fill="#E9E2CF" stroke="${INK}" stroke-width="3"/>
-    <path d="M${adult ? 56 : 62} ${bootY + 22} H${adult ? 98 : 98} M${adult ? 102 : 102} ${bootY + 22} H${adult ? 144 : 140}" stroke="#FF6A1F" stroke-width="5" stroke-linecap="round"/></g>`;
+  const vest = look.vest ? `<g clip-path="url(#${id}c)"><path d="M${100 - sw - 4} 176 L88 164 L97 ${bot + 6} L${100 - hw - 6} ${bot + 6}Z M${100 + sw + 4} 176 L112 164 L103 ${bot + 6} L${100 + hw + 6} ${bot + 6}Z" fill="${look.vest}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><rect x="${100 - sw + 8}" y="${waistY - 6}" width="22" height="26" rx="5" fill="#E8540F" stroke="${INK}" stroke-width="2.4"/><rect x="${100 + sw - 30}" y="${waistY - 6}" width="22" height="26" rx="5" fill="#E8540F" stroke="${INK}" stroke-width="2.4"/><path d="M100 150 V${bot}" stroke="${INK}" stroke-width="2.6"/><path d="M${100 - sw + 6} 168 L88 160 M${100 + sw - 6} 168 L112 160" stroke="rgba(255,255,255,.6)" stroke-width="4" stroke-linecap="round"/></g>`
+    : look.jacket ? `<g clip-path="url(#${id}c)"><path d="M${100 - sw - 4} 150 L88 146 L98 ${bot + 8} L${100 - hw - 6} ${bot + 8}Z M${100 + sw + 4} 150 L112 146 L102 ${bot + 8} L${100 + hw + 6} ${bot + 8}Z" fill="${look.jacket}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M${100 - sw + 8} 170 L90 160" stroke="rgba(160,200,255,.5)" stroke-width="4" stroke-linecap="round"/><circle cx="92" cy="${waistY - 18}" r="3.4" fill="#F4E9CE"/><circle cx="108" cy="${waistY - 18}" r="3.4" fill="#F4E9CE"/></g>` : '';
+  const legs = `${leg(id, lx[0], hipY, lx[1], ankleY, adult ? 34 : 30, adult ? 25 : 23, -1)}${leg(id, rx[0], hipY, rx[1], ankleY - rUp, adult ? 34 : 30, adult ? 25 : 23, 1)}`;
   const pack = suit ? `<rect x="64" y="146" width="72" height="100" rx="16" fill="#E4D3A8" stroke="${INK}" stroke-width="3"/><rect x="72" y="160" width="20" height="40" rx="6" fill="#FF6A1F" stroke="${INK}" stroke-width="2.4"/><rect x="108" y="160" width="20" height="40" rx="6" fill="#2FD3E6" stroke="${INK}" stroke-width="2.4"/>` : '';
-  const belt = `<rect x="${tw}" y="${adult ? 252 : 226}" width="${200 - 2 * tw}" height="12" rx="4" fill="#1B2A66" stroke="${INK}" stroke-width="2.4"/><rect x="92" y="${adult ? 249 : 223}" width="16" height="18" rx="4" fill="#FF6A1F" stroke="${INK}" stroke-width="2.4"/>`;
+  const beltY = waistY + (adult ? 14 : 10);
+  const belt = `<path d="M${100 - ww - 2} ${beltY} H${100 + ww + 2} V${beltY + 12} H${100 - ww - 2}Z" fill="#1B2A66" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/><rect x="92" y="${beltY - 3}" width="16" height="18" rx="4" fill="#FF6A1F" stroke="${INK}" stroke-width="2.4"/>`;
   const panel = `<rect x="80" y="${adult ? 172 : 174}" width="40" height="30" rx="8" fill="#2FD3E6" stroke="${INK}" stroke-width="2.6"/><circle cx="90" cy="${adult ? 187 : 189}" r="3.4" fill="#FF6A1F"/><circle cx="100" cy="${adult ? 187 : 189}" r="3.4" fill="#F4E9CE"/><circle cx="110" cy="${adult ? 187 : 189}" r="3.4" fill="#5BE08A"/><path d="M84 ${adult ? 178 : 180} H116" stroke="rgba(255,255,255,.7)" stroke-width="3" stroke-linecap="round"/>`;
-  const wrists = suit ? (pts) => '' : () => '';
   const helmet = suit ? `<circle cx="100" cy="92" r="60" fill="rgba(180,230,255,.14)" stroke="rgba(255,255,255,.55)" stroke-width="3"/><path d="M52 62 Q62 40 90 34" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="5" stroke-linecap="round"/><ellipse cx="100" cy="140" rx="34" ry="9" fill="#F4E9CE" stroke="${INK}" stroke-width="3"/>` : '';
   const defs = `<defs><linearGradient id="${id}t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${light(look.top, 0.5)}"/><stop offset=".5" stop-color="${look.top}"/><stop offset="1" stop-color="${deep(look.top, 0.2)}"/></linearGradient>
-    <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF6DD"/><stop offset=".55" stop-color="${SKIN}"/><stop offset="1" stop-color="${deep(SKIN, 0.16)}"/></linearGradient></defs>`;
+    <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF6DD"/><stop offset=".55" stop-color="${SKIN}"/><stop offset="1" stop-color="${deep(SKIN, 0.16)}"/></linearGradient>
+    <linearGradient id="${id}r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8CF3FF" stop-opacity=".75"/><stop offset=".16" stop-color="#8CF3FF" stop-opacity="0"/><stop offset=".82" stop-color="#FFA35C" stop-opacity="0"/><stop offset="1" stop-color="#FFA35C" stop-opacity=".7"/></linearGradient>
+    <clipPath id="${id}c"><path d="${torso}"/></clipPath></defs>`;
   const collar = look.kind === 'long' ? `<path d="M78 148 Q100 168 122 148 L116 140 Q100 150 84 140Z" fill="${look.collar}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` : `<ellipse cx="100" cy="150" rx="26" ry="9" fill="${look.collar}" stroke="${INK}" stroke-width="3"/>`;
   const body = `${hairBack(look, suit)}${pack}${legs}
-    <path d="${torsoL}" fill="url(#${id}t)" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>${clothes}
-    <path d="M${tw + 12} 164 Q${tw + 14} 152 84 150" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="4" stroke-linecap="round"/>
+    <path d="${torso}" fill="url(#${id}t)" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>${vest}
+    <path d="${torso}" fill="url(#${id}r)"/>
+    <path d="M${100 - sw + 8} 166 Q${100 - sw + 10} 154 84 151" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="4" stroke-linecap="round"/>
     ${look.jacket || look.vest ? '' : panel}${belt}
     <rect x="90" y="124" width="20" height="26" rx="8" fill="url(#${id}s)" stroke="${INK}" stroke-width="3"/>${collar}
-    ${arm(arms[0], look.sleeve, look.cuff)}${arm(arms[1], look.sleeve, look.cuff)}
+    ${arm(arms[0], look.sleeve, look.cuff, -1)}${arm(arms[1], look.sleeve, look.cuff, 1)}
     <g transform="${headT}"><circle cx="56" cy="98" r="8" fill="${SKIN}" stroke="${INK}" stroke-width="3"/><circle cx="144" cy="98" r="8" fill="${SKIN}" stroke="${INK}" stroke-width="3"/>
-    <circle cx="100" cy="92" r="44" fill="url(#${id}s)" stroke="${INK}" stroke-width="3"/>${face(state, look)}${hairFront(look)}${helmet}</g>${wrists()}`;
-  const tilt = state === 'thinking' ? ' transform="rotate(-6 100 140)"' : '';
+    <circle cx="100" cy="92" r="44" fill="url(#${id}s)" stroke="${INK}" stroke-width="3"/>${face(state, look)}${hairFront(look)}
+    <path d="M58 70 A44 44 0 0 0 58 116" fill="none" stroke="#8CF3FF" stroke-width="3" stroke-linecap="round" opacity=".65"/><path d="M142 76 A44 44 0 0 1 140 116" fill="none" stroke="#FFA35C" stroke-width="3" stroke-linecap="round" opacity=".6"/>${helmet}</g>`;
+  const k = B.k; const lean = state === 'lean' ? ' rotate(5 100 ' + (H - 20) + ')' : state === 'thinking' ? ' rotate(-5 100 ' + (H - 20) + ')' : state === 'walk' ? ' rotate(3 100 ' + (H - 20) + ')' : '';
+  const tilt = opts.bust ? '' : ` transform="translate(100 ${H - 4}) scale(${k})${lean} translate(-100 ${-(H - 4)})"`;
   const vb = opts.bust ? '24 20 152 136' : `0 0 200 ${H}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" class="fig ${state}" data-who="${who}" role="img" aria-label="${CAST[who]?.name || who}">${defs}<g class="body"${tilt}>${body}</g></svg>`;
 }

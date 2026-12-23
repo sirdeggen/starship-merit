@@ -88,6 +88,7 @@ export function puzzleScreen(env, { id }) {
   }
   function currentPrompt() { return (story.prompts ? story.prompts[round] : story.prompt) || ''; }
   function speakPlate() { env.say(plateLine || currentPrompt()); }
+  const restPose = () => { const { w, h: hh } = env.size(); return w > hh ? 'lean' : 'idle'; };
   function setAudrey(st) { audreyState = st; if (L) audreyEl.innerHTML = figure('audrey', st).replace('<svg ', '<svg style="width:100%;height:100%" '); }
 
   // ---- layout
@@ -97,7 +98,7 @@ export function puzzleScreen(env, { id }) {
     L = consoleLayout(w, hh, { lines, needH: view ? view.needH(!land) : 380, inset });
     bg.replaceChildren(roomScene({ chapter: cid, w, h: hh, mode: 'lit', calm: true, dim: 0.4, dpr: env.dpr, seed: 3 }).el);
     place(strip, [0, 0, w, 112 + inset.top]); place(plateEl, L.plate); place(boardEl, L.board);
-    place(audreyEl, L.audrey); setAudrey(audreyState);
+    place(audreyEl, L.audrey); setAudrey(audreyState === 'idle' || audreyState === 'lean' ? restPose() : audreyState);
     place(bustEl, L.bust); bustEl.innerHTML = bust(crew, 'idle');
     for (const [name, r] of Object.entries(L.keys)) place(keys[name] || { style: {} }, r);
     if (keys.primary) place(keys.primary, L.keys.primary);
@@ -119,7 +120,7 @@ export function puzzleScreen(env, { id }) {
     if (done || busy) return; touch(); rung = Math.min(3, rung + 1);
     const r = rung; const hv = view.hint(r) || {};
     if (hv.x != null) { const b = el.getBoundingClientRect(); pipPos = { x: hv.x - b.left + 38, y: hv.y - b.top - 42 }; positionPip(pipPos); }
-    pipEl.innerHTML = pip(r === 1 ? 'point' : 'thinking'); setAudrey('thinking'); setTimeout(() => !done && setAudrey('idle'), 1800);
+    pipEl.innerHTML = pip(r === 1 ? 'point' : 'thinking'); setAudrey('thinking'); setTimeout(() => !done && setAudrey(restPose()), 1800);
     if (r === 1) { ctx.plate(story.h1, 'hint'); env.say(story.h1); }
     else {
       helped.add(crew); const vars = hv.vars || {};

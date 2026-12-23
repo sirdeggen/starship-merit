@@ -14,8 +14,8 @@ test('the console never overlaps itself or leaves the screen at any size', () =>
   }
 });
 test('Audrey is a quarter of the height in landscape and as large as the puzzle allows in portrait', () => {
-  const l = consoleLayout(1024, 768, { lines: 2 }); assert.ok(l.audrey[3] >= 192 && l.audrey[3] >= 0.25 * 768 - 1);
-  const p = consoleLayout(768, 1024, { lines: 2, needH: 376 }); assert.ok(p.audrey[3] >= 0.2 * 1024);
+  const l = consoleLayout(1024, 768, { lines: 2 }); assert.ok(l.audrey[3] >= 192 && l.audrey[3] >= 0.29 * 768 - 1);
+  const p = consoleLayout(768, 1024, { lines: 2, needH: 376 }); assert.ok(p.audrey[3] >= 0.25 * 1024);
 });
 test('hanging label plates never touch: the neighbouring keys are 128 px apart and the widest plate fits', () => {
   assert.ok(plateW('GROWN-UPS') <= 120); assert.ok(plateW('SOUND') < 128 - 6); assert.ok(wideW('SKY WORKSHOP') >= 264 && wideW('START NEW LOG') <= 270);

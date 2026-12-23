@@ -2,7 +2,7 @@
 export const EDGE = 10; export const TOP = 112; export const GAP = 6; export const KEY = 84; export const KEY_GAP = 8;
 export const CREW_W = 176; export const CREW_H = 176; export const CHAR = 13.5; // px per character at 26 px Space Grotesk 500 (measured average, kept conservative)
 export const plateH = (lines) => Math.max(72, lines * 32 + 30);
-/** needH: the least board height the puzzle can use (portrait gives Audrey whatever is left, up to a quarter of the screen). */
+/** needH: the least board height the puzzle can use (portrait gives Audrey whatever is left, up to 29% of the screen). */
 export function consoleLayout(w, h, { lines = 2, needH = 0, inset = { top: 0, right: 0, bottom: 0, left: 0 } } = {}) {
   const L = EDGE + (inset.left || 0); const R = w - EDGE - (inset.right || 0); const B = h - EDGE - (inset.bottom || 0); const T = inset.top || 0;
   const landscape = w > h; const P = plateH(lines); const out = { landscape, P };
@@ -14,11 +14,11 @@ export function consoleLayout(w, h, { lines = 2, needH = 0, inset = { top: 0, ri
     out.board = [L + CREW_W + GAP, T + TOP + GAP, R - (L + CREW_W + GAP), rowTop - GAP - (T + TOP + GAP)];
     out.crew = [L, T + TOP + GAP, CREW_W, rowTop - GAP - (T + TOP + GAP)];
     out.bust = [L + (CREW_W - 112) / 2, T + TOP + GAP, 112, 112];
-    const ah = Math.max(0.25 * h, 192); out.audrey = [L + (CREW_W - ah * 0.556) / 2, rowTop - GAP - ah, ah * 0.556, ah];
+    const ah = Math.min(Math.max(0.3 * h, 192), out.crew[3] - 112 - 12); out.audrey = [L + (CREW_W - ah * 0.556) / 2, rowTop - GAP - ah, ah * 0.556, ah];
   } else {
     const plateTop = B - P; const stripBottom = plateTop - GAP;
     const avail = stripBottom - (T + TOP + GAP) - GAP; // board plus strip
-    const ah = Math.max(120, Math.min(0.25 * h, avail - needH - GAP)); const strip = Math.max(CREW_H, ah + 6);
+    const ah = Math.max(120, Math.min(0.29 * h, avail - needH - GAP)); const strip = Math.max(CREW_H, ah + 6);
     const stripTop = stripBottom - strip;
     out.plate = [L, plateTop, R - L, P];
     out.crew = [L, stripTop, R - L, strip];
