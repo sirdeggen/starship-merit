@@ -15,9 +15,9 @@ export function creditsScreen(env, { chapter }) {
   const el = h('div', { class: 'screen credits' }); let sel = null;
   const build = () => {
     const { w, h: hh, inset } = env.size(); el.replaceChildren(); const land = w > hh; const rows = helpedIn(env.S, chapter);
-    el.append(roomScene({ chapter, w, h: hh, mode: 'lit', calm: true, dim: 0.3, dpr: env.dpr, seed: 12 }).el);
-    const bw = Math.min(w - 40 - inset.left - inset.right, 760); const bx = (w - bw) / 2; const rowH = land ? 104 : 112; const top = 128;
-    const book = h('div', { class: 'creditbook', style: { left: px(bx), top: px(top), width: px(bw), height: px(Math.min(hh - top - 120 - inset.bottom, rows.length * rowH + 80)) } }, h('h2', {}, `${CHAPTER_NAMES[chapter]}: whose name goes on it?`));
+    el.append(roomScene({ chapter, w, h: hh, mode: 'lit', calm: true, dim: 0.2, who: land ? { audrey: 'glad', crew: 'wave' } : {}, pipState: land ? 'glad' : false, lift: 0.1, dpr: env.dpr, seed: 12 }).el);
+    const bw = Math.min(w - 40 - inset.left - inset.right, land ? 560 : 760); const bx = (w - bw) / 2; const rowH = land ? 104 : 112; const top = 128;
+    const book = h('div', { class: 'creditbook', style: { left: px(bx), top: px(top), width: px(bw), height: px(Math.min(hh - top - 120 - inset.bottom, rows.length * rowH + 124)) } }, h('h2', {}, `${CHAPTER_NAMES[chapter]}: whose name goes on it?`));
     rows.forEach(({ p, c }) => {
       const inked = Boolean(env.S.stamps[p]?.[c]); const log = storyOf(p).log;
       const ring = h('button', { type: 'button', class: `stamp${inked ? ' inked' : ''}${sel === `${p}:${c}` ? ' sel' : ''}`, 'data-rect': `stamp:${p}:${c}`, 'aria-label': `${CAST[c].name}'s stamp, ${inked ? 'inked' : 'blank. Tap, then press ink.'}`, html: inked ? `<b>${CAST[c].name}</b>` : bust(c, 'idle').replace('class="bust"', 'class="bust sm"') });
