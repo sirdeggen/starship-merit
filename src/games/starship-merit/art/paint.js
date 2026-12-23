@@ -1,7 +1,7 @@
 // Planet textures painted in code: pure pixel functions (the same seed gives the same picture), so a test can hash them.
 import { fbm, mulberry32, smooth, mix, hex, mixRgb, clamp, makeCanvas } from './noise.js';
 
-const KIND_SIZE = { moon: [256, 128], phobos: [256, 128], titan: [256, 128], moonlet: [256, 128] };
+const KIND_SIZE = { moon: [1024, 512], phobos: [256, 128], titan: [256, 128], moonlet: [256, 128], earth: [1024, 512], ocean: [1024, 512], mars: [1024, 512], desert: [512, 256], rocky: [512, 256] };
 export const sizeOf = (kind) => KIND_SIZE[kind] || [512, 256];
 
 const OCEAN_POLE = hex('#0E4C92'); const OCEAN_EQ = hex('#1B7FC4');
@@ -55,7 +55,7 @@ export function paintPixels(kind, seed = 1) {
       if (!land[y * w + x]) continue;
       const near = land[y * w + ((x + 3) % w)] && land[y * w + ((x + w - 3) % w)] && land[(y + 3) * w + x] && land[(y - 3) * w + x];
       if (near && rnd() < 0.82) continue;
-      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const j = ((y + dy) * w + ((x + dx + w) % w)) * 4; const a = dx === 0 && dy === 0 ? 1 : 0.4; li[j] = 255 * a; li[j + 1] = 201 * a; li[j + 2] = 107 * a; }
+      const q = w > 600 ? 2 : 1; for (let dy = -q; dy <= q; dy++) for (let dx = -q; dx <= q; dx++) { if (q > 1 && Math.abs(dx) + Math.abs(dy) > 2) continue; const j = ((y + dy) * w + ((x + dx + w) % w)) * 4; const a = dx === 0 && dy === 0 ? 1 : 0.4; li[j] = 255 * a; li[j + 1] = 201 * a; li[j + 2] = 107 * a; }
       placed++;
     }
     out.lights = li;
@@ -69,10 +69,11 @@ export function paintPixels(kind, seed = 1) {
       return mixRgb(tone, mareC, m * (kind === 'rocky' ? 0.2 : 0.8)).map((c) => c * (0.82 + n * 0.36));
     });
     const [rw] = [w];
-    for (let i = 0; i < (rw > 256 ? 150 : 90); i++) crater(map, w, h, rnd() * w, 6 + rnd() * (h - 12), 2 + 18 * rnd() ** 3 * (w / 512 * 2 > 1 ? 1 : 0.6));
+    for (let i = 0; i < (rw > 256 ? 260 : 90); i++) crater(map, w, h, rnd() * w, 6 + rnd() * (h - 12), (2 + 18 * rnd() ** 3) * (w / 512));
     if (kind === 'phobos') crater(map, w, h, w * 0.2, h * 0.45, 22, 0.55);
+    if (kind === 'moon') for (let i = 0; i < 4; i++) crater(map, w, h, rnd() * w, 40 + rnd() * (h - 80), 26 + rnd() * 26, 0.4);
     if (kind === 'moon') { // one bright ray crater with twelve streaks
-      const cx = w * 0.72; const cy = h * 0.62; crater(map, w, h, cx, cy, 5, 0.1);
+      const cx = w * 0.72; const cy = h * 0.62; crater(map, w, h, cx, cy, 5 * (w / 256), 0.1);
       for (let k = 0; k < 12; k++) { const a = (k / 12) * 6.283 + rnd() * 0.2; const len = 18 + rnd() * 26; for (let t = 6; t < len; t++) { const x = Math.round(cx + Math.cos(a) * t); const y = Math.round(cy + Math.sin(a) * t * 0.7); if (y > 0 && y < h) put(map, w, ((x % w) + w) % w, y, [255, 255, 245], 0.28 * (1 - t / len)); } }
     }
   } else if (kind === 'mars' || kind === 'desert') {

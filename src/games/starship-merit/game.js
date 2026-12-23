@@ -56,7 +56,8 @@ export function mount(root, { audio, onHome }) {
   observer.observe(stage);
   const onVis = () => { stage.classList.toggle('hidden', document.hidden); if (document.hidden) env.flush(); };
   document.addEventListener('visibilitychange', onVis); window.addEventListener('pagehide', env.flush);
-  env.go('title');
+  const q = new URLSearchParams(location.search); const at = q.get('at');
+  if (at && SCREENS[at]) { env.flush = () => {}; env.go(at, Object.fromEntries(q)); } else env.go('title');
   installTestHook(env);
   return { destroy() { observer.disconnect(); document.removeEventListener('visibilitychange', onVis); env.flush(); stage.remove(); } };
 }

@@ -1,0 +1,164 @@
+// The five rooms of Horizon, each a full picture in both orientations, lit or in night light.
+// roomScene returns { el, spots } where spots are the places she can tap (tabs of the night round, objects she made).
+import { h as dom, px } from '../ui.js';
+import { spaceBackdrop } from './space.js';
+import { planetUrl, planetFrame } from './planets.js';
+import { figure, pip, isAdult, FIG_RATIO } from './figure.js';
+
+const INK = '#0A1030';
+const LIGHT = {
+  'deck-four': { key: '#FF8A3D', fill: '#8CF3FF', wall: ['#16255A', '#0E1A44'], shadow: '#0B1233', sky: ['#05081C', '#13214F'] },
+  moonlight: { key: '#BFD8FF', fill: '#BFD8FF', wall: ['#1A2A5C', '#101C46'], shadow: '#1A2A5C', sky: ['#05081C', '#0B1233'] },
+  'red-dust': { key: '#FFB36B', fill: '#FF9A5A', wall: ['#3A2358', '#27183F'], shadow: '#3A2358', sky: ['#1A0F1F', '#4A2230'] },
+  giants: { key: '#FFC15E', fill: '#FFC15E', wall: ['#1E1A52', '#14123A'], shadow: '#16124A', sky: ['#0E0B26', '#2A1B3A'] },
+  rings: { key: '#F0D9A0', fill: '#F0D9A0', wall: ['#16206A', '#0F1850'], shadow: '#16124A', sky: ['#070A24', '#16124A'] },
+};
+export const lightOf = (c) => LIGHT[c];
+let uid = 0;
+
+/** What the window shows, per chapter: drawn into an SVG rect (x, y, w, hh). */
+function sky(chapter, x, y, w, hh, id) {
+  const cx = x + w / 2; const cy = y + hh / 2; const m = Math.min(w, hh);
+  const img = (kind, d, ix, iy, opts) => { const f = planetFrame(kind); const s = d * f; return `<image href="${planetUrl(kind, Math.round(d), opts)}" x="${ix - s / 2}" y="${iy - s / 2}" width="${s}" height="${s}"/>`; };
+  switch (chapter) {
+    case 'deck-four': return `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="url(#${id}sk)"/>${img('earth', w * 1.15, cx + w * 0.05, y + hh * 0.95 + w * 0.5, { sun: [-0.95, 0.12, 0.3], tilt: 8, spin: 0.36 })}
+      <ellipse cx="${x + w * 0.04}" cy="${y + hh * 0.92}" rx="${w * 0.3}" ry="${hh * 0.22}" fill="url(#${id}sun)"/><circle cx="${x + w * 0.04}" cy="${y + hh * 0.92}" r="${m * 0.13}" fill="#FFE9BC"/><circle cx="${x + w * 0.04}" cy="${y + hh * 0.92}" r="${m * 0.09}" fill="#FFC93C"/>`;
+    case 'moonlight': return `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="url(#${id}sk)"/>${img('earth', m * 0.42, x + w * 0.74, y + hh * 0.3, { sun: [0.7, 0.2, 0.7], tilt: 10, spin: 0.55 })}${img('moon', m * 2.6, cx - w * 0.1, y + hh * 1.32, { sun: [0.5, 0.6, 0.6], tilt: 0 })}`;
+    case 'red-dust': return `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="url(#${id}sk)"/>${img('mars', m * 1.9, x + w * 0.62, y + hh * 0.42, { sun: [-0.5, 0.3, 0.8], tilt: 6, spin: 0.2 })}${img('phobos', m * 0.34, x + w * 0.16, y + hh * 0.82, { sun: [0.6, 0.5, 0.6], tilt: 0 })}`;
+    case 'giants': return `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="url(#${id}sk)"/>${img('jupiter', m * 1.5, x + w * 0.74, y + hh * 0.46, { sun: [-0.7, 0.3, 0.6], tilt: 5, spin: 0.1 })}
+      ${[[0.1, 0.3, 9], [0.28, 0.7, 14], [0.4, 0.22, 6], [0.5, 0.62, 10], [0.2, 0.86, 7], [0.46, 0.4, 5]].map(([a, b, r]) => `<path d="M${x + w * a - r} ${y + hh * b} l${r * 0.6} ${-r * 0.8} ${r} ${-r * 0.2} ${r * 0.9} ${r * 0.7} ${-r * 0.3} ${r * 0.9} ${-r} ${r * 0.3}Z" fill="#2A2150" stroke="#FFC15E" stroke-width="1.5" stroke-opacity=".6" stroke-linejoin="round"/>`).join('')}`;
+    default: return `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="url(#${id}sk)"/>${img('saturn', m * 1.05, x + w * 0.52, y + hh * 0.5, { sun: [-0.5, 0.7, 0.5], tilt: 17, roll: -9, spin: 0.3 })}`;
+  }
+}
+
+/** A glossy window: cream frame, cyan lip, the sky inside, stars, a diagonal reflection. */
+function windowSvg(chapter, x, y, w, hh, r, id) {
+  const L = LIGHT[chapter]; const stars = Array.from({ length: 34 }, (_, i) => { const a = (i * 7919) % 1000 / 1000; const b = (i * 104729) % 1000 / 1000; return `<circle cx="${x + a * w}" cy="${y + b * hh}" r="${i % 7 === 0 ? 1.8 : 1}" fill="#F4E9CE" opacity="${0.4 + (i % 5) * 0.12}"/>`; }).join('');
+  return `<defs><linearGradient id="${id}sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${L.sky[0]}"/><stop offset="1" stop-color="${L.sky[1]}"/></linearGradient>
+    <radialGradient id="${id}sun"><stop offset="0" stop-color="#FF8A3D" stop-opacity=".75"/><stop offset="1" stop-color="#FF8A3D" stop-opacity="0"/></radialGradient>
+    <clipPath id="${id}w"><rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="${r}"/></clipPath></defs>
+    <rect x="${x - 14}" y="${y - 14}" width="${w + 28}" height="${hh + 28}" rx="${r + 12}" fill="#F4E9CE" stroke="${INK}" stroke-width="4"/><rect x="${x - 5}" y="${y - 5}" width="${w + 10}" height="${hh + 10}" rx="${r + 4}" fill="#2FD3E6" stroke="${INK}" stroke-width="3"/>
+    <g clip-path="url(#${id}w)">${stars}${sky(chapter, x, y, w, hh, id)}<path d="M${x + w * 0.1} ${y} L${x + w * 0.34} ${y} L${x} ${y + hh * 0.6} L${x} ${y + hh * 0.3}Z" fill="#fff" opacity=".06"/></g>
+    <rect x="${x - 14}" y="${y - 14}" width="${w + 28}" height="${hh + 28}" rx="${r + 12}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-dasharray="40 600"/>
+    <path d="M${x + w / 3} ${y - 6} V${y + hh + 6} M${x + (2 * w) / 3} ${y - 6} V${y + hh + 6}" stroke="${INK}" stroke-width="7" opacity=".0"/>`;
+}
+
+const bolts = (x, y, w, n, col = '#FF6A1F') => Array.from({ length: n }, (_, i) => `<circle cx="${x + (w / (n - 1 || 1)) * i}" cy="${y}" r="3.4" fill="${col}" stroke="${INK}" stroke-width="1.8"/>`).join('');
+const pipe = (x1, y1, x2, y2, r, col = '#F4E9CE') => `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${INK}" stroke-width="${r * 2 + 6}" stroke-linecap="round"/><path d="M${x1} ${y1} L${x2} ${y2}" stroke="${col}" stroke-width="${r * 2}" stroke-linecap="round"/><path d="M${x1} ${y1 - r * 0.45} L${x2} ${y2 - r * 0.45}" stroke="#fff" stroke-opacity=".6" stroke-width="${r * 0.4}" stroke-linecap="round"/>`;
+const glow = (cx, cy, r, col, o = 0.5) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#gw${col.slice(1)})" opacity="${Math.min(1, o * 2.2)}"/>`;
+const lampDisc = (cx, cy, r, on, col = '#FFC93C') => `${on ? glow(cx, cy, r * 2.6, col, 0.28) : ''}<circle cx="${cx}" cy="${cy}" r="${r}" fill="${on ? col : '#26325F'}" stroke="${INK}" stroke-width="3"/><circle cx="${cx - r * 0.3}" cy="${cy - r * 0.35}" r="${r * 0.28}" fill="#fff" opacity="${on ? 0.85 : 0.3}"/>`;
+
+/** One piece of furniture per kind, drawn about (0,0) = bottom centre, unit u. Returns [svg, tapBox [x,y,w,h] relative]. */
+const ITEMS = {
+  console(u, o) { const lamps = [o.lampOn, o.twoOn, o.brightOn]; return [`<rect x="${-u * 1.5}" y="${-u * 0.9}" width="${u * 3}" height="${u * 0.9}" rx="${u * 0.12}" fill="#E4D3A8" stroke="${INK}" stroke-width="4"/><rect x="${-u * 1.5}" y="${-u * 0.9}" width="${u * 3}" height="${u * 0.2}" rx="${u * 0.1}" fill="#F4E9CE" stroke="${INK}" stroke-width="3"/>
+      <rect x="${-u * 1.4}" y="${-u * 2.0}" width="${u * 2.8}" height="${u * 1.1}" rx="${u * 0.12}" fill="#16224F" stroke="${INK}" stroke-width="4"/>${lamps.map((on, i) => `<rect x="${-u * 1.3 + i * u * 0.93}" y="${-u * 1.9}" width="${u * 0.85}" height="${u * 0.9}" rx="${u * 0.08}" fill="#0F1A3E" stroke="#2B3C7A" stroke-width="2"/>${lampDisc(-u * 0.875 + i * u * 0.93, -u * 1.45, u * 0.22, on, i === 1 && o.twoDim ? '#E8A02E' : '#FFC93C')}`).join('')}
+      ${bolts(-u * 1.3, -u * 0.45, u * 2.6, 6)}`, [-u * 1.5, -u * 2.1, u * 3, u * 2.1]]; },
+  wheel(u, o) { return [`${pipe(0, -u * 0.2, 0, -u * 2.2, u * 0.16)}<g transform="translate(0 ${-u * 1.3})"><circle r="${u * 0.5}" fill="none" stroke="${INK}" stroke-width="${u * 0.2}"/><circle r="${u * 0.5}" fill="none" stroke="#FF6A1F" stroke-width="${u * 0.13}"/><path d="M${-u * 0.5} 0 H${u * 0.5} M0 ${-u * 0.5} V${u * 0.5}" stroke="${INK}" stroke-width="${u * 0.16}" stroke-linecap="round"/><path d="M${-u * 0.5} 0 H${u * 0.5} M0 ${-u * 0.5} V${u * 0.5}" stroke="#FF6A1F" stroke-width="${u * 0.09}" stroke-linecap="round"/><circle r="${u * 0.13}" fill="#F4E9CE" stroke="${INK}" stroke-width="3"/></g>${o.drip ? `<path d="M${u * 0.2} ${-u * 0.6} q${-u * 0.1} ${u * 0.2} 0 ${u * 0.3} q${u * 0.1} ${-u * 0.1} 0 ${-u * 0.3}Z" fill="#8CF3FF" stroke="${INK}" stroke-width="2"/>` : ''}`, [-u * 0.7, -u * 2.1, u * 1.4, u * 2]]; },
+  cell(u, o) { return [`<rect x="${-u * 0.8}" y="${-u * 1.9}" width="${u * 1.6}" height="${u * 1.9}" rx="${u * 0.12}" fill="#26325F" stroke="${INK}" stroke-width="4"/><rect x="${-u * 0.45}" y="${-u * 1.75}" width="${u * 0.9}" height="${u * 1.6}" rx="${u * 0.35}" fill="#2FD3E6" stroke="${INK}" stroke-width="3.4"/><rect x="${-u * 0.33}" y="${-u * 1.62}" width="${u * 0.14}" height="${u * 1.3}" rx="${u * 0.07}" fill="#fff" opacity=".7"/>${glow(0, -u, u * 0.9, '#2FD3E6', o.cellLow ? 0.12 : 0.3)}<rect x="${-u * 0.2}" y="${-u * 2.0}" width="${u * 0.4}" height="${u * 0.16}" fill="#F4E9CE" stroke="${INK}" stroke-width="2.4"/>`, [-u * 0.8, -u * 2, u * 1.6, u * 2]]; },
+  lamp(u, o) { return [`<path d="M0 0 V${-u * 1.0}" stroke="${INK}" stroke-width="9"/><path d="M0 0 V${-u * 1.0}" stroke="#F4E9CE" stroke-width="5"/>${glow(0, -u * 1.4, u * 1.6, '#FFC93C', 0.2)}<path d="M${-u * 0.5} ${-u * 1.0} L${u * 0.5} ${-u * 1.0} L${u * 0.34} ${-u * 1.75} L${-u * 0.34} ${-u * 1.75}Z" fill="#FF6A1F" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><ellipse cx="0" cy="${-u * 1.0}" rx="${u * 0.5}" ry="${u * 0.12}" fill="#FFE9A8" stroke="${INK}" stroke-width="3"/>`, [-u * 0.6, -u * 1.9, u * 1.2, u * 1.9]]; },
+  telescope(u) { return [`<path d="M${-u * 0.9} 0 L0 ${-u * 1.3} L${u * 0.9} 0" fill="none" stroke="${INK}" stroke-width="${u * 0.3}" stroke-linecap="round" stroke-linejoin="round"/><path d="M${-u * 0.9} 0 L0 ${-u * 1.3} L${u * 0.9} 0" fill="none" stroke="#F4E9CE" stroke-width="${u * 0.16}" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(0 ${-u * 1.4}) rotate(-38)"><rect x="${-u * 0.3}" y="${-u * 2.0}" width="${u * 0.6}" height="${u * 2.5}" rx="${u * 0.2}" fill="#F4E9CE" stroke="${INK}" stroke-width="4"/><rect x="${-u * 0.3}" y="${-u * 0.4}" width="${u * 0.6}" height="${u * 0.35}" fill="#FF6A1F" stroke="${INK}" stroke-width="3"/><ellipse cx="0" cy="${-u * 2.0}" rx="${u * 0.3}" ry="${u * 0.1}" fill="#2FD3E6" stroke="${INK}" stroke-width="3"/></g>`, [-u * 1, -u * 3.6, u * 2, u * 3.6]]; },
+  bench(u, o) { return [`<rect x="${-u * 1.9}" y="${-u * 0.8}" width="${u * 3.8}" height="${u * 0.8}" rx="${u * 0.12}" fill="#E4D3A8" stroke="${INK}" stroke-width="4"/><rect x="${-u * 1.9}" y="${-u * 0.8}" width="${u * 3.8}" height="${u * 0.17}" rx="${u * 0.08}" fill="#F4E9CE" stroke="${INK}" stroke-width="3"/>
+    ${o.globe ? `<g transform="translate(${-u * 1.3} ${-u * 1.5})"><circle r="${u * 0.6}" fill="#1B7FC4" stroke="${INK}" stroke-width="4"/><path d="M${-u * 0.3} ${-u * 0.3} q${u * 0.3} ${-u * 0.1} ${u * 0.4} ${u * 0.2} q${-u * 0.2} ${u * 0.3} ${-u * 0.4} ${u * 0.1}Z" fill="#3E8E41"/><path d="M${-u * 0.6} ${u * 0.2} a${u * 0.6} ${u * 0.6} 0 0 0 ${u * 1.2} 0" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="3"/><path d="M${-u * 0.45} ${-u * 0.4} q${u * 0.2} ${-u * 0.2} ${u * 0.4} ${-u * 0.25}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/><rect x="${-u * 0.1}" y="${u * 0.58}" width="${u * 0.2}" height="${u * 0.12}" fill="#26325F"/></g>` : ''}
+    ${o.ruler ? `<rect x="${-u * 0.5}" y="${-u * 1.05}" width="${u * 1.7}" height="${u * 0.2}" fill="#F4E9CE" stroke="${INK}" stroke-width="3"/><path d="${Array.from({ length: 9 }, (_, i) => `M${-u * 0.4 + i * u * 0.19} ${-u * 0.85} v${-u * 0.1}`).join('')}" stroke="${INK}" stroke-width="2"/><circle cx="${-u * 0.4}" cy="${-u * 1.25}" r="${u * 0.1}" fill="#3E9EC4" stroke="${INK}" stroke-width="2.4"/><circle cx="${u * 1.1}" cy="${-u * 1.2}" r="${u * 0.04}" fill="#B9B4A8" stroke="${INK}" stroke-width="1.6"/>` : ''}
+    ${o.lanterns ? [0, 1, 2, 3, 4, 5].map((i) => `<g transform="translate(${u * (0.55 + i * 0.22) - u * 0.25} ${-u * 1.3 + (i % 2) * 0.02})"><circle r="${u * 0.09}" fill="#FFC93C" stroke="${INK}" stroke-width="2"/></g>`).join('') : ''}`, [-u * 1.9, -u * 2.2, u * 3.8, u * 2.2]]; },
+  clock(u, o) { return [`<circle cx="0" cy="${-u * 1.0}" r="${u * 0.9}" fill="#F4E9CE" stroke="${INK}" stroke-width="4"/><circle cx="0" cy="${-u * 1.0}" r="${u * 0.7}" fill="#16224F" stroke="${INK}" stroke-width="3"/>${Array.from({ length: 24 }, (_, i) => { const a = (i / 24) * 6.283; return `<path d="M${Math.sin(a) * u * 0.55} ${-u - Math.cos(a) * u * 0.55} L${Math.sin(a) * u * 0.66} ${-u - Math.cos(a) * u * 0.66}" stroke="#8CF3FF" stroke-width="2.4"/>`; }).join('')}<path d="M0 ${-u} L${u * 0.3} ${-u * 1.3}" stroke="#FF6A1F" stroke-width="5" stroke-linecap="round"/><circle cx="0" cy="${-u}" r="${u * 0.08}" fill="#F4E9CE"/>`, [-u, -u * 2, u * 2, u * 2]]; },
+  cap(u) { return [`<g transform="translate(0 ${-u * 0.7})"><ellipse rx="${u * 0.55}" ry="${u * 0.55}" fill="#26325F" stroke="${INK}" stroke-width="4"/><ellipse rx="${u * 0.34}" ry="${u * 0.34}" fill="#13214F"/><ellipse cx="${-u * 0.12}" cy="${-u * 0.18}" rx="${u * 0.1}" ry="${u * 0.06}" fill="#fff" opacity=".4"/></g>`, [-u * 0.6, -u * 1.3, u * 1.2, u * 1.3]]; },
+  seal(u, o) { return [`<g transform="translate(0 ${-u * 0.9})"><ellipse rx="${u * 1.05}" ry="${u * 0.5}" fill="none" stroke="${INK}" stroke-width="${u * 0.3}"/><ellipse rx="${u * 1.05}" ry="${u * 0.5}" fill="none" stroke="#6E7DB8" stroke-width="${u * 0.18}"/>${o.dew ? `<ellipse rx="${u * 0.8}" ry="${u * 0.3}" fill="#8CF3FF" opacity=".25"/>` : ''}</g>`, [-u * 1.2, -u * 1.5, u * 2.4, u * 1.2]]; },
+  hatch(u, o) { return [`<circle cx="0" cy="${-u * 1.6}" r="${u * 1.6}" fill="#E4D3A8" stroke="${INK}" stroke-width="5"/><circle cx="0" cy="${-u * 1.6}" r="${u * 1.3}" fill="#F4E9CE" stroke="${INK}" stroke-width="3.4"/><circle cx="0" cy="${-u * 1.6}" r="${u * 0.6}" fill="#2FD3E6" stroke="${INK}" stroke-width="4"/>${glow(0, -u * 1.6, u * 0.9, '#2FD3E6', 0.35)}<path d="M${-u * 0.35} ${-u * 1.6} L0 ${-u * 1.95} L${u * 0.35} ${-u * 1.6}" fill="none" stroke="#FF6A1F" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>${bolts(-u * 1.0, -u * 3.0, u * 2, 5, '#FF6A1F')}`, [-u * 1.6, -u * 3.2, u * 3.2, u * 3.2]]; },
+  clip(u) { return [`<g transform="translate(0 ${-u * 0.8})"><circle r="${u * 0.5}" fill="none" stroke="${INK}" stroke-width="${u * 0.2}"/><circle r="${u * 0.5}" fill="none" stroke="#FF6A1F" stroke-width="${u * 0.11}"/><rect x="${u * 0.35}" y="${-u * 0.16}" width="${u * 0.8}" height="${u * 0.32}" rx="${u * 0.1}" fill="#F4E9CE" stroke="${INK}" stroke-width="3.4"/></g>`, [-u * 0.6, -u * 1.4, u * 1.8, u * 1.3]]; },
+  gauge(u) { return [`<path d="M${-u * 0.9} 0 A${u * 0.9} ${u * 0.9} 0 0 1 ${u * 0.9} 0Z" transform="translate(0 ${-u * 0.5})" fill="#F4E9CE" stroke="${INK}" stroke-width="4"/><path d="M${-u * 0.65} ${-u * 0.5} A${u * 0.65} ${u * 0.65} 0 0 1 ${u * 0.65} ${-u * 0.5}" fill="none" stroke="#5BE08A" stroke-width="${u * 0.12}"/><path d="M0 ${-u * 0.5} L${u * 0.4} ${-u * 1.0}" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><circle cx="0" cy="${-u * 0.5}" r="${u * 0.1}" fill="#FF6A1F"/>`, [-u, -u * 1.5, u * 2, u * 1.5]]; },
+  ring(u) { return [`<g transform="translate(0 ${-u * 0.9})"><circle r="${u * 0.7}" fill="none" stroke="${INK}" stroke-width="${u * 0.24}"/><circle r="${u * 0.7}" fill="none" stroke="#F4E9CE" stroke-width="${u * 0.14}"/><path d="M0 ${u * 0.5} L${u * 0.1} ${-u * 0.5} L${-u * 0.1} ${-u * 0.5}Z" fill="#FF6A1F" stroke="${INK}" stroke-width="2.4" transform="rotate(30)"/></g>`, [-u * 0.9, -u * 1.7, u * 1.8, u * 1.7]]; },
+  table(u, o) { return [`<ellipse cx="0" cy="${-u * 0.9}" rx="${u * 2.2}" ry="${u * 0.55}" fill="#26325F" stroke="${INK}" stroke-width="5"/><ellipse cx="0" cy="${-u * 0.98}" rx="${u * 2.0}" ry="${u * 0.45}" fill="#0F1A3E" stroke="#2FD3E6" stroke-width="2.4"/>${Array.from({ length: 8 }, (_, i) => `<path d="M${-u * 1.9 + i * u * 0.54} ${-u * 1.3} v${u * 0.7}" stroke="#2FD3E6" stroke-width="1.2" opacity=".35"/>`).join('')}<path d="M${-u * 0.4} ${-u * 0.45} V0 M${u * 0.4} ${-u * 0.45} V0" stroke="${INK}" stroke-width="${u * 0.3}"/><path d="M${-u * 0.4} ${-u * 0.45} V0 M${u * 0.4} ${-u * 0.45} V0" stroke="#E4D3A8" stroke-width="${u * 0.18}"/>${o.w ? `<path d="${o.w}" stroke="#FFC93C" stroke-width="3" fill="none" stroke-linejoin="round"/>` : ''}`, [-u * 2.2, -u * 1.6, u * 4.4, u * 1.6]]; },
+  clipboard(u) { return [`<rect x="${-u * 0.55}" y="${-u * 1.5}" width="${u * 1.1}" height="${u * 1.5}" rx="${u * 0.1}" fill="#E4D3A8" stroke="${INK}" stroke-width="4"/><rect x="${-u * 0.4}" y="${-u * 1.35}" width="${u * 0.8}" height="${u * 1.2}" fill="#F4E9CE" stroke="${INK}" stroke-width="2"/><rect x="${-u * 0.25}" y="${-u * 1.6}" width="${u * 0.5}" height="${u * 0.2}" rx="${u * 0.06}" fill="#FF6A1F" stroke="${INK}" stroke-width="3"/>${[0.5, 0.75, 1.0].map((k) => `<path d="M${-u * 0.28} ${-u * k * 1.15} H${u * 0.28}" stroke="${INK}" stroke-width="2" opacity=".6"/>`).join('')}`, [-u * 0.6, -u * 1.7, u * 1.2, u * 1.7]]; },
+  chair(u) { return [`<path d="M${-u * 0.8} ${-u * 1.8} Q${-u * 0.9} ${-u * 0.9} ${-u * 0.7} ${-u * 0.7} H${u * 0.7} Q${u * 0.9} ${-u * 0.9} ${u * 0.8} ${-u * 1.8} Q0 ${-u * 2.1} ${-u * 0.8} ${-u * 1.8}Z" fill="#C9460A" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><rect x="${-u * 0.85}" y="${-u * 0.8}" width="${u * 1.7}" height="${u * 0.35}" rx="${u * 0.1}" fill="#FF6A1F" stroke="${INK}" stroke-width="4"/><path d="M0 ${-u * 0.45} V0 M${-u * 0.5} 0 H${u * 0.5}" stroke="${INK}" stroke-width="${u * 0.24}" stroke-linecap="round"/><path d="M0 ${-u * 0.45} V0 M${-u * 0.5} 0 H${u * 0.5}" stroke="#F4E9CE" stroke-width="${u * 0.12}" stroke-linecap="round"/>`, [-u, -u * 2.1, u * 2, u * 2.1]]; },
+  jars(u, o) { const mats = [['#DDF0FF', o.ice], ['#8A7B6D', o.rock], ['#C0553A', o.iron]]; return [`<rect x="${-u * 1.6}" y="${-u * 0.12}" width="${u * 3.2}" height="${u * 0.12}" fill="#E4D3A8" stroke="${INK}" stroke-width="3"/>${mats.map(([c, on], i) => `<g transform="translate(${(i - 1) * u * 1.05} 0)"><rect x="${-u * 0.4}" y="${-u * 1.3}" width="${u * 0.8}" height="${u * 1.2}" rx="${u * 0.18}" fill="#CFEFFF" fill-opacity=".35" stroke="${INK}" stroke-width="3.4"/>${on ? `<circle cx="${-u * 0.1}" cy="${-u * 0.35}" r="${u * 0.18}" fill="${c}" stroke="${INK}" stroke-width="2"/><circle cx="${u * 0.14}" cy="${-u * 0.28}" r="${u * 0.14}" fill="${c}" stroke="${INK}" stroke-width="2"/>` : ''}<rect x="${-u * 0.45}" y="${-u * 1.45}" width="${u * 0.9}" height="${u * 0.2}" rx="${u * 0.06}" fill="#FF6A1F" stroke="${INK}" stroke-width="3"/><rect x="${-u * 0.3}" y="${-u * 0.85}" width="${u * 0.6}" height="${u * 0.28}" rx="${u * 0.05}" fill="#F4E9CE" stroke="${INK}" stroke-width="2"/></g>`).join('')}`, [-u * 1.7, -u * 1.5, u * 3.4, u * 1.6]]; },
+  latch(u) { return [`<rect x="${-u * 0.5}" y="${-u * 0.9}" width="${u * 1.0}" height="${u * 0.7}" rx="${u * 0.12}" fill="#E4D3A8" stroke="${INK}" stroke-width="4"/><rect x="${-u * 0.3}" y="${-u * 0.74}" width="${u * 0.6}" height="${u * 0.18}" rx="${u * 0.06}" fill="#5BE08A" stroke="${INK}" stroke-width="2.6"/><circle cx="0" cy="${-u * 0.38}" r="${u * 0.12}" fill="#F4E9CE" stroke="${INK}" stroke-width="2.4"/>`, [-u * 0.6, -u * 1, u * 1.2, u * 1]]; },
+  logLock(u) { return [`<rect x="${-u * 0.55}" y="${-u * 0.8}" width="${u * 1.1}" height="${u * 0.8}" rx="${u * 0.12}" fill="#FF6A1F" stroke="${INK}" stroke-width="4"/><path d="M${-u * 0.28} ${-u * 0.8} v${-u * 0.3} a${u * 0.28} ${u * 0.28} 0 0 1 ${u * 0.56} 0 v${u * 0.3}" fill="none" stroke="${INK}" stroke-width="5"/><circle cx="0" cy="${-u * 0.42}" r="${u * 0.12}" fill="#F4E9CE" stroke="${INK}" stroke-width="2.4"/>`, [-u * 0.6, -u * 1.4, u * 1.2, u * 1.4]]; },
+  bowLamp(u, o) { return [`<path d="M${-u * 0.4} 0 L${-u * 0.3} ${-u * 0.5} H${u * 0.3} L${u * 0.4} 0Z" fill="#E4D3A8" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>${o.on ? glow(0, -u * 0.9, u * 1.4, '#FFC93C', 0.3) : ''}<circle cx="0" cy="${-u * 0.9}" r="${u * 0.5}" fill="${o.on ? '#FFC93C' : '#26325F'}" stroke="${INK}" stroke-width="4"/><circle cx="${-u * 0.16}" cy="${-u * 1.05}" r="${u * 0.14}" fill="#fff" opacity="${o.on ? 0.85 : 0.3}"/>`, [-u * 0.6, -u * 1.5, u * 1.2, u * 1.5]]; },
+};
+
+/**
+ * The scene. opts: { chapter, w, h, mode: 'lit' | 'night' | 'dust', done: Set of solved puzzle ids, flags: { drip, dew, ... }, dim: 0..1, who: { crew: state, audrey: state }, pip: state | false }
+ */
+export function roomScene({ chapter, w, h, crewWho, mode = 'lit', done = new Set(), flags = {}, dim = 0, who = {}, pipState = false, dpr = 1, seed = 5 }) {
+  const L = LIGHT[chapter]; const land = w > h; const id = `r${uid++}`; const night = mode === 'night'; const dust = mode === 'dust';
+  const el = dom('div', { class: `room ${mode}`, style: { position: 'absolute', inset: 0, overflow: 'hidden' } });
+  const bg = dom('div', { style: { position: 'absolute', inset: 0 } }); el.append(bg);
+  spaceBackdrop(bg, { seed, w, h, sky: L.wall, dpr, density: 0.2, drift: false });
+  const win = land ? [w * 0.1, h * 0.12, w * 0.5, h * 0.4] : [w * 0.1, h * 0.06, w * 0.8, h * 0.3];
+  const floorY = land ? h * 0.76 : h * 0.72; const bandY = floorY - 4; const u = Math.min(w, h) * (land ? 0.1 : 0.095);
+  const spots = {}; let items = '';
+  const put = (kind, x, y, o = {}, name = null, sc = 1) => { const [svg, box] = ITEMS[kind](u * sc, o); items += `<g transform="translate(${x} ${y})" class="item item-${kind}">${svg}</g>`; if (name) spots[name] = [x + box[0], y + box[1], box[2], box[3]]; };
+  const R = (a, b) => [w * a, h * b];
+  // composition per room: where the furniture stands
+  const P = (la, lb, pa, pb) => (land ? R(la, lb) : R(pa, pb));
+  const dn = (p) => done.has(p);
+  switch (chapter) {
+    case 'deck-four': {
+      let [x, y] = P(0.44, 1, 0.34, 1); y = floorY + 4 + (land ? 0 : 0);
+      [x, y] = land ? [w * 0.64, floorY + 6] : [w * 0.42, floorY - 8];
+      put('console', x, y, { lampOn: dn('lamp-on'), twoOn: dn('two-lamps'), twoDim: flags.twoDim, brightOn: dn('bright-lamps') }, 'object:console');
+      put('wheel', land ? w * 0.4 : w * 0.78, land ? floorY + 4 : floorY - 6, { drip: flags.drip }, 'tab:wheel', 1.05);
+      put('cell', land ? w * 0.9 : w * 0.18, land ? floorY + 4 : floorY - 6, { cellLow: false }, 'tab:cell', 1.05);
+      put('lamp', land ? w * 0.82 : w * 0.62, land ? floorY - u * 0.2 : floorY - u * 0.2, {}, 'tab:lamp', 0.9);
+      break;
+    }
+    case 'moonlight': {
+      put('telescope', w * (land ? 0.62 : 0.5), floorY + 6, {}, 'object:telescope', 1.35);
+      put('bench', w * (land ? 0.3 : 0.28), floorY + 6, { globe: dn('spin-earth'), ruler: dn('pea-seed'), lanterns: dn('moon-faces') }, 'object:bench', 0.9);
+      put('clock', w * (land ? 0.84 : 0.82), floorY + 6, {}, 'tab:clock', 0.95);
+      put('cap', w * (land ? 0.47 : 0.62), floorY + 6, {}, 'tab:cap', 0.8);
+      put('seal', w * (land ? 0.74 : 0.72), land ? h * 0.2 : h * 0.43, { dew: flags.dew }, 'tab:seal', 0.85);
+      break;
+    }
+    case 'red-dust': {
+      put('hatch', w * (land ? 0.8 : 0.5), floorY + 6, {}, 'object:hatch', 1.0);
+      put('clip', w * (land ? 0.52 : 0.2), floorY + 4, {}, 'tab:clip', 1.0);
+      put('ring', w * (land ? 0.6 : 0.8), floorY + 4, {}, 'tab:seal', 0.9);
+      put('gauge', w * (land ? 0.67 : 0.62), floorY - u * 0.8, {}, 'tab:gauge', 0.9);
+      break;
+    }
+    case 'giants': {
+      put('table', w * (land ? 0.6 : 0.5), floorY + 10, { w: dn('which-square') ? `M${-u * 1.5},${-u * 1.0} L${-u * 0.9},${-u * 1.3} L${-u * 0.3},${-u * 1.0} L${u * 0.3},${-u * 1.3} L${u * 0.9},${-u * 1.0}` : '' }, 'object:table', 1.1);
+      put('lamp', w * (land ? 0.36 : 0.18), floorY + 2, {}, 'tab:lamp', 0.9);
+      put('clipboard', w * (land ? 0.86 : 0.82), floorY + 4, {}, 'tab:list', 0.95);
+      put('ring', w * (land ? 0.46 : 0.66), floorY + 4, {}, 'tab:compass', 0.8);
+      break;
+    }
+    default: {
+      put('jars', w * (land ? 0.2 : 0.22), floorY - u * 0.2, { ice: dn('ring-samples'), rock: dn('ring-samples'), iron: dn('ring-samples') }, 'object:jars', 0.95);
+      put('chair', w * (land ? 0.56 : 0.5), floorY + 8, {}, 'object:chair', 1.15);
+      put('latch', w * (land ? 0.9 : 0.12), land ? h * 0.2 : h * 0.43, {}, 'tab:latch', 0.9);
+      put('logLock', w * (land ? 0.76 : 0.88), floorY - u * 0.3, {}, 'tab:log', 0.9);
+      put('bowLamp', w * (land ? 0.68 : 0.7), land ? h * 0.1 : h * 0.43, { on: Boolean(flags.bowOn) }, 'tab:bow', 1.0);
+    }
+  }
+  const [wx, wy, ww, wh] = win;
+  const tint = night ? 'rgba(6,10,40,.5)' : dust ? 'rgba(20,30,70,.55)' : 'transparent';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" class="roomsvg" aria-hidden="true"><defs>${['#FFC93C', '#2FD3E6'].map((c) => `<radialGradient id="gw${c.slice(1)}"><stop offset="0" stop-color="${c}" stop-opacity=".9"/><stop offset=".5" stop-color="${c}" stop-opacity=".3"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('')}<linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A3A78"/><stop offset="1" stop-color="#101A44"/></linearGradient>
+    <linearGradient id="${id}c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4E9CE"/><stop offset="1" stop-color="#C9B98C"/></linearGradient></defs>
+    <rect x="0" y="0" width="${w}" height="${h * 0.075}" fill="url(#${id}c)" stroke="${INK}" stroke-width="4"/>${pipe(-10, h * 0.105, w + 10, h * 0.105, h * 0.012, '#F4E9CE')}${pipe(-10, h * 0.14, w + 10, h * 0.14, h * 0.008, '#FF6A1F')}
+    ${Array.from({ length: Math.round(w / 170) }, (_, i) => `<path d="M${(i + 0.5) * 170} ${h * 0.15} V${floorY}" stroke="${INK}" stroke-width="3" opacity=".28"/>`).join('')}
+    ${windowSvg(chapter, wx, wy, ww, wh, 26, id)}
+    ${bolts(wx, wy + wh + 30, ww, 9)}
+    <path d="M0 ${floorY} H${w} V${h} H0Z" fill="url(#${id}f)" stroke="${INK}" stroke-width="4"/>${Array.from({ length: 12 }, (_, i) => `<path d="M${w * (i / 11)} ${floorY} L${w * 0.5 + (w * (i / 11) - w * 0.5) * 2.6} ${h}" stroke="#3A4C94" stroke-width="2" opacity=".55"/>`).join('')}
+    <path d="M0 ${floorY + (h - floorY) * 0.28} H${w}" stroke="#FF6A1F" stroke-width="5" opacity=".85"/><path d="M0 ${floorY + 3} H${w}" stroke="#F4E9CE" stroke-width="4" opacity=".7"/>
+    ${items}
+    <rect width="${w}" height="${h}" fill="${tint}"/></svg>`;
+  el.append(dom('div', { style: { position: 'absolute', inset: 0 }, html: svg }));
+  // key light spilling in from the window
+  el.append(dom('div', { style: { position: 'absolute', inset: 0, background: `radial-gradient(ellipse at ${land ? 30 : 50}% 38%, ${L.key}${night ? '22' : '40'} 0%, transparent 62%)`, mixBlendMode: 'screen', pointerEvents: 'none' } }));
+  if (night) for (const k of Object.keys(spots).filter((k) => k.startsWith('tab:'))) { const [x, y, bw, bh] = spots[k]; el.append(dom('div', { class: 'tabglow', style: { left: px(x + bw / 2 - 40), top: px(y + bh / 2 - 40), width: '80px', height: '80px' } })); }
+  el.append(dom('div', { class: 'halftone' }), dom('div', { class: 'grain' }));
+  if (dim) el.append(dom('div', { style: { position: 'absolute', inset: 0, background: `rgba(5,8,28,${dim})`, pointerEvents: 'none' } }));
+  // people: Audrey at the left, the crewmate at the right, Pip near her shoulder
+  const crew = crewWho || ({ 'deck-four': 'daddy', moonlight: 'mia', 'red-dust': 'luke', giants: 'mommy', rings: 'mia' })[chapter];
+  const placeFig = (who2, state, hh, x, y, opts) => { const wd = hh * (isAdult(who2) ? FIG_RATIO.adult : FIG_RATIO.child); el.append(dom('div', { class: `person ${who2}`, style: { position: 'absolute', left: px(x), top: px(y), width: px(wd), height: px(hh), filter: `drop-shadow(0 10px 12px rgba(0,0,0,.45))${night ? ' brightness(.78) saturate(.85)' : ''}`, pointerEvents: 'none' }, html: figure(who2, state, opts).replace('<svg ', '<svg style="width:100%;height:100%" ') })); return wd; };
+  if (who.audrey) {
+    const ah = h * (land ? 0.44 : 0.3); const aw = placeFig('audrey', who.audrey, ah, w * 0.04, floorY + (h - floorY) * 0.55 - ah);
+    if (pipState) el.append(dom('div', { class: 'pipbox', style: { position: 'absolute', left: px(w * 0.04 + aw * 0.82), top: px(floorY + (h - floorY) * 0.55 - ah - ah * 0.02), width: px(ah * 0.26), height: px(ah * 0.26), pointerEvents: 'none' }, html: pip(pipState).replace('<svg ', '<svg style="width:100%;height:100%" ') }));
+    spots.audrey = [w * 0.04, floorY + (h - floorY) * 0.55 - ah, aw, ah];
+  }
+  if (who.crew) { const ch = h * (land ? 0.46 : 0.31) * (isAdult(crew) ? 1.1 : 1); const cwid = ch * (isAdult(crew) ? FIG_RATIO.adult : FIG_RATIO.child); const cx = w - cwid - w * (land ? 0.03 : 0.05); const cy = floorY + (h - floorY) * 0.6 - ch; placeFig(crew, who.crew, ch, cx, cy); spots.crew = [cx, cy, cwid, ch]; }
+  return { el, spots, crew };
+}

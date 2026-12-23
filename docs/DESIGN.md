@@ -19,6 +19,26 @@ Companion files, all in `docs/design/` and all committed:
 
 Run `node docs/design/check.mjs && node docs/design/check-lines.mjs && node docs/design/check-round.mjs && node docs/design/check-layout.mjs` after any change to a puzzle, a line or the layout. The first three must end clean; the layout check ends with one named short fit (6.6). `node docs/design/measure-type.mjs` re-measures the text (needs the fonts of 6.2 unpacked).
 
+## Build status (ticked in the same commit as each step, so an interrupted run can continue)
+
+Shot and play scripts live outside the repo, in `sparkle-studio/qa/tmp/starship-merit/` (`look.mjs` one screenshot of the dev server, `flow1.mjs` plays the opening and chapter 1). `?at=<screen>` opens a screen directly for look development and never writes the save.
+
+- [x] 1 Foundations: fonts, service worker list, whenStyled, keys, bezel, old code removed
+- [x] 2 Save with migration, puzzle data, story, lines, test hook, `scripts/play.mjs`
+- [x] 3 Planets (painted maps, one WebGL canvas, 2D fallback), people, Pip, Horizon
+- [x] 4 Title, new game confirm, grown-ups note
+- [x] 5 Opening panels, chapter board, puzzle console, hints, Discovery card
+- [x] 6 Wire board and the three Deck Four puzzles
+- [ ] 7 Night round, mends, correction, credit stamps, rest scene, Log book, Hall, rooms
+- [ ] 8 Moonlight: earth, beads, phases, window views
+- [ ] 9 Red Dust: drift view
+- [ ] 10 Giants: plot, route, probe views
+- [ ] 11 Rings: evidence, orbit views, the ending
+- [ ] 12 Free play: Sky workshop and shelf
+- [ ] 13 Sound and voice check
+- [ ] 14 Icons, favicon, manifest, hub tile, README, tests
+- [ ] 15 Full playthrough of every chapter in both orientations, reduced motion, the defect sweep, the full gate
+
 ## 0. The game in one paragraph
 
 *Horizon* is a survey ship leaving Earth orbit for Saturn's rings and home again. Audrey is its cadet. She is not given a rank. She is given a log, a book that says what she writes, and a captain who reads it. Over five chapters (Deck Four, Moonlight, Red Dust, Giants, Rings; 17 designed puzzles) she builds circuits, turns the Earth, measures the sky in Earths, makes the Moon's faces, drifts through Phobos, plots stars on a grid, finds a lost probe by echoes, sorts ring samples by evidence, throws a probe round Saturn and bends its path home. At the end of every chapter the crew goes to bed and the **night round** is hers: three checks, nobody looking. What she signs in the log is what she did, and a crewmate finds out kindly if it was not. The room she has worked in stays lit, with her own work on its walls.

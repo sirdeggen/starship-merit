@@ -128,3 +128,36 @@ export function enumerate(board, goal, { limit = 200000 } = {}) {
   rec(0);
   return found;
 }
+
+/** Same rules as simulate, but also tells every tile which side of the battery it is on and where a wire ends in the air. */
+export function analyse(board, placed, sw = {}) {
+  const cell = new Map();
+  for (const p of board.parts) cell.set(`${p.c},${p.r}`, { kind: 'part', p, open: partOpenings(p) });
+  for (const f of board.fixed || []) cell.set(`${f.c},${f.r}`, { kind: 'wire', open: opens(f.type, f.rot) });
+  for (const w of placed) cell.set(`${w.c},${w.r}`, { kind: 'wire', open: opens(w.type, w.rot) });
+  const parent = new Map();
+  const find = (a) => { if (!parent.has(a)) parent.set(a, a); while (parent.get(a) !== a) { parent.set(a, parent.get(parent.get(a))); a = parent.get(a); } return a; };
+  const union = (a, b) => { parent.set(find(a), find(b)); };
+  const node = (c, r, side) => { const x = cell.get(`${c},${r}`); return x.kind === 'wire' ? `w${c},${r}` : `p${c},${r}:${side}`; };
+  const ends = [];
+  for (const [key, x] of cell) {
+    const [c, r] = key.split(',').map(Number);
+    for (const s of x.open) {
+      const nc = c + DX[s]; const nr = r + DY[s]; const y = cell.get(`${nc},${nr}`);
+      if (y && y.open.includes(opp(s))) union(node(c, r, s), node(nc, nr, opp(s)));
+      else ends.push({ c, r, side: s, wire: x.kind === 'wire', node: node(c, r, s) });
+    }
+  }
+  let bat = null;
+  for (const p of board.parts) {
+    const [a, b] = partOpenings(p);
+    if (p.t === 'switch' && (sw[p.id] ?? p.closed ?? false)) union(`p${p.c},${p.r}:${a}`, `p${p.c},${p.r}:${b}`);
+    if (p.t === 'battery') bat = { P: `p${p.c},${p.r}:${DIR[p.plus]}`, N: `p${p.c},${p.r}:${opp(DIR[p.plus])}`, c: p.c, r: p.r };
+  }
+  const P = find(bat.P); const N = find(bat.N); const sim = simulate(board, placed, sw);
+  const netOf = (nd) => { const f = find(nd); return f === P ? 'P' : f === N ? 'N' : null; };
+  const tiles = new Map();
+  for (const w of placed) tiles.set(`${w.c},${w.r}`, netOf(`w${w.c},${w.r}`));
+  const live = ends.filter((e) => netOf(e.node)).map((e) => ({ c: e.c, r: e.r, side: e.side, net: netOf(e.node), wire: e.wire }));
+  return { short: sim.short, lamp: sim.lamp, tiles, ends: live, netOf, find, cell };
+}
