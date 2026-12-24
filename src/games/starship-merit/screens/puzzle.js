@@ -110,6 +110,7 @@ export function puzzleScreen(env, { id }) {
     hudKeys.place();
     view?.fullBleed ? view.resize({ w, h: hh, portrait: !land, safe: [L.board[0], L.board[1], L.board[2], L.board[3]] }) : view?.resize({ w: L.board[2], h: L.board[3], portrait: !land });
     renderPlate();
+    if (rung === 0) pipPos = null; // Pip goes back to its rest place when the window changes shape
     positionPip();
   }
   /** A phone on its side: words along the top, a rail of keys at each side, the board in the middle. */
@@ -126,6 +127,7 @@ export function puzzleScreen(env, { id }) {
     hudKeys.place(L.keys);
     view?.fullBleed ? view.resize({ w, h: hh, portrait: false, compact: true, safe: [...L.board] }) : view?.resize({ w: L.board[2], h: L.board[3], portrait: false, compact: true });
     renderPlate();
+    if (rung === 0) pipPos = null; // Pip goes back to its rest place when the window changes shape
     positionPip();
   }
   function drawBackdrop(w, hh) {

@@ -344,3 +344,5 @@
 .stage.compact .counter { font-size: 22px; } .stage.compact .counter b { font-size: 32px; }
 .tcard.cpc { padding: 6px 8px; gap: 2px; font-size: 16px; line-height: 1.15; } .tcard.cpc b { font-size: 16px; }
 .stage.compact .bgrid .sample { min-width: 56px; min-height: 56px; padding: 2px; }
+.key.inl { width: 72px !important; height: 60px !important; border-radius: 20px; } .key.inl .lens { inset: 5px 16px auto 16px; height: 28px; border-radius: 10px; } .key.inl .lens svg { width: 22px; height: 22px; }
+.key.inl .hang { position: absolute; top: auto; left: 2px; right: 2px; bottom: 3px; width: auto; transform: none !important; padding: 0; border-radius: 0; background: none; color: var(--ink); font: 700 15px/16px var(--body); letter-spacing: 0; text-align: center; }

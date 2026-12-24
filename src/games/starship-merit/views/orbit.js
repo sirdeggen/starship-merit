@@ -1,6 +1,7 @@
 // The slingshot: a full-bleed scene. Saturn (and Titan) hang in the dark with their orbit rings; pull the probe back and let go,
 // or set angle and power on the console strip and press LAUNCH. Rules live in rules/orbit.js.
 import { h, key, px } from '../ui.js';
+import { orbitUpright } from '../boards.js';
 import { fly } from '../rules/orbit.js';
 import { planetUrl } from '../art/planets.js';
 import { NOTES } from '../story.js';
@@ -42,8 +43,8 @@ export function createView(ctx) {
     }
     const cw = narrow ? Math.min(sw - 8, 330) : Math.min(sw - 8, 530); const chh = narrow ? 164 : 114;
     Object.assign(consoleEl.style, { left: px(w > hh && !narrow ? sx + sw - cw - 18 : sx + (sw - cw) / 2), top: px(sy + sh - chh), width: px(cw), height: px(chh) }); consoleEl.classList.toggle('narrow', narrow);
-    const pad = w <= hh ? (narrow ? 84 : 56) : 0; // upright, the 108 px probe at the pad needs room under and beside the world
-    const size = Math.max(160, Math.min(sw - 2 * pad, sh - chh - 6 - pad)); sc = size / span; ox = sx + sw / 2; oy = sy + (sh - chh - 6 - pad) / 2 + (pad ? 8 : 0);
+    if (w <= hh) { const f = orbitUpright(safe, narrow, { pad: P.pad, cx0, cy0, span }); sc = f.size / span; ox = f.ox; oy = f.oy; draw(); return; } // upright: the probe's box clears the console
+    const size = Math.max(160, Math.min(sw, sh - chh - 6)); sc = size / span; ox = sx + sw / 2; oy = sy + (sh - chh - 6) / 2;
     oy = Math.max(oy, sy + 8 + (cy0 - P.view[1]) * sc); // the whole winning flight stays below the top bar
     draw();
   }

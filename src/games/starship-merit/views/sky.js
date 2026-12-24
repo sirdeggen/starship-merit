@@ -4,6 +4,7 @@ import { drawPlanet } from '../art/planets.js';
 import { illum, litSide, skyPicture, clockHour, dist, wrap } from '../rules/sky.js';
 import { storyOf } from '../data.js';
 import { icon } from '../icons.js';
+import { moonNarrow } from '../boards.js';
 import { moonSvg, skyWindowSvg } from '../art/moon.js';
 
 const INK = '#0A1030';
@@ -20,15 +21,22 @@ export function createView(ctx) {
     key({ name: 'turnEarlier', label: 'TURN', icon: 'turnR', size: 72, aria: 'Turn Earth earlier', repeat: true, onPress: () => step(-15) }),
   ] : [];
   turnKeys.forEach((k) => { k.style.position = 'absolute'; k.style.zIndex = 5; el.append(k); });
+  const labelInside = () => turnKeys.forEach((k) => k.classList.toggle('inl', narrowSky(W)));
 
   function geo(w, hh) {
     if (compact) return geoCompact(w, hh);
+    if (narrowSky(w)) return geoNarrow(w, hh);
     const land = w > hh; const R = fam === 'earth' ? (land ? Math.min(hh * 0.36, w * 0.24) : Math.min(w * 0.3, hh * 0.27)) : (land ? Math.min(hh * 0.1, 56) : 50);
     const ringR = fam === 'earth' ? 0 : (land ? Math.min(hh * 0.4, w * 0.19) : Math.min(w * 0.3, hh * 0.19));
     const cx = fam === 'earth' ? (land ? w * 0.4 : w * 0.5) : (land ? w * (fam === 'window' ? 0.26 : 0.27) : w * 0.5);
     const cy = fam === 'earth' ? (land ? hh * 0.48 : hh * 0.36) : (land ? hh * 0.5 : (fam === 'window' ? hh * 0.2 : hh * 0.25));
     G = { land, R, ringR, cx, cy, sx: fam === 'earth' ? w - 64 : cx + ringR + 76, sy: cy, ms: 104, sunR: 46 };
     if (fam !== 'earth') G.sx = land ? cx + ringR + 60 : w - 56;
+  }
+  const narrowSky = (w) => w < 480 && !compact && fam !== 'earth';
+  /** An upright phone (Moon puzzles): the diagram on top with its own band, the cards and keys in a band under it, nothing near the lower left where Pip rests. */
+  function geoNarrow(w, hh) {
+    const m = moonNarrow(w, hh, fam); G = { land: false, R: m.R, ringR: m.ringR, cx: m.cx, cy: m.cy, sx: w - 36, sy: m.cy, ms: m.ms, sunR: m.sunR, band: m.band };
   }
   /** A phone on its side: the diagram on the left, one column of cards on the right, the Turn keys under the cards. */
   function geoCompact(w, hh) {
@@ -71,6 +79,7 @@ export function createView(ctx) {
     if (hintOn) ov.append(h('div', { class: 'hintring', style: { left: px(hintOn.x - 46), top: px(hintOn.y - 46), width: '92px', height: '92px' } }));
     // the window or the porthole
     if (compact) { compactCards(); return; }
+    if (narrowSky(W)) { narrowCards(); return; }
     if (fam === 'earth') { const nr = W < 480; const ww = nr ? 150 : 200; const wx = nr ? W - ww - 6 : G.land ? W - ww - 20 : (W - ww) / 2; const wy = nr ? H - 160 : H - 214;
       ov.append(h('div', { class: 'skywin', style: { left: px(wx), top: px(wy), width: `${ww}px` }, html: `${skyWindowSvg(phi, null, ww, nr ? 112 : 150)}<div class="clock" aria-label="Clock ${clock()}">${clock()}</div>` })); }
     if (fam === 'phases') porthole();
@@ -79,6 +88,21 @@ export function createView(ctx) {
     if (turnKeys.length) { const y = fam === 'earth' ? G.cy - 36 : G.cy + G.ringR + 40; const L = fam === 'earth' ? G.cx - G.R - 100 : 14; const Rr = fam === 'earth' ? G.cx + G.R + 28 : 14 + 128;
       turnKeys[0].style.left = `${L}px`; turnKeys[0].style.top = `${fam === 'earth' ? y : Math.min(H - 110, y)}px`; turnKeys[1].style.left = `${Rr}px`; turnKeys[1].style.top = turnKeys[0].style.top;
       if (fam === 'earth' && W < 480) { turnKeys[0].style.left = '8px'; turnKeys[1].style.left = '92px'; turnKeys[0].style.top = turnKeys[1].style.top = `${H - 112}px`; } }
+  }
+  /** The band under the diagram of an upright phone. */
+  function narrowCards() {
+    const y0 = G.band; const t = targets[round]; const put = (k, x, y) => { k.style.left = `${x}px`; k.style.top = `${y}px`; };
+    if (fam === 'phases') {
+      const sz = 100; const match = dist(mu, t.mu) <= tol;
+      ov.append(h('div', { class: 'porthole', 'data-rect': 'porthole', style: { left: px(6), top: px(y0), width: px(sz), height: px(sz) } }, h('canvas', { width: sz * 2, height: sz * 2, style: { width: '100%', height: '100%', borderRadius: '50%' } })));
+      const c = ov.lastChild.firstChild.getContext('2d'); drawPlanet(c, 'moon', sz, sz, sz * 1.9, { sun: [Math.sin((mu * Math.PI) / 180), 0, -Math.cos((mu * Math.PI) / 180)], tilt: 0, spin: 0.03, dpr: 1 });
+      ov.append(h('div', { class: `tcard narrow${match ? ' ok' : ''}`, style: { left: px(118), top: px(y0), width: px(W - 124) } }, h('div', { class: 'tmoon', html: moonSvg(26, t.mu) }), h('b', {}, t.name.toUpperCase()), h('span', {}, textOf(story.notes[round]))));
+      return;
+    }
+    const ok = dist(phi, t.phi) <= P.tolPhi && dist(mu, t.mu) <= P.tolMu;
+    put(turnKeys[0], 12, y0); put(turnKeys[1], 90, y0);
+    const ww = 92; ov.append(h('div', { class: 'skywin big', 'data-rect': 'window', style: { left: px(166), top: px(y0), width: px(ww) }, html: `${skyWindowSvg(phi, mu, ww, 74)}<div class="clock" style="font-size:15px;white-space:nowrap;padding:1px 8px">${clock()}</div>` }));
+    ov.append(h('div', { class: `tcard narrow cpc${ok ? ' ok' : ''}`, style: { left: px(166 + ww + 8), top: px(y0), width: px(W - 166 - ww - 14) } }, h('div', { class: 'twin', html: skyWindowSvg(t.phi, t.mu, Math.min(W - 166 - ww - 34, 80), 66) }), h('span', {}, t.name)));
   }
   /** The right-hand column of a phone on its side: the cards, and under them the Turn keys. */
   function compactCards() {
@@ -168,7 +192,7 @@ export function createView(ctx) {
   function restore(st) { if (!st) return; round = st.round || 0; phi = st.phi ?? phi; mu = st.mu ?? mu; ctx.setRound(round); render(); }
   const state = () => ({ round, phi, mu });
   const api = {
-    el, resize(r) { W = r.w; H = r.h; compact = Boolean(r.compact); geo(W, H); render(); }, restore, state, hint, testPlan, counted: () => round * 100 + ((targets && 0) || 0), roundIndex: () => round,
+    el, resize(r) { W = r.w; H = r.h; compact = Boolean(r.compact); geo(W, H); labelInside(); render(); }, restore, state, hint, testPlan, counted: () => round * 100 + ((targets && 0) || 0), roundIndex: () => round,
     undo() { const u = undo.pop(); if (!u) return; phi = u.phi; mu = u.mu; round = u.round; ctx.setRound(round); ctx.sfx('back'); render(); save(); },
     restart() { if (round === 0 && phi === (P.start.phi ?? 0) && mu === (P.start.mu ?? 135)) return; undo.push({ phi, mu, round }); phi = P.start.phi ?? 0; mu = P.start.mu ?? 135; round = 0; ctx.setRound(0); hintOn = null; render(); save(); },
     needH: (portrait) => (portrait ? (fam === 'earth' ? 500 : 580) : 400),

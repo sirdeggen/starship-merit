@@ -131,3 +131,31 @@ test('hit areas of objects in a picture are 60 px or more and never over each ot
   }
   assert.deepEqual(separate([[10, 10, 100, 100]], 60), [[10, 10, 100, 100]]);
 });
+
+import { orbitSpan, orbitUpright, PROBE_BOX } from '../src/games/starship-merit/boards.js';
+test('upright orbit boards keep the probe and its flame clear of the console and inside the board', () => {
+  for (const id of Object.keys(PUZ).filter((k) => PUZ[k].family === 'orbit')) {
+    const P = PUZ[id]; const { cx0, cy0, span } = orbitSpan(P);
+    for (const [w, h] of SHAPES.filter(([a, b]) => a <= b)) {
+      const [bx, by, bw, bh] = boardAt(w, h); const f = orbitUpright([bx, by, bw, bh], bw < 520, { pad: P.pad, cx0, cy0, span });
+      const [x, y, pw, ph] = f.probe; const c = f.console;
+      assert.ok(!(x < c[0] + c[2] && c[0] < x + pw && y < c[1] + c[3] && c[1] < y + ph), `${id} ${w}x${h}: the probe box ${f.probe} lies on the console ${c}`);
+      assert.ok(x >= bx - 1 && x + pw <= bx + bw + 1 && y >= by - 1, `${id} ${w}x${h}: the probe box ${f.probe} leaves the board`);
+      assert.ok(pw === PROBE_BOX);
+    }
+  }
+});
+
+import { moonNarrow } from '../src/games/starship-merit/boards.js';
+test('the Moon puzzles on an upright phone have clear, separate zones and nothing near Pip', () => {
+  for (const [w, h] of SHAPES.filter(([a, b]) => a < 480 && a <= b)) {
+    const [, , bw, bh] = boardAt(w, h);
+    for (const fam of ['phases', 'window']) {
+      const m = moonNarrow(bw, bh, fam); const names = Object.keys(m.zones);
+      for (const n of names) { const r = m.zones[n]; assert.ok(r[0] >= 0 && r[1] >= 0 && r[0] + r[2] <= bw && r[1] + r[3] <= bh, `${fam} ${n} ${r} in ${bw}x${bh}`); assert.ok(!rectsOverlap(r, m.pip), `${fam} ${n} lies on Pip`); }
+      for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) assert.ok(!rectsOverlap(m.zones[names[i]], m.zones[names[j]]), `${fam}: ${names[i]} over ${names[j]}`);
+      for (const n of ['turnLater', 'turnEarlier']) if (m.zones[n]) assert.ok(m.zones[n][2] >= 60 && m.zones[n][3] >= 56);
+      assert.ok(m.R * 2 >= 60);
+    }
+  }
+});
