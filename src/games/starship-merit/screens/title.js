@@ -44,8 +44,9 @@ export function titleScreen(env) {
 
   function build() {
     const { w, h: hh, inset } = env.size(); const land = w > hh; const W0 = land ? 1024 : 768; const H0 = land ? 768 : 1024;
+    // a very wide window: the figures move apart a little
     const narrow = w < 520; const compact = isCompact(w, hh); const contain = compact || (!narrow && w / hh > 2); // a very wide window shows the whole picture at the window's height, with the sky on both sides
-    const s = contain ? hh / H0 : narrow ? w / W0 : Math.max(w / W0, hh / H0); const ox = (w - W0 * s) / 2; const oy = contain ? 0 : narrow ? 44 : (hh - H0 * s) / 2; const dpr = env.dpr;
+    const s = contain ? hh / H0 : narrow ? w / W0 : Math.max(w / W0, hh / H0); const ox = (w - W0 * s) / 2; const spread = contain && !compact ? Math.round(Math.min(220, Math.max(0, (w / s - W0) * 0.3))) : 0; const oy = contain ? 0 : narrow ? 44 : (hh - H0 * s) / 2; const dpr = env.dpr;
     el.replaceChildren();
     const bg = h('div', { class: 'layer' }); el.append(bg);
     if (contain) spaceBackdrop(bg, { seed: 11, w, h: hh, sky: ['#05081C', '#0F1A44'], dpr, drift: !env.reduced, neb: [{ x: w * 0.25, y: hh * 0.3, size: 700, a: '#6A4CC0', b: '#C2417D', c: '#2FD3E6', o: 0.8 }, { x: w * 0.8, y: hh * 0.7, size: 620, a: '#13214F', b: '#6A4CC0', c: '#8CF3FF', o: 0.5 }] });
@@ -59,27 +60,28 @@ export function titleScreen(env) {
     art.append(sky);
     if (!narrow && !contain) spaceBackdrop(sky, { seed: 11, w: W0, h: H0, sky: ['#05081C', '#0F1A44'], dpr: dpr * s, drift: !env.reduced, neb: [{ x: land ? 150 : 150, y: land ? 160 : 200, size: 840, a: '#6A4CC0', b: '#C2417D', c: '#2FD3E6', o: 0.8 }, { x: land ? 820 : 600, y: land ? 650 : 880, size: 620, a: '#13214F', b: '#6A4CC0', c: '#8CF3FF', o: 0.5 }] });
     // Saturn
-    const cv = h('canvas', { width: Math.round(W0 * s * dpr), height: Math.round(H0 * s * dpr), style: { left: 0, top: 0, width: px(W0), height: px(H0) }, 'aria-hidden': 'true' }); art.append(cv);
+    const cvL = contain ? -ox / s : 0; const cvW = contain ? w / s : W0;
+    const cv = h('canvas', { width: Math.round(cvW * s * dpr), height: Math.round(H0 * s * dpr), style: { left: px(cvL), top: 0, width: px(cvW), height: px(H0) }, 'aria-hidden': 'true' }); art.append(cv);
     canvasCtx = cv.getContext('2d');
-    const sat = land ? { x: 690, y: 330, d: 500 } : { x: 470, y: 520, d: 470 };
-    cv.dataset.sat = JSON.stringify({ ...sat, s, dpr });
-    paintSaturn(sat, s, dpr);
+    const sat = land ? { x: 690 + spread, y: 330, d: 500 } : { x: 470, y: 520, d: 470 };
+    cv.dataset.sat = JSON.stringify({ ...sat, s, dpr, off: contain ? -cvL : 0 });
+    paintSaturn(sat, s, dpr, contain ? -cvL : 0);
     art.append(h('div', { class: 'abs decals', style: { left: 0, top: 0, width: px(W0), height: px(H0), opacity: 0.18 }, html: `<svg viewBox="0 0 ${W0} ${H0}" width="${W0}" height="${H0}" aria-hidden="true"><g fill="none" stroke="#F4E9CE" stroke-width="2"><path d="M${land ? 60 : 40} ${land ? 380 : 440} Q${land ? 300 : 300} ${land ? 330 : 380} ${land ? 420 : 520} ${land ? 400 : 520}" stroke-dasharray="3 12" stroke-linecap="round"/></g><g fill="#F4E9CE"><path d="M${land ? 330 : 380} ${land ? 360 : 380} l4 11 11 4 -11 4 -4 11 -4 -11 -11 -4 11 -4Z"/><path d="M${land ? 960 : 700} ${land ? 560 : 330} l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z"/></g></svg>` }));
     // Horizon crossing in front of Saturn
-    const hz = land ? { x: 340, y: 336, w: 620, rot: -8 } : { x: 262, y: 500, w: 480, rot: -7 };
+    const hz = land ? { x: 340 + spread, y: 336, w: 620, rot: -8 } : { x: 262, y: 500, w: 480, rot: -7 };
     art.append(h('div', { class: 'abs ship-wrap', style: { left: px(hz.x), top: px(hz.y), width: px(hz.w), transform: `rotate(${hz.rot}deg)`, filter: 'drop-shadow(0 18px 24px rgba(0,0,0,.55))' }, html: horizon() }));
     // lettering
-    const lt = land ? { x: 50, y: 118, w: 560 } : { x: 52, y: 110, w: 640 };
+    const lt = land ? { x: 50 - Math.round(spread * 0.5), y: 118, w: 560 } : { x: 52, y: 110, w: 640 };
     art.append(h('div', { class: 'abs', style: { left: px(lt.x), top: px(lt.y), width: px(lt.w), transform: land ? '' : 'scale(1.14)', transformOrigin: '0 0' }, html: lettering() }));
     // deck, Audrey, Pip
-    const af = land ? { x: 58, y: 392, hh: 350 } : { x: 24, y: 584, hh: 384 }; const aw = af.hh * (200 / 360);
+    const af = land ? { x: 58 - Math.round(spread * 0.6), y: 392, hh: 350 } : { x: 24, y: 584, hh: 384 }; const aw = af.hh * (200 / 360);
     art.append(h('div', { class: 'abs', style: { left: px(af.x - 40), top: px(af.y + af.hh - 28), width: px(aw + 260) }, html: deck(Math.round(aw + 260)) }));
     art.append(h('div', { class: 'abs aud', style: { left: px(af.x), top: px(af.y), width: px(aw), height: px(af.hh) }, html: figure('audrey', 'point') }));
     art.append(h('div', { class: 'abs pipbox', style: { left: px(af.x - af.hh * 0.06), top: px(af.y + af.hh * 0.16), width: px(af.hh * 0.22), height: px(af.hh * 0.22), filter: 'drop-shadow(0 6px 8px rgba(0,0,0,.4))' }, html: pip('idle') }));
     for (const c of el.querySelectorAll('.aud svg, .pipbox svg')) { c.style.width = '100%'; c.style.height = '100%'; }
-    art.append(h('div', { class: 'halftone', style: { width: px(W0), height: px(H0) } }), h('div', { class: 'grain', style: { width: px(W0), height: px(H0) } }));
+    if (contain) el.append(h('div', { class: 'halftone', style: { left: 0, top: 0, width: px(w), height: px(hh) } }), h('div', { class: 'grain', style: { left: 0, top: 0, width: px(w), height: px(hh) } })); else art.append(h('div', { class: 'halftone', style: { width: px(W0), height: px(H0) } }), h('div', { class: 'grain', style: { width: px(W0), height: px(H0) } }));
     // light on her cheek
-    art.append(h('div', { class: 'abs', style: { left: px(af.x - 160), top: px(af.y - 120), width: px(560), height: px(560), background: 'radial-gradient(circle at 36% 42%, rgba(255,214,140,.26), transparent 48%)', mixBlendMode: 'screen', pointerEvents: 'none' } }));
+    art.append(h('div', { class: 'abs', style: { left: px(af.x - 160), top: px(af.y - 120), width: px(560), height: px(560), background: 'radial-gradient(circle at 36% 42%, rgba(255,214,140,.26), transparent 34%)', mixBlendMode: 'screen', pointerEvents: 'none' } }));
     el.append(h('div', { class: 'layer', style: { background: 'radial-gradient(ellipse at 50% 50%, transparent 58%, rgba(5,8,28,.55) 100%)' } }));
     el.append(bezel());
     // keys, in a fixed DOM order: Home, Sound, Grown-ups, Begin or Continue, New game, Free play
@@ -96,7 +98,7 @@ export function titleScreen(env) {
     }
     const R = w - 22 - inset.right; const gc = R - 60; gu.style.left = `${gc - 32}px`; gu.style.top = sound.style.top; sound.style.left = `${gc - 128 - 32}px`;
     el.append(home, sound, gu);
-    const bottom = hh - 14 - inset.bottom; const right = w - 24 - inset.right; const stackW = 454;
+    const bottom = hh - 14 - inset.bottom; const right = Math.min(w - 24 - inset.right, contain ? Math.round(ox + (W0 + spread) * s) : 1e9); const stackW = 454;
     const row2Y = bottom - 72; const row1Y = row2Y - 48 - 84;
     const primary = wideKey({ name: hadSave ? 'continue' : 'begin', label: hadSave ? 'CONTINUE' : 'BEGIN', icon: hadSave ? 'next' : 'begin', primary: true, w: 300, h: 84, caption: hadSave ? continueCaption(env.S, CHAPTER_NAMES) : null, onPress: () => (hadSave ? env.continueGame() : env.beginGame()) });
     place(primary, [right - 300, row1Y, 300, 84]); el.append(primary);
@@ -110,15 +112,15 @@ export function titleScreen(env) {
     el.append(free);
   }
 
-  function paintSaturn(sat, s, dpr) {
+  function paintSaturn(sat, s, dpr, off = 0) {
     if (!canvasCtx) return;
-    const g = canvasCtx; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, g.canvas.width, g.canvas.height); g.setTransform(s * dpr, 0, 0, s * dpr, 0, 0);
+    const g = canvasCtx; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, g.canvas.width, g.canvas.height); g.setTransform(s * dpr, 0, 0, s * dpr, off * s * dpr, 0);
     drawPlanet(g, 'saturn', sat.x, sat.y, sat.d, { sun: [-0.86, 0.42, 0.3], tilt: 15, roll: -17, spin, dpr: s * dpr });
     drawPlanet(g, 'titan', sat.x + (sat.d > 480 ? -250 : -190), sat.y + sat.d * 0.62, sat.d * 0.075, { sun: [-0.86, 0.42, 0.3], tilt: 0, spin: 0, dpr: s * dpr });
   }
   function tick() {
     if (dead || env.reduced || document.hidden) return;
-    spin += 0.003; const c = artRef?.querySelector('canvas'); if (c) { const m = JSON.parse(c.dataset.sat); paintSaturn(m, m.s, m.dpr); }
+    spin += 0.003; const c = artRef?.querySelector('canvas'); if (c) { const m = JSON.parse(c.dataset.sat); paintSaturn(m, m.s, m.dpr, m.off || 0); }
   }
   build();
   el.addEventListener('pointerdown', () => { if (!env.titleSung) { env.titleSung = true; env.sounds.play('title'); } }, { capture: true });
