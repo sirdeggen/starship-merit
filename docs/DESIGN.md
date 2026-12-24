@@ -1420,6 +1420,18 @@ At 1366 x 1024 and 1180 x 820 the board grows and cells scale up to 128 px; at 3
 
 **Audrey's size.** At or above a quarter of the screen height on the title (39 percent), in the opening panels (30 to 40 percent of the panel), in the rooms (30 percent), the rest scenes (32 percent) and the ending (34 percent); on puzzle screens 25 percent in landscape and, in portrait, the largest the board allows (20 to 25 percent at 768 x 1024). No control ever covers her face.
 
+### 6.6b Every window shape (the compact tier and the scale)
+
+The game is checked at ten window shapes (1024x768, 768x1024, 1180x820, 1440x900, 1920x1080, 2560x1080, 600x1400, 390x844, 844x390, 667x375). The geometry is in `layout.js` as pure functions with tests in `test/shapes.test.js`:
+
+- **`isCompact(w, h)`: a landscape window up to 420 px high** (a phone on its side, 844x390 and 667x375). There the screens use rails instead of rows. Keys are 72 x 60 with the label inside the cap (no hanging plates), the bezel is 9 px thick (`.stage.compact`, set by `game.js` before every relayout), the words are 24 px.
+- **`compactLayout`** (puzzles): Home, Sound and Log in a left rail, then the crew bust (it is only the hint bubble's place) and Audrey (a quarter of the height); the words in one strip along the top (62 px, up to three lines); Hint, Undo, Again and the primary key in a right rail under the words; the whole middle is the board (632 x 308 at 844x390). Every view takes `compact` in `resize(r)`: wire tray bins are 60-72 px in a column, drift and chart use 8 px margins, the sky diagrams keep one column of cards on the right, the evidence puzzles use one row of tools, one of samples and one of trays, and the orbit puzzles stand the angle keys at the left edge and the power keys at the right edge of the board.
+- **`screenLayout`**: the same for the screens that have one primary key (Next, Sign).
+- Other screens (title, board, rest, room, credits, round, fallout, opening, ending, hall, workshop, new-game question, grown-ups, log book, Discovery card) put Home, Sound and Log in the same left rail (`hud.js`) and their wide keys are 60 px high.
+- **`uiScale(w, h)`**: 1 up to a short side of 768, then 0.05 steps up to 1.3 (2560x1080 and 1920x1080 are 1.3). It scales the plate type, the plate, the console keys and the HUD keys (`--u` on the stage, `.ukey`). At 1024x768 and 768x1024 it is exactly 1, so those shapes look as before.
+- **Hit areas**: wire cells and switches, chart squares and drift walkers have a transparent hit area as big as the cell. The speaker mark is 60 px (56 px compact).
+- Not reachable at 56 px on a phone on its side because the board is simply too big for 290 px: the 6 x 6 safe-lane and the 8 x 8 lost-probe grids (cells of about 40 and 29 px), the chips in the evidence trays, and the tap squares of the giants mend. They are as large as the window allows.
+
 ### 6.7 One WebGL canvas, and the fallback
 
 `planet-stage.js` owns **one** `WebGLRenderer` on one canvas (`powerPreference: 'low-power'`, `antialias: true`, `alpha: true`, pixel ratio capped at 2). It draws any number of planet meshes into scissor viewports of that canvas and is re-parented to whichever screen needs it, so only one GL context ever exists. Screens that need only a small planet (hall windows, discovery cards, room objects) use **`planetSprite(kind, px, sunAngle)`**: the stage renders the planet once into an offscreen target and caches the pixels as a canvas; later uses are plain 2D images. The title uses the live canvas for Saturn (slow turn, ring glint).

@@ -11,7 +11,7 @@ export function confirmScreen(env) {
   const el = h('div', { class: 'screen confirm' });
   const build = () => {
     const { w, h: hh } = env.size(); el.replaceChildren(); const land = w > hh; const compact = isCompact(w, hh);
-    const under = titleScreen(env); el.append(under.el); under.destroy(); el.firstChild.style.filter = 'brightness(.45)'; el.firstChild.style.pointerEvents = 'none'; for (const b of el.firstChild.querySelectorAll('button')) { b.tabIndex = -1; b.removeAttribute('data-rect'); }
+    const under = titleScreen(env); el.append(under.el); under.destroy(); el.firstChild.style.filter = 'brightness(.45)'; el.firstChild.style.pointerEvents = 'none'; for (const b of el.firstChild.querySelectorAll('button')) b.remove(); // the dimmed title behind the question is only a picture
     const cw = compact ? w - 104 - 22 : land ? 640 : 600; const ch = compact ? Math.min(300, hh - 18) : land ? 380 : 480; const cl = compact ? 104 : (w - cw) / 2;
     const card = h('div', { class: 'ccard', role: 'dialog', 'aria-label': 'Start a new log?', style: { width: px(cw), height: px(ch), left: px(cl), top: px((hh - ch) / 2) } });
     card.append(h('div', { class: 'cpic', html: logPic() }), h('div', { class: 'cside' }, h('p', {}, LINE('new-ask').text),

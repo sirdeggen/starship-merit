@@ -19,13 +19,14 @@ export function createView(ctx) {
     return `<svg viewBox="0 0 ${s * 10} ${s * 10}" width="${s * 10}" height="${s * 10}"><rect x="2" y="2" width="${s * 10 - 4}" height="${s * 10 - 4}" rx="8" fill="#B98A1E" stroke="${INK}" stroke-width="3"/>${Array.from({ length: 10 }, (_, r) => Array.from({ length: 10 }, (_, c) => bead(s / 2 + c * s, s / 2 + r * s, s / 2 - 2.5)).join('')).join('')}</svg>`;
   }
   let portraitFlag = false;
-  function layout(w, hh, portrait) { W = w; H = hh; portraitFlag = Boolean(portrait); draw(); }
+  let cp = false;
+  function layout(w, hh, portrait, compact) { W = w; H = hh; portraitFlag = Boolean(portrait); cp = Boolean(compact); draw(); }
   function draw() {
     el.replaceChildren(); const land = W > H && !portraitFlag; const target = st().target; const tray = st().tray; const over = total() > target;
     if (stage === 0) { // the gap between Earth and the Moon, as rows of ten: a ten-bar fills a row exactly
       const eD = Math.min(120, W * 0.15); const mD = eD * 0.27; const availW = W - 28 - eD - 16 - mD - 20 - (land ? 200 : 8);
-      const pitch = Math.max(W < 480 ? 18 : 26, Math.min(62, Math.floor(availW / 10))); const rows = Math.max(Math.ceil(target / 10), Math.ceil(total() / 10)); const rowH = pitch + 14;
-      const gx = 28 + eD + 16; const gy = Math.max(96, (H - rows * rowH) / 2 - (land ? 10 : 30));
+      const pitch = Math.max(W < 480 ? 18 : 26, Math.min(62, Math.floor(availW / 10))); const rows = Math.max(Math.ceil(target / 10), Math.ceil(total() / 10)); const rowH = cp ? Math.max(60, pitch + 14) : pitch + 14;
+      const gx = 28 + eD + 16; const gy = Math.max(cp ? 50 : 96, (H - rows * rowH) / 2 - (land ? 10 : 30));
       const lane = h('div', { class: 'lane gap', 'data-rect': 'lane', style: { left: px(gx - 10), top: px(gy - 10), width: px(10 * pitch + 20), height: px(rows * rowH + 6) } }); el.append(lane);
       const earth = h('div', { class: 'earthpea', style: { left: '14px', top: px(gy + (rows * rowH - eD) / 2), width: px(eD), height: px(eD), background: `center/cover url(${planetUrl('earth', Math.round(eD), { sun: [-0.7, 0.5, 0.5], tilt: 12, spin: 0.3 })})` } });
       const moon = h('div', { class: 'moonseed', style: { left: px(gx + 10 * pitch + 14), top: px(gy + (rows * rowH - mD) / 2), width: px(mD), height: px(mD), background: `center/cover url(${planetUrl('moon', Math.round(mD), { sun: [-0.7, 0.5, 0.5] })})` } }); el.append(earth, moon);
@@ -33,12 +34,12 @@ export function createView(ctx) {
       let slot = 0;
       for (const t of tokens) {
         const n = t === 'U' ? 1 : t === 'T' ? 10 : 100; const row0 = Math.floor(slot / 10); const col0 = slot % 10; const inRow = Math.min(n, 10 - col0);
-        const tk = h('button', { type: 'button', class: 'btok', 'aria-label': `${NAMES[t]}, take it back`, 'data-rect': `placed:${t}`, style: { left: px(10 + col0 * pitch), top: px(10 + row0 * rowH), width: px(inRow * pitch), height: px(pitch) }, html: tokenSvg(t === 'H' ? 'T' : t, pitch).replace(/width="\d+" height="\d+"/, `width="${inRow * pitch}" height="${pitch}"`) });
+        const tk = h('button', { type: 'button', class: 'btok', 'aria-label': `${NAMES[t]}, take it back`, 'data-rect': `placed:${t}`, style: { left: px(10 + col0 * pitch), top: px(10 + row0 * rowH - (cp ? (56 - pitch) / 2 : 0)), width: px(inRow * pitch), height: px(cp ? 56 : pitch), ...(cp ? { display: 'grid', placeItems: 'center' } : {}) }, html: tokenSvg(t === 'H' ? 'T' : t, pitch).replace(/width="\d+" height="\d+"/, `width="${inRow * pitch}" height="${pitch}"`) });
         tk.addEventListener('pointerdown', (e) => { e.preventDefault(); remove(t); }); lane.append(tk);
         if (col0 + n > 10) { const rest = n - inRow; const rows2 = Math.ceil(rest / 10); for (let q = 0; q < rows2; q++) { const cn = Math.min(10, rest - q * 10); lane.append(h('div', { class: 'btok tail', style: { left: px(10), top: px(10 + (row0 + 1 + q) * rowH), width: px(cn * pitch), height: px(pitch), pointerEvents: 'none' }, html: tokenSvg('T', pitch).replace(/width="\d+" height="\d+"/, `width="${cn * pitch}" height="${pitch}"`) })); } }
         slot += n;
       }
-      el.append(h('div', { class: 'counter', 'data-rect': 'counter', style: { left: px(gx - 10), top: px(Math.max(14, gy - 70)) } }, h('b', {}, String(total())), ' Earths'));
+      el.append(h('div', { class: 'counter', 'data-rect': 'counter', style: { left: px(gx - 10), top: px(Math.max(cp ? 2 : 14, gy - (cp ? 50 : 70))) } }, h('b', {}, String(total())), ' Earths'));
       el.append(h('div', { class: 'laneticks', style: { left: px(gx), top: px(gy + rows * rowH + 8), width: px(10 * pitch) } }, h('i', { style: { left: px(5 * pitch), fontSize: '16px' } }, 'one row = ten Earths')));
     } else {
       const mw = Math.min(170, (W - (land ? 230 : 40)) / 3 - 10); const my = H * (land ? 0.3 : 0.26); const mh = land ? H * 0.58 : H * 0.34;
@@ -75,7 +76,7 @@ export function createView(ctx) {
   function testPlan() { const sol = fewest()[0]; const steps = []; for (const k of ['H', 'T', 'U']) { for (let i = 0; i < cnt(k) - sol[k]; i++) steps.push({ type: 'tap', from: `placed:${k}`, note: 'take back' }); } for (const k of ['H', 'T', 'U']) for (let i = 0; i < sol[k] - cnt(k); i++) steps.push({ type: 'tap', from: `tray:${k}`, note: 'add' }); return steps; }
   const state = () => ({ stage, tokens: { U: cnt('U'), T: cnt('T'), H: cnt('H') } });
   function restore(s) { if (!s) return; stage = s.stage; tokens = ['H', 'T', 'U'].flatMap((k) => Array(s.tokens[k]).fill(k)); ctx.setRound(stage); draw(); }
-  return { el, resize: (r) => layout(r.w, r.h, r.portrait), restore, state, hint, testPlan, nextStep, counted: () => stage * 1000 + tokens.length, roundIndex: () => stage,
+  return { el, resize: (r) => layout(r.w, r.h, r.portrait, r.compact), restore, state, hint, testPlan, nextStep, counted: () => stage * 1000 + tokens.length, roundIndex: () => stage,
     undo() { const u = undo.pop(); if (!u) return; stage = u.stage; tokens = u.tokens; ctx.sfx('back'); ctx.setRound(stage); draw(); ctx.save(state()); },
     restart() { if (!tokens.length && stage === 0) return; snapshot(); tokens = []; stage = 0; ctx.setRound(0); draw(); ctx.save(state()); }, needH: () => 400 };
 }

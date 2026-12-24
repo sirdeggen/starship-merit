@@ -70,7 +70,7 @@ export function createView(ctx) {
       ['floats', 'melts', 'magnet'].forEach((t) => { const b = h('button', { type: 'button', class: `rulecard${rule === t ? ' set' : ''}`, 'data-rect': `rule:${t}`, 'aria-label': `The rule is: ${WORD[t][0]}` }, WORD[t][0].toUpperCase()); b.addEventListener('pointerdown', (e) => { e.preventDefault(); pickRule(t); }); cards.append(b); }); el.append(cards); }
     // the tray of samples to work on
     const pool = mystery ? P.samples.filter((s) => !bins[s.id]) : P.samples.filter((s) => !bins[s.id]);
-    const trayTop = top + toolH + (mystery && !land ? (nr ? 84 : 100) : cp ? 6 : nr ? 14 : 20); const trayH = H - trayTop - binH - (cp ? 10 : 14); const availW = W - 32 - (mystery && land && !cp ? ruleW + 14 : 0); let sz = cp ? 52 : 104; let per = 2;
+    const trayTop = top + toolH + (mystery && !land ? (nr ? 122 : 100) : cp ? 6 : nr ? 14 : 20); const trayH = H - trayTop - binH - (cp ? 10 : 14); const availW = W - 32 - (mystery && land && !cp ? ruleW + 14 : 0); let sz = cp ? 52 : 104; let per = 2;
     const gapX = nr ? 10 : cp ? 12 : 22; const gapY = nr ? 30 : cp ? 24 : 36; for (; sz >= (cp ? 46 : nr ? 44 : 56); sz -= 2) { per = Math.max(2, Math.floor((availW - 8) / (sz + gapX))); if (Math.ceil(Math.max(1, pool.length) / per) * (sz + gapY) + 8 <= trayH) break; }
     const tray = h('div', { class: 'samples', style: { left: '16px', top: px(trayTop), width: px(availW), height: px(trayH) } });
     pool.forEach((s, i) => tray.append(sampleEl(s, sz, 12 + (i % per) * (sz + gapX), 8 + Math.floor(i / per) * (sz + gapY + 4))));

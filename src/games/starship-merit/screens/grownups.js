@@ -25,9 +25,9 @@ export function grownupsScreen(env) {
       el.append(pv, nx, h('div', { class: 'gpage', style: compact ? { left: px(w - 22 - inset.right - CKW - 8), width: px(CKW + 16), top: px(9 + 4 * (CKH + 7) + inset.top), textAlign: 'center' } : { left: '0', right: '0', top: px(hh - 108 - inset.bottom) } }, `${page + 1} of ${pages}`));
     }
     const vk = key({ name: 'voice', label: 'VOICE', icon: 'voice', size: 72, aria: `Voice ${env.S.settings.voice ? 'on' : 'off'}`, onPress: () => { env.update((s) => { s.settings.voice = !s.settings.voice; }); env.hush(); build(); } });
-    vk.setAttribute('aria-pressed', env.S.settings.voice ? 'true' : 'false'); if (compact) { vk.style.left = `${w - 22 - inset.right - CKW}px`; vk.style.top = `${9 + inset.top}px`; } else { vk.style.left = `${w - 10 - inset.right - 72 - 128}px`; vk.style.top = '10px'; }
+    vk.setAttribute('aria-pressed', env.S.settings.voice ? 'true' : 'false'); if (compact) { vk.style.left = `${w - 22 - inset.right - CKW}px`; vk.style.top = `${9 + inset.top}px`; } else { vk.style.left = `${w - 22 - inset.right - 72 - 128}px`; vk.style.top = '10px'; }
     if (!env.S.settings.voice) vk.querySelector('.lens').classList.add('off');
-    const back = key({ name: 'back', label: 'BACK', icon: 'back', size: 72, aria: 'Back to the title', onPress: () => env.go('title') }); back.style.left = `${w - 10 - inset.right - 72 - 128 * 2 + 32}px`; back.style.top = '10px'; back.style.left = `${w - 10 - inset.right - 72}px`; if (compact) { back.style.left = `${w - 22 - inset.right - CKW}px`; back.style.top = `${9 + CKH + 7 + inset.top}px`; } if (compact) { back.style.left = `${w - 22 - inset.right - CKW}px`; back.style.top = `${9 + CKH + 7 + inset.top}px`; }
+    const back = key({ name: 'back', label: 'BACK', icon: 'back', size: 72, aria: 'Back to the title', onPress: () => env.go('title') }); back.style.left = `${w - 10 - inset.right - 72 - 128 * 2 + 32}px`; back.style.top = '10px'; back.style.left = `${w - 22 - inset.right - 72}px`; if (compact) { back.style.left = `${w - 22 - inset.right - CKW}px`; back.style.top = `${9 + CKH + 7 + inset.top}px`; } if (compact) { back.style.left = `${w - 22 - inset.right - CKW}px`; back.style.top = `${9 + CKH + 7 + inset.top}px`; }
     el.append(bezel(), ...hud(env, { log: false, sound: false }), vk, back);
   };
   build();
