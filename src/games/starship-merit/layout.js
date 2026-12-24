@@ -1,11 +1,14 @@
 // The console layout: pure, so it can be tested at every iPad size. Port as src/games/starship-merit/layout.js.
-export const EDGE = 10; export const TOP = 112; export const GAP = 6; export const KEY = 84; export const KEY_GAP = 8;
-export const CREW_W = 176; export const CREW_H = 176; export const CHAR = 13.5; // px per character at 26 px Space Grotesk 500 (measured average, kept conservative)
-export const plateH = (lines) => Math.max(72, lines * 32 + 30);
+export const EDGE = 10; export const TOP = 112; export const GAP = 6; export const KEY = 84; export const KEY_GAP = 8; const TOP0 = TOP; const KEY0 = KEY; const KEY_GAP0 = KEY_GAP;
+export const CREW_W = 176; export const CREW_H = 176; export const CHAR = 13.5; const CHAR0 = CHAR; // px per character at 26 px Space Grotesk 500 (measured average, kept conservative)
+export const plateH = (lines, s = 1) => Math.max(Math.round(72 * s), Math.round((lines * 32 + 30) * s));
+/** The size of the words and keys relative to the 1024x768 look: exactly 1 up to a 768 px short side, then in steps of 0.05 with the window, never above 1.3. A phone on its side stays at 1. */
+export const uiScale = (w, h) => (w > h && h <= 420 ? 1 : Math.round(Math.min(1.3, Math.max(1, Math.min(w, h) / 768)) * 20) / 20);
 /** needH: the least board height the puzzle can use (portrait gives Audrey whatever is left, up to 29% of the screen). */
-export function consoleLayout(w, h, { lines = 2, needH = 0, inset = { top: 0, right: 0, bottom: 0, left: 0 } } = {}) {
+export function consoleLayout(w, h, { lines = 2, needH = 0, inset = { top: 0, right: 0, bottom: 0, left: 0 }, scale = 1 } = {}) {
+  const KEY = Math.round(KEY0 * scale); const KEY_GAP = Math.round(KEY_GAP0 * scale); const TOP = Math.round(TOP0 * scale); const CHAR = CHAR0 * scale;
   const L = EDGE + (inset.left || 0); const R = w - EDGE - (inset.right || 0); const B = h - EDGE - (inset.bottom || 0); const T = inset.top || 0;
-  const landscape = w > h; const P = plateH(lines); const out = { landscape, P };
+  const landscape = w > h; const P = plateH(lines, scale); const out = { landscape, P };
   const rightKeysW = 3 * KEY + 2 * KEY_GAP;
   if (landscape) {
     const row = Math.max(KEY, P); const rowTop = B - row;
@@ -68,5 +71,28 @@ export function compactLayout(w, h, { lines = 2, primary = true, inset = NOINSET
 /** The console for a screen with one primary key (Next, Sign): the compact rail on a phone on its side, the usual console elsewhere. L.fontSize is the plate's type size. */
 export function screenLayout(w, h, { lines = 2, needH = 0, inset = NOINSET } = {}) {
   if (isCompact(w, h)) { const L = compactLayout(w, h, { lines, primary: false, inset }); L.keys.primary = L.keys.pip; L.fontSize = CFONT; L.mark = 56; return L; }
-  const L = consoleLayout(w, h, { lines, needH, inset }); L.fontSize = 26; L.mark = 60; return L;
+  const sc = uiScale(w, h); const L = consoleLayout(w, h, { lines, needH, inset, scale: sc }); L.fontSize = 26 * sc; L.mark = Math.round(60 * sc); L.scale = sc; return L;
+}
+
+/**
+ * Hit areas for objects in a picture: each at least `min` wide and high, and none over another. Objects that sit close together shrink toward their
+ * centres (never below `min`), and if that is not enough their centres are pushed apart. Rectangles are [x, y, w, h].
+ */
+export function separate(rects, min = 60, bounds = null) {
+  const o = rects.map(([x, y, w, h]) => ({ cx: x + w / 2, cy: y + h / 2, w: Math.max(min, w), h: Math.max(min, h) }));
+  const ov = (a, b) => [Math.min(a.cx + a.w / 2, b.cx + b.w / 2) - Math.max(a.cx - a.w / 2, b.cx - b.w / 2), Math.min(a.cy + a.h / 2, b.cy + b.h / 2) - Math.max(a.cy - a.h / 2, b.cy - b.h / 2)];
+  for (let pass = 0; pass < 12; pass++) {
+    let moved = false;
+    for (let i = 0; i < o.length; i++) for (let j = i + 1; j < o.length; j++) {
+      const a = o[i]; const b = o[j]; const [ix, iy] = ov(a, b); if (ix <= 0.5 || iy <= 0.5) continue; moved = true;
+      const horizontal = ix <= iy; // separate along the axis where they overlap least
+      const [d, key, ckey] = horizontal ? [ix, 'w', 'cx'] : [iy, 'h', 'cy'];
+      const room = (a[key] - min) + (b[key] - min); const take = Math.min(d, room);
+      if (take > 0) { const ta = Math.min(a[key] - min, take / 2 + Math.max(0, take / 2 - (b[key] - min))); const tb = take - ta; a[key] -= ta; b[key] -= tb; }
+      const [jx, jy] = ov(a, b); const rest = horizontal ? jx : jy;
+      if (rest > 0.5) { const dir = a[ckey] <= b[ckey] ? -1 : 1; a[ckey] += dir * rest / 2; b[ckey] -= dir * rest / 2; }
+    }
+    if (!moved) break;
+  }
+  return o.map((r) => { let x = r.cx - r.w / 2; let y = r.cy - r.h / 2; if (bounds) { x = Math.min(Math.max(x, bounds[0]), bounds[0] + bounds[2] - r.w); y = Math.min(Math.max(y, bounds[1]), bounds[1] + bounds[3] - r.h); } return [x, y, r.w, r.h]; });
 }

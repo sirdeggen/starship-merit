@@ -44,10 +44,11 @@ export function titleScreen(env) {
 
   function build() {
     const { w, h: hh, inset } = env.size(); const land = w > hh; const W0 = land ? 1024 : 768; const H0 = land ? 768 : 1024;
-    const narrow = w < 520; const compact = isCompact(w, hh); const s = compact ? hh / H0 : narrow ? w / W0 : Math.max(w / W0, hh / H0); const ox = (w - W0 * s) / 2; const oy = compact ? 0 : narrow ? 44 : (hh - H0 * s) / 2; const dpr = env.dpr;
+    const narrow = w < 520; const compact = isCompact(w, hh); const contain = compact || (!narrow && w / hh > 2); // a very wide window shows the whole picture at the window's height, with the sky on both sides
+    const s = contain ? hh / H0 : narrow ? w / W0 : Math.max(w / W0, hh / H0); const ox = (w - W0 * s) / 2; const oy = contain ? 0 : narrow ? 44 : (hh - H0 * s) / 2; const dpr = env.dpr;
     el.replaceChildren();
     const bg = h('div', { class: 'layer' }); el.append(bg);
-    if (compact) spaceBackdrop(bg, { seed: 11, w, h: hh, sky: ['#05081C', '#0F1A44'], dpr, drift: !env.reduced, neb: [{ x: w * 0.25, y: hh * 0.3, size: 700, a: '#6A4CC0', b: '#C2417D', c: '#2FD3E6', o: 0.8 }, { x: w * 0.8, y: hh * 0.7, size: 620, a: '#13214F', b: '#6A4CC0', c: '#8CF3FF', o: 0.5 }] });
+    if (contain) spaceBackdrop(bg, { seed: 11, w, h: hh, sky: ['#05081C', '#0F1A44'], dpr, drift: !env.reduced, neb: [{ x: w * 0.25, y: hh * 0.3, size: 700, a: '#6A4CC0', b: '#C2417D', c: '#2FD3E6', o: 0.8 }, { x: w * 0.8, y: hh * 0.7, size: 620, a: '#13214F', b: '#6A4CC0', c: '#8CF3FF', o: 0.5 }] });
     if (narrow) { // the picture runs the full height: a sky behind it all and the limb of Earth under the keys
       spaceBackdrop(bg, { seed: 11, w, h: hh, sky: ['#05081C', '#0F1A44'], dpr, drift: !env.reduced, neb: [{ x: w * 0.3, y: hh * 0.22, size: 700, a: '#6A4CC0', b: '#C2417D', c: '#2FD3E6', o: 0.8 }, { x: w * 0.8, y: hh * 0.72, size: 620, a: '#13214F', b: '#6A4CC0', c: '#8CF3FF', o: 0.55 }] });
       const ed = Math.round(w * 2.4); bg.append(h('img', { class: 'earthlimb', alt: '', src: planetUrl('earth', ed, { sun: [-0.5, 0.7, 0.45], tilt: 12, spin: 0.3 }), style: { left: px(w / 2 - ed / 2), top: px(hh - 190), width: px(ed), height: px(ed) } }));
@@ -56,7 +57,7 @@ export function titleScreen(env) {
     // sky: nebula top-left, a second warm one low right
     const sky = h('div', { class: 'abs', style: { left: 0, top: 0, width: px(W0), height: px(H0), overflow: 'hidden' } });
     art.append(sky);
-    if (!narrow && !compact) spaceBackdrop(sky, { seed: 11, w: W0, h: H0, sky: ['#05081C', '#0F1A44'], dpr: dpr * s, drift: !env.reduced, neb: [{ x: land ? 150 : 150, y: land ? 160 : 200, size: 840, a: '#6A4CC0', b: '#C2417D', c: '#2FD3E6', o: 0.8 }, { x: land ? 820 : 600, y: land ? 650 : 880, size: 620, a: '#13214F', b: '#6A4CC0', c: '#8CF3FF', o: 0.5 }] });
+    if (!narrow && !contain) spaceBackdrop(sky, { seed: 11, w: W0, h: H0, sky: ['#05081C', '#0F1A44'], dpr: dpr * s, drift: !env.reduced, neb: [{ x: land ? 150 : 150, y: land ? 160 : 200, size: 840, a: '#6A4CC0', b: '#C2417D', c: '#2FD3E6', o: 0.8 }, { x: land ? 820 : 600, y: land ? 650 : 880, size: 620, a: '#13214F', b: '#6A4CC0', c: '#8CF3FF', o: 0.5 }] });
     // Saturn
     const cv = h('canvas', { width: Math.round(W0 * s * dpr), height: Math.round(H0 * s * dpr), style: { left: 0, top: 0, width: px(W0), height: px(H0) }, 'aria-hidden': 'true' }); art.append(cv);
     canvasCtx = cv.getContext('2d');
@@ -93,7 +94,7 @@ export function titleScreen(env) {
       if (hadSave) { const ng = wideKey({ name: 'newGame', label: 'NEW GAME', icon: 'fresh', w: kw, h: CKH, onPress: () => env.go('confirm') }); place(ng, [kx, y2, kw, CKH]); el.append(ng); }
       return;
     }
-    const R = w - 22 - inset.right; const gc = R - 36; gu.style.left = `${gc - 32}px`; gu.style.top = sound.style.top; sound.style.left = `${gc - 128 - 32}px`;
+    const R = w - 22 - inset.right; const gc = R - 60; gu.style.left = `${gc - 32}px`; gu.style.top = sound.style.top; sound.style.left = `${gc - 128 - 32}px`;
     el.append(home, sound, gu);
     const bottom = hh - 14 - inset.bottom; const right = w - 24 - inset.right; const stackW = 454;
     const row2Y = bottom - 72; const row1Y = row2Y - 48 - 84;

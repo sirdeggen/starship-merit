@@ -6,6 +6,7 @@ import { NOTES } from '../story.js';
 import { storyOf } from '../data.js';
 import { fill } from '../lines.js';
 import { instrumentPanel, rockShape } from '../art/panel.js';
+import { chartGeometry } from '../boards.js';
 
 const INK = '#0A1030'; const NS = 'http://www.w3.org/2000/svg';
 const cellOf = (s) => [s.charCodeAt(0) - 65, Number(s.slice(1)) - 1];
@@ -21,9 +22,7 @@ export function createView(ctx) {
   const px0 = (c) => ox + c * cs; const py0 = (r) => oy + (g.h - 1 - r) * cs; const ctr = (c, r) => [px0(c) + cs / 2, py0(r) + cs / 2];
 
   function layout(w, hh, compact) {
-    W = w; H = hh; const padX = compact ? 64 : 96; const padY = compact ? 52 : 84; cs = Math.max(compact ? 24 : 36, Math.min(128, Math.floor(Math.min((w - padX) / g.w, (hh - padY) / g.h))));
-    if (compact) { ox = (w - (cs * g.w + 60)) / 2 + 56; oy = (hh - cs * g.h - 50) / 2 + 3; } else { ox = (w - (cs * g.w + 88)) / 2 + 70; oy = (hh - cs * g.h - 62) / 2 + 18; }
-    draw();
+    W = w; H = hh; ({ cs, ox, oy } = chartGeometry(w, hh, compact, g.w, g.h)); draw();
   }
 
   function rock(cx, cy, r) { const pts = [[-0.9, -0.2], [-0.5, -0.85], [0.3, -0.9], [0.9, -0.3], [0.8, 0.5], [0.1, 0.9], [-0.7, 0.6]].map(([a, b]) => `${(cx + a * r).toFixed(1)},${(cy + b * r).toFixed(1)}`); return S('g', { class: flash?.rock && flash.rock[0] === 0 ? '' : '' }, S('polygon', { points: pts.join(' '), fill: '#5A4A78', stroke: INK, 'stroke-width': 3, 'stroke-linejoin': 'round' }), S('polygon', { points: `${pts[0]} ${pts[1]} ${pts[2]} ${cx},${cy}`, fill: '#8C7AB0', opacity: 0.7 })); }
@@ -47,9 +46,10 @@ export function createView(ctx) {
       q.addEventListener('pointerdown', (e) => { e.preventDefault(); tap(c, r); }); q.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') tap(c, r); });
       svg.append(q);
     }
-    // axes on cream plates
-    for (let c = 0; c < g.w; c++) { svg.append(S('rect', { x: px0(c) + cs / 2 - 20, y: oy + cs * g.h + 12, width: 40, height: 32, rx: 8, fill: '#F4E9CE', stroke: INK, 'stroke-width': 3 }), S('text', { x: px0(c) + cs / 2, y: oy + cs * g.h + 36, 'text-anchor': 'middle', 'font-family': 'Orbitron, sans-serif', 'font-weight': 700, 'font-size': 24, fill: INK }, String.fromCharCode(65 + c))); }
-    for (let r = 0; r < g.h; r++) { svg.append(S('rect', { x: ox - 52, y: py0(r) + cs / 2 - 16, width: 40, height: 32, rx: 8, fill: '#F4E9CE', stroke: INK, 'stroke-width': 3 }), S('text', { x: ox - 32, y: py0(r) + cs / 2 + 9, 'text-anchor': 'middle', 'font-family': 'Orbitron, sans-serif', 'font-weight': 700, 'font-size': 24, fill: INK }, String(r + 1))); }
+    // axes on cream plates (narrower plates and type when the cells are smaller than 44 px)
+    const aw = Math.min(40, cs - 4); const af = Math.min(24, Math.max(15, Math.round(cs * 0.6)));
+    for (let c = 0; c < g.w; c++) { svg.append(S('rect', { x: px0(c) + cs / 2 - aw / 2, y: oy + cs * g.h + 12, width: aw, height: 32, rx: 8, fill: '#F4E9CE', stroke: INK, 'stroke-width': 3 }), S('text', { x: px0(c) + cs / 2, y: oy + cs * g.h + 36, 'text-anchor': 'middle', 'font-family': 'Orbitron, sans-serif', 'font-weight': 700, 'font-size': af, fill: INK }, String.fromCharCode(65 + c))); }
+    const ah = Math.min(32, cs - 3); for (let r = 0; r < g.h; r++) { svg.append(S('rect', { x: ox - 52, y: py0(r) + cs / 2 - ah / 2, width: 40, height: ah, rx: 8, fill: '#F4E9CE', stroke: INK, 'stroke-width': 3 }), S('text', { x: ox - 32, y: py0(r) + cs / 2 + af * 0.37, 'text-anchor': 'middle', 'font-family': 'Orbitron, sans-serif', 'font-weight': 700, 'font-size': af, fill: INK }, String(r + 1))); }
     if (mode === 'plot') {
       if (placed.length > 1) svg.append(S('path', { d: `M${placed.map((s) => ctr(...cellOf(s)).join(' ')).join(' L')}`, fill: 'none', stroke: '#F4E9CE', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.9, 'pointer-events': 'none' }));
       for (const s of placed) { const [x, y] = ctr(...cellOf(s)); svg.append(S('circle', { cx: x, cy: y, r: cs * 0.5, fill: 'url(#cstar)', 'pointer-events': 'none' }), star(x, y, cs * 0.3, true)); const t = S('text', { x: px0(...cellOf(s).slice(0, 1)) + 8, y: py0(cellOf(s)[1]) + 21, 'text-anchor': 'start', 'font-family': 'Orbitron, sans-serif', 'font-weight': 700, 'font-size': 15, fill: '#F4E9CE', 'pointer-events': 'none' }, s); svg.append(t); }

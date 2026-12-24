@@ -3,6 +3,7 @@ import { h } from '../ui.js';
 import { analyse, simulate, enumerate, opens, lit, bright } from '../rules/wire.js';
 import { NOTES } from '../story.js';
 import { icon } from '../icons.js';
+import { wireGeometry, binSize } from '../boards.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const S = (tag, a = {}, ...kids) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(a)) if (v != null && v !== false) e.setAttribute(k, v); for (const k of kids.flat()) if (k) e.append(k.nodeType ? k : document.createTextNode(k)); return e; };
@@ -31,11 +32,7 @@ export function createView(ctx) {
   const left = (type) => board.tray[type] - placed.filter((t) => t.type === type).length;
 
   function layout(w, hh, portrait, compact) {
-    W = w; H = hh; const land = !portrait; const m = compact ? 12 : 14; const trayW = land ? (compact ? 94 : 132) : 0; compactFlag = Boolean(compact); const trayH = land ? 0 : w < 520 ? 104 : 118;
-    const gw = w - trayW - m * 2; const gh = hh - trayH - m * 2; const cs = Math.max(compact ? 28 : 40, Math.min(128, Math.floor(Math.min(gw / board.w, gh / board.h))));
-    const ox = m + (gw - cs * board.w) / 2; const oy = m + (gh - cs * board.h) / 2;
-    const tray = land ? [w - trayW - 2, m, trayW, hh - m * 2] : [m, hh - trayH - 2, w - m * 2, trayH];
-    geo = { cs, ox, oy, tray, land };
+    W = w; H = hh; compactFlag = Boolean(compact); geo = wireGeometry(w, hh, portrait, compact, board.w, board.h);
   }
   const cellXY = (c, r) => [geo.ox + (c + 0.5) * geo.cs, geo.oy + (r + 0.5) * geo.cs];
 
@@ -123,7 +120,7 @@ export function createView(ctx) {
     trayEl.replaceChildren(); const [x, y, w, hh] = geo.tray; Object.assign(trayEl.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${hh}px`, flexDirection: geo.land ? 'column' : 'row' });
     for (const type of ['S', 'C', 'T']) {
       if (!board.tray[type]) continue;
-      const n = left(type); const sz = compactFlag ? Math.max(60, Math.min(72, Math.floor((hh - 16 - 2 * 10 - 6) / 3))) : 92;
+      const n = left(type); const sz = binSize(hh, compactFlag);
       const b = h('button', { type: 'button', class: `bin${selected === type ? ' sel' : ''}${n ? '' : ' empty'}`, 'data-rect': `tray:${type}`, 'aria-label': `${NAMES[type]} tile, ${n} left${selected === type ? ', selected, press again to turn' : ''}`, style: { width: `${sz}px`, height: `${sz}px` } });
       const g = S('svg', { viewBox: '-50 -50 100 100', width: sz - 18, height: sz - 18 }); g.append(S('g', { transform: 'scale(1)' }, tileShape(type, trayRot[type], 100)));
       b.append(g, h('span', { class: 'badge' }, String(n)));

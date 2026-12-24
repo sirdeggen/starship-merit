@@ -3,6 +3,7 @@ import { h, px } from '../ui.js';
 import { parse, push, solved as isSolved, solve } from '../rules/drift.js';
 import { NOTES } from '../story.js';
 import { instrumentPanel, rockShape } from '../art/panel.js';
+import { driftCell } from '../boards.js';
 
 const DIR = { U: [0, -1], R: [1, 0], D: [0, 1], L: [-1, 0] };
 const INK = '#0A1030';
@@ -16,7 +17,7 @@ export function createView(ctx) {
   const cell = (x, y) => [ox + (x + 0.5) * cs, oy + (y + 0.5) * cs];
   const who = (i) => (i === 0 ? 'Audrey' : 'Luke');
 
-  function layout(w, hh, compact) { W = w; H = hh; const pad = compact ? 8 : 48; cs = Math.max(compact ? 30 : 40, Math.min(112, Math.floor(Math.min((w - pad) / g.w, (hh - pad) / g.h)))); ox = (w - cs * g.w) / 2; oy = (hh - cs * g.h) / 2; draw(); }
+  function layout(w, hh, compact) { W = w; H = hh; cs = driftCell(w, hh, compact, g.w, g.h); ox = (w - cs * g.w) / 2; oy = (hh - cs * g.h) / 2; draw(); }
   const S = (t, a = {}, ...k) => { const e = document.createElementNS(NS, t); for (const [n, v] of Object.entries(a)) if (v != null) e.setAttribute(n, v); for (const c of k.flat()) if (c) e.append(c); return e; };
   function draw(live) {
     svg.replaceChildren(); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);

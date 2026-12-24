@@ -2,7 +2,7 @@
 // (plate, keys, crew, the hint ladder, solving and the Discovery card).
 import { h, key, wideKey, bezel, place, px, rectOf } from '../ui.js';
 import { hud } from '../hud.js';
-import { consoleLayout, compactLayout, isCompact, CFONT, CKH } from '../layout.js';
+import { consoleLayout, compactLayout, isCompact, CFONT, CKH, uiScale } from '../layout.js';
 import { roomScene } from '../art/rooms.js';
 import { figure, pip, bust } from '../art/figure.js';
 import { PUZ, chapterOfPuzzle, chapterRow, crewOf, storyOf, nextPuzzle, factsFor, indexInChapter } from '../data.js';
@@ -26,9 +26,9 @@ function plateStrings(id) {
   out.push(textOf(HINTS.show));
   return out;
 }
-/** fs: the font size the plate is set in (26 px is what the widths were measured at). */
+/** fs: the font size the plate is set in (26 px is what the widths were measured at); the padding and the speaker mark grow with it above 26. */
 export const lineCount = (strings, plateW, fs = 26) => {
-  const avail = plateW - 40 - 44 - (fs < 26 ? 8 : 0); // padding and the speaker mark
+  const avail = plateW - (40 + 44) * Math.max(1, fs / 26) - (fs < 26 ? 8 : 0); // padding and the speaker mark
   const spare = avail < 400 ? 1.22 : 1.03;
   return Math.max(1, ...strings.map((t) => Math.ceil(((M.plate26[t] ?? t.length * 13) * (fs / 26) * spare) / avail)));
 };
@@ -68,9 +68,9 @@ export function puzzleScreen(env, { id }) {
   const audreyEl = h('div', { class: 'audrey-fig' }); const bustEl = h('div', { class: 'crewbust' }); const pipEl = h('div', { class: 'pipfloat' });
   const bubble = h('div', { class: 'bubble', style: { display: 'none' } });
   const keys = {
-    pip: key({ name: 'pip', label: 'HINT', icon: 'hint', size: 84, aria: 'Hint from Pip', onPress: () => hintPress() }),
-    undo: key({ name: 'undo', label: 'UNDO', icon: 'undo', size: 84, aria: 'Undo', repeat: true, onPress: () => { ctx.acted(); view.undo?.(); } }),
-    again: key({ name: 'again', label: 'AGAIN', icon: 'again', size: 84, aria: 'Start this puzzle again', onPress: () => { ctx.acted(); view.restart?.(); } }),
+    pip: key({ name: 'pip', cls: 'ukey', label: 'HINT', icon: 'hint', size: 84, aria: 'Hint from Pip', onPress: () => hintPress() }),
+    undo: key({ name: 'undo', cls: 'ukey', label: 'UNDO', icon: 'undo', size: 84, aria: 'Undo', repeat: true, onPress: () => { ctx.acted(); view.undo?.(); } }),
+    again: key({ name: 'again', cls: 'ukey', label: 'AGAIN', icon: 'again', size: 84, aria: 'Start this puzzle again', onPress: () => { ctx.acted(); view.restart?.(); } }),
   };
   mark.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); speakPlate(); });
   plateText.addEventListener('pointerdown', speakPlate);
@@ -98,15 +98,15 @@ export function puzzleScreen(env, { id }) {
     const { w, h: hh, inset } = env.size(); const land = w > hh; const compact = isCompact(w, hh);
     if (compact) return layoutCompact(w, hh, inset);
     strip.style.display = ''; bustEl.style.display = '';
-    const first = consoleLayout(w, hh, { lines: 2, needH: 0, inset }); const lines = lineCount(strings, first.plate[2]);
-    L = consoleLayout(w, hh, { lines, needH: view ? view.needH(!land) : 380, inset });
+    const sc = uiScale(w, hh); const first = consoleLayout(w, hh, { lines: 2, needH: 0, inset, scale: sc }); const lines = lineCount(strings, first.plate[2], 26 * sc);
+    L = consoleLayout(w, hh, { lines, needH: view ? view.needH(!land) : 380, inset, scale: sc });
     drawBackdrop(w, hh);
-    place(strip, [0, 0, w, 122 + inset.top]); place(plateEl, L.plate); place(boardEl, view?.fullBleed ? [0, 0, w, hh] : L.board);
+    place(strip, [0, 0, w, Math.round(122 * sc) + inset.top]); place(plateEl, L.plate); place(boardEl, view?.fullBleed ? [0, 0, w, hh] : L.board);
     place(audreyEl, L.audrey); setAudrey(audreyState === 'idle' || audreyState === 'lean' ? restPose() : audreyState);
     place(bustEl, L.bust); bustEl.innerHTML = w < 520 ? bust(crew, 'idle').replace('class="bust"', 'class="bust sm"') : bust(crew, 'idle');
     for (const [name, r] of Object.entries(L.keys)) place(keys[name] || { style: {} }, r);
     if (keys.primary) place(keys.primary, L.keys.primary);
-    plateEl.style.height = `${L.plate[3]}px`; plateEl.style.fontSize = '26px'; mark.style.width = mark.style.height = '60px';
+    plateEl.style.height = `${L.plate[3]}px`; plateEl.style.fontSize = `${26 * sc}px`; mark.style.width = mark.style.height = `${Math.round(60 * sc)}px`;
     hudKeys.place();
     view?.fullBleed ? view.resize({ w, h: hh, portrait: !land, safe: [L.board[0], L.board[1], L.board[2], L.board[3]] }) : view?.resize({ w: L.board[2], h: L.board[3], portrait: !land });
     renderPlate();
@@ -182,20 +182,27 @@ export function puzzleScreen(env, { id }) {
     setTimeout(() => { if (!dead) showCard(made, factsNow); }, env.reduced ? 80 : 1600);
   }
 
-  function showCard(made, facts) {
-    if (dead) return; el.classList.add('carding'); env.mode = 'discovery'; env.settled = false; ctx.sfx('card'); const log = story.log;
+  let cardEl = null;
+  const sizeCard = () => { if (!cardEl) return; cardEl.closest('.veil')?.remove(); cardEl = null; showCard(...cardArgs, true); }; // the card is drawn again for the new window shape
+  let cardArgs = null;
+  function showCard(made, facts, quiet = false) {
+    if (dead) return; cardArgs = [made, facts]; el.classList.add('carding'); env.mode = 'discovery'; env.settled = false; if (!quiet) ctx.sfx('card'); const log = story.log;
     const { w, h: hh } = env.size(); const land = w > hh; const cw = isCompact(w, hh) ? w - 94 - 22 : Math.min(land ? 940 : 700, w - 24);
     const card = h('div', { class: `dcard${land ? '' : ' port'}`, role: 'dialog', 'aria-label': 'Discovery', style: { width: px(cw) } });
     const pic = h('div', { class: 'dpic', html: puzzlePic(id, made, land ? 190 : 170) });
     const who = facts[0]?.line.who || crew;
     const list = h('div', { class: 'dfacts' }, ...facts.map((f) => { const b = h('button', { type: 'button', class: 'dfact', 'aria-label': `Hear: ${f.line.text}` }, h('span', { html: icon('hear', 22) }), f.line.text); b.addEventListener('pointerdown', (e) => { e.preventDefault(); env.say(f.line); }); return b; }));
     const entry = h('div', { class: 'dlog' }, h('b', {}, 'LOG'), h('span', {}, fill(log, { route: (made?.legs || []).join(' ') }).text));
-    card.append(h('div', { class: 'dbust', html: bust(who, 'glad') }), pic, list, entry);
-    const next = nextTarget(); const cmp = isCompact(w, hh); const nj = wideKey({ name: 'nextJob', label: 'NEXT JOB', icon: 'nextJob', primary: true, w: cmp ? 240 : 220, h: cmp ? CKH : 84, aria: next.round ? 'Next job: the night round' : 'Next job', onPress: () => { env.flush(); next.go(); } });
-    const ship = wideKey({ name: 'ship', label: 'SHIP', icon: 'shipKey', w: cmp ? 240 : 220, h: cmp ? CKH : 84, aria: 'Back to the ship', onPress: () => { env.flush(); env.go('board', { chapter: cid }); } });
+    cardEl = card; card.append(h('div', { class: 'dbust', html: bust(who, 'glad') }), pic, list, entry);
+    const next = nextTarget(); const cmp = isCompact(w, hh);
+    const nj = cmp ? key({ name: 'nextJob', label: 'NEXT', icon: 'nextJob', size: 84, primary: true, aria: next.round ? 'Next job: the night round' : 'Next job', onPress: () => { env.flush(); next.go(); } })
+      : wideKey({ name: 'nextJob', label: 'NEXT JOB', icon: 'nextJob', primary: true, w: 220, h: 84, aria: next.round ? 'Next job: the night round' : 'Next job', onPress: () => { env.flush(); next.go(); } });
+    const ship = cmp ? key({ name: 'ship', label: 'SHIP', icon: 'shipKey', size: 84, aria: 'Back to the ship', onPress: () => { env.flush(); env.go('board', { chapter: cid }); } })
+      : wideKey({ name: 'ship', label: 'SHIP', icon: 'shipKey', w: 220, h: 84, aria: 'Back to the ship', onPress: () => { env.flush(); env.go('board', { chapter: cid }); } });
+    if (cmp) for (const k of [nj, ship]) k.style.position = 'relative';
     const keysRow = h('div', { class: 'dkeys' }, nj, ship);
     card.append(keysRow);
-    const veil = h('div', { class: 'veil dveil' }, card); el.append(veil); env.say(facts[0]?.line);
+    const veil = h('div', { class: 'veil dveil' }, card); el.append(veil); if (!quiet) env.say(facts[0]?.line);
     setTimeout(() => { env.settled = true; }, 360);
   }
   function nextTarget() {
@@ -211,7 +218,7 @@ export function puzzleScreen(env, { id }) {
   boardEl.append(view.el);
   const hudKeys = hud(env, { hear: true, onHear: speakPlate });
   el.append(...hudKeys, ...lampKeys(), keys.pip, keys.undo, keys.again);
-  if (view.primary) { keys.primary = key({ name: 'primary', label: view.primary.label, icon: view.primary.icon, size: 84, primary: true, aria: view.primary.aria, onPress: view.primary.onPress }); el.append(keys.primary); }
+  if (view.primary) { keys.primary = key({ name: 'primary', cls: 'ukey', label: view.primary.label, icon: view.primary.icon, size: 84, primary: true, aria: view.primary.aria, onPress: view.primary.onPress }); el.append(keys.primary); }
   el.append(pipEl); pipEl.innerHTML = pip('idle');
   // lamp keys sit left of centre, from x 112
   const placeLamps = () => { const { inset, w } = env.size(); for (const k of el.querySelectorAll('.joblamp')) k.style.display = w < 520 || isCompact(w, env.size().h) ? 'none' : ''; [...el.querySelectorAll('.joblamp')].forEach((k, i) => { k.style.left = `${112 + inset.left + i * 70}px`; k.style.top = `${14 + inset.top}px`; }); };
@@ -224,7 +231,7 @@ export function puzzleScreen(env, { id }) {
   setTimeout(idleLoop, 1500);
   view.afterMount?.();
   return {
-    el, view, resize() { layout(); placeLamps(); }, destroy() { dead = true; env.sounds.hum(false); view.destroy?.(); env.mode = null; env.viewBusy = false; },
+    el, view, resize() { layout(); placeLamps(); sizeCard(); }, destroy() { dead = true; env.sounds.hum(false); view.destroy?.(); env.mode = null; env.viewBusy = false; },
     helpers: { get moves() { return moves; }, view },
   };
 }

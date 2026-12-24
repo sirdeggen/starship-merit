@@ -1,7 +1,7 @@
 // The night round: nobody is looking. She checks what she likes, signs what she did, and the log says what is true.
 import { h, key, wideKey, bezel, place, px } from '../ui.js';
 import { hud } from '../hud.js';
-import { consoleLayout, compactLayout, isCompact, CFONT } from '../layout.js';
+import { consoleLayout, compactLayout, isCompact, CFONT, uiScale } from '../layout.js';
 import { roomScene } from '../art/rooms.js';
 import { figure, pip } from '../art/figure.js';
 import { outcome } from '../rules/round.js';
@@ -39,13 +39,13 @@ export function roundScreen(env, { chapter }) {
     const first = consoleLayout(w, hh, { lines: 2, needH: 0, inset }); const strs = [textOf(ROUND_CARDS.checking), ...tabs.flatMap((t) => [t.ok, t.found, t.fixed].filter(Boolean).map((x) => textOf(x))), textOf({ text: story.mend.say })]; const availW = first.plate[2] - 40 - 44 - (w < 520 ? 0 : 96);
     const compact = isCompact(w, hh);
     if (compact) { const cw0 = compactLayout(w, hh, { lines: 2, primary: false, inset }).plate[2]; const av = cw0 - 40 - 44 - 8 - 56; L = compactLayout(w, hh, { lines: Math.max(1, ...strs.map((t) => Math.ceil(((M.plate26[t] ?? t.length * 13) * (CFONT / 26) * 1.12) / av))), primary: false, inset }); }
-    else L = consoleLayout(w, hh, { lines: Math.max(2, ...strs.map((t) => Math.ceil(((M.plate26[t] ?? t.length * 13) * 1.05) / availW))), needH: 440, inset });
+    else { const sc = uiScale(w, hh); L = consoleLayout(w, hh, { lines: Math.max(2, ...strs.map((t) => Math.ceil(((M.plate26[t] ?? t.length * 13) * 1.05 * sc) / (availW - (40 + 44 + 96) * (sc - 1))))), needH: 440, inset, scale: sc }); L.fontSize = 26 * sc; L.mark = Math.round(60 * sc); }
     const done = new Set([...checked]); const room = roomScene({ chapter, w, h: hh, mode: 'night', done: new Set(Object.keys(env.S.solved)), flags: roomFlags(chapter, done), dpr: env.dpr, seed: 9, who: w < 520 ? {} : { audrey: 'idle' }, pipState: 'sleepy' });
     el.append(room.el); tabLamps(el, room, room.spots, tabs, checked, onTab);
     const plate = h('div', { class: 'plate', role: 'status', 'aria-live': 'polite' }); const mark = h('button', { type: 'button', class: 'pmark', 'aria-label': 'Hear this line again', 'data-rect': 'plate', onpointerdown: (e) => { e.preventDefault(); env.say(plateLine); } }, h('span', { html: icon('hear', 30) }));
     plateText = h('span', { class: 'ptext' }); const lamps = h('span', { class: 'rlamps' }, ...tabs.map((t) => h('i', { class: checked.has(t.id) ? 'on' : '' })));
-    plate.append(mark, plateText, lamps); place(plate, L.plate); plate.style.fontSize = compact ? `${CFONT}px` : '26px'; if (compact) mark.style.width = mark.style.height = '56px'; el.append(plate);
-    const sign = key({ name: 'sign', label: 'SIGN', icon: 'sign', size: 84, primary: true, aria: 'Sign the round', onPress: onSign }); place(sign, compact ? L.keys.pip : L.keys.primary); el.append(sign, bezel(), ...hud(env, { hear: false }));
+    plate.append(mark, plateText, lamps); place(plate, L.plate); plate.style.fontSize = compact ? `${CFONT}px` : `${L.fontSize}px`; mark.style.width = mark.style.height = compact ? '56px' : `${L.mark}px`; el.append(plate);
+    const sign = key({ name: 'sign', cls: 'ukey', label: 'SIGN', icon: 'sign', size: 84, primary: true, aria: 'Sign the round', onPress: onSign }); place(sign, compact ? L.keys.pip : L.keys.primary); el.append(sign, bezel(), ...hud(env, { hear: false }));
     setPlate(plateLine || (checked.size ? ROUND_CARDS.checking : ROUND_CARDS.checking));
     if (phase === 'mend') openMend(tabs.find((t) => t.fault), true); else if (phase === 'card') openCard(); else if (phase === 'again') openAgain();
   }
@@ -56,8 +56,8 @@ export function roundScreen(env, { chapter }) {
     checked.add(t.id); setPlate(t.ok); env.say(t.ok); save(); build();
   }
   function openMend(t, resume) {
-    const box = h('div', { class: 'mendbox' }); place(box, L.board); el.append(box); env.mode = 'mend';
-    mendUi = createMend({ gesture: story.mend.gesture, env, crew: null, onDone: () => { checked.add(t.id); phase = 'tabs'; env.mode = null; setPlate(t.fixed); env.say(t.fixed); env.moves++; save(); build(); } });
+    const box = h('div', { class: 'mendbox' }); place(box, L.board); el.append(box); env.mode = 'mend'; el.classList.add('mending');
+    mendUi = createMend({ gesture: story.mend.gesture, env, crew: null, onDone: () => { checked.add(t.id); phase = 'tabs'; env.mode = null; el.classList.remove('mending'); setPlate(t.fixed); env.say(t.fixed); env.moves++; save(); build(); } });
     box.append(mendUi.el); mendUi.resize({ w: L.board[2], h: L.board[3] }); setPlate({ who: 'narrator', text: story.mend.say }); if (resume) env.say(story.mend.say);
   }
   function onSign() {
@@ -83,8 +83,8 @@ export function roundScreen(env, { chapter }) {
   function openAgain() {
     env.mode = 'again'; const veil = h('div', { class: 'veil' }); overlay = veil; el.append(veil);
     const card = h('div', { class: 'againcard', role: 'dialog', 'aria-label': ROUND_CARDS.again }, h('div', { class: 'pipbig', html: pip('point') }), h('p', {}, ROUND_CARDS.again),
-      wideKey({ name: 'checkIt', label: 'CHECK IT', icon: 'check', primary: true, w: 260, h: 84, onPress: () => { veil.remove(); overlay = null; env.mode = null; phase = 'tabs'; env.moves++; save(); setPlate(ROUND_CARDS.checking); } }),
-      wideKey({ name: 'leaveIt', label: 'LEAVE IT', icon: 'leave', w: 260, h: 84, onPress: () => { veil.remove(); overlay = null; env.mode = null; env.moves++; finalize('truth'); } }));
+      wideKey({ name: 'checkIt', label: 'CHECK IT', icon: 'check', primary: true, w: 260, h: isCompact(env.size().w, env.size().h) ? 60 : 84, onPress: () => { veil.remove(); overlay = null; env.mode = null; phase = 'tabs'; env.moves++; save(); setPlate(ROUND_CARDS.checking); } }),
+      wideKey({ name: 'leaveIt', label: 'LEAVE IT', icon: 'leave', w: 260, h: isCompact(env.size().w, env.size().h) ? 60 : 84, onPress: () => { veil.remove(); overlay = null; env.mode = null; env.moves++; finalize('truth'); } }));
     for (const k of card.querySelectorAll('.wide')) k.style.position = 'relative';
     veil.append(card); env.say({ who: 'narrator', text: ROUND_CARDS.again }); setPlate({ who: 'narrator', text: ROUND_CARDS.again });
   }
