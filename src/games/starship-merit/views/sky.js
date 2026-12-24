@@ -89,10 +89,10 @@ export function createView(ctx) {
       put(turnKeys[0], 8, H / 2 - 64); put(turnKeys[1], 8, H / 2 + 4); return;
     }
     if (fam === 'phases') {
-      const sz = Math.min(colW, 76); const match = dist(mu, t.mu) <= tol; const x = colX + (colW - sz) / 2;
+      const sz = Math.min(colW, colW < 130 ? 68 : 84); const match = dist(mu, t.mu) <= tol; const x = colX + (colW - sz) / 2;
       ov.append(h('div', { class: 'porthole', 'data-rect': 'porthole', style: { left: px(x), top: px(8), width: px(sz), height: px(sz) } }, h('canvas', { width: sz * 2, height: sz * 2, style: { width: '100%', height: '100%', borderRadius: '50%' } })));
       const c = ov.lastChild.firstChild.getContext('2d'); drawPlanet(c, 'moon', sz, sz, sz * 1.9, { sun: [Math.sin((mu * Math.PI) / 180), 0, -Math.cos((mu * Math.PI) / 180)], tilt: 0, spin: 0.03, dpr: 1 });
-      ov.append(h('div', { class: `tcard narrow${match ? ' ok' : ''}`, style: { left: px(colX), top: px(sz + 20), width: px(colW) } }, h('div', { class: 'tmoon', html: moonSvg(26, t.mu) }), h('b', {}, t.name.toUpperCase()), h('span', {}, textOf(story.notes[round]))));
+      ov.append(h('div', { class: `tcard narrow cpc${match ? ' ok' : ''}`, style: { left: px(colX), top: px(sz + 20), width: px(colW) } }, colW < 130 ? null : h('div', { class: 'tmoon', html: moonSvg(26, t.mu) }), h('b', {}, t.name.toUpperCase()), h('span', {}, textOf(story.notes[round]))));
       return;
     }
     const ok = dist(phi, t.phi) <= P.tolPhi && dist(mu, t.mu) <= P.tolMu; const pw = Math.min(120, Math.floor((colW - 8) / 2)); const ph = Math.round(pw * 1.2);

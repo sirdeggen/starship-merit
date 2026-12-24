@@ -37,12 +37,12 @@ export function createView(ctx) {
       const gh = 2 * 60 + 54 + 12; const top = sy + (sh - gh) / 2;
       Object.assign(consoleEl.style, { left: px(sx), top: px(sy), width: px(sw), height: px(sh) });
       Object.assign(gA.style, { left: '2px', top: px(top - sy) }); Object.assign(gP.style, { left: px(sw - 74), top: px(top - sy) });
-      const size = Math.max(150, Math.min(sw - 168, sh - 46)); sc = size / span; ox = sx + sw / 2; oy = sy + 4 + size / 2; // the probe is 108 px long: keep room under the pad
+      const size = Math.max(150, Math.min(sw - 168, sh - 46)); sc = size / span; ox = sx + sw / 2 + 14; oy = sy + 4 + size / 2; // the probe is 108 px long: keep room under the pad
       draw(); return;
     }
     const cw = narrow ? Math.min(sw - 8, 330) : Math.min(sw - 8, 530); const chh = narrow ? 164 : 114;
     Object.assign(consoleEl.style, { left: px(w > hh && !narrow ? sx + sw - cw - 18 : sx + (sw - cw) / 2), top: px(sy + sh - chh), width: px(cw), height: px(chh) }); consoleEl.classList.toggle('narrow', narrow);
-    const pad = w <= hh ? 56 : 0; // upright, the 108 px probe at the pad needs room under and beside the world
+    const pad = w <= hh ? (narrow ? 84 : 56) : 0; // upright, the 108 px probe at the pad needs room under and beside the world
     const size = Math.max(160, Math.min(sw - 2 * pad, sh - chh - 6 - pad)); sc = size / span; ox = sx + sw / 2; oy = sy + (sh - chh - 6 - pad) / 2 + (pad ? 8 : 0);
     oy = Math.max(oy, sy + 8 + (cy0 - P.view[1]) * sc); // the whole winning flight stays below the top bar
     draw();

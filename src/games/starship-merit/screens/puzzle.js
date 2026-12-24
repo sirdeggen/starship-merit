@@ -1,7 +1,7 @@
 // One puzzle: the scene with the console laid over it. The view draws the board; this screen owns everything round it
 // (plate, keys, crew, the hint ladder, solving and the Discovery card).
 import { h, key, wideKey, bezel, place, px, rectOf } from '../ui.js';
-import { hud } from '../hud.js';
+import { hud, HUD_EDGE } from '../hud.js';
 import { consoleLayout, compactLayout, isCompact, CFONT, CKH, uiScale } from '../layout.js';
 import { roomScene } from '../art/rooms.js';
 import { figure, pip, bust } from '../art/figure.js';
@@ -221,7 +221,7 @@ export function puzzleScreen(env, { id }) {
   if (view.primary) { keys.primary = key({ name: 'primary', cls: 'ukey', label: view.primary.label, icon: view.primary.icon, size: 84, primary: true, aria: view.primary.aria, onPress: view.primary.onPress }); el.append(keys.primary); }
   el.append(pipEl); pipEl.innerHTML = pip('idle');
   // lamp keys sit left of centre, from x 112
-  const placeLamps = () => { const { inset, w } = env.size(); for (const k of el.querySelectorAll('.joblamp')) k.style.display = w < 520 || isCompact(w, env.size().h) ? 'none' : ''; [...el.querySelectorAll('.joblamp')].forEach((k, i) => { k.style.left = `${112 + inset.left + i * 70}px`; k.style.top = `${14 + inset.top}px`; }); };
+  const placeLamps = () => { const { inset, w } = env.size(); for (const k of el.querySelectorAll('.joblamp')) k.style.display = w < 520 || isCompact(w, env.size().h) ? 'none' : ''; [...el.querySelectorAll('.joblamp')].forEach((k, i) => { k.style.left = `${HUD_EDGE + Math.round(72 * uiScale(w, env.size().h)) + 18 + inset.left + i * 70}px`; k.style.top = `${14 + inset.top + Math.round((Math.round(72 * uiScale(w, env.size().h)) - 72) / 2)}px`; }); };
   layout(); placeLamps();
   if (cur?.state) view.restore(cur.state);
   if (cur && cur.round) ctx.setRound(cur.round);

@@ -18,8 +18,8 @@ export function restScreen(env, { chapter }) {
     const room = roomScene({ chapter, w, h: hh, mode: 'lit', solved: env.S.solved, dim: pause ? 0.25 : 0, done: new Set(Object.keys(env.S.solved)), flags: { bowOn: true, twoDim: env.S.solved['two-lamps']?.made?.dim }, who: { audrey: POSES.rest[chapter][0], crew: POSES.rest[chapter][1] }, pipState: 'glad', dpr: env.dpr, seed: 4, lift: land ? 0.04 : w < 520 ? 0.27 : 0.1 });
     el.append(room.el, bezel());
     const line = ST[chapter].rest[0]; const text = textOf(line);
-    // the next chapter's name hangs under its key: it needs 42 px under the row
-    const kw = 290; const by = hh - 10 - inset.bottom - 84 - (w >= 700 && land ? 42 : 0); const gap = 16; const total = kw * 3 + gap * 2;
+    // the next chapter's name hangs under its key: it needs 48 px under the row
+    const kw = 290; const by = hh - 10 - inset.bottom - 84 - (w >= 700 && land ? 48 : 0); const gap = 16; const total = kw * 3 + gap * 2;
     const mk = (name, label, ic, fn, cap) => wideKey({ name, label, icon: ic, w: compact ? 232 : kw, h: compact ? CKH : 84, caption: cap, onPress: fn });
     const keys = [mk('lookAround', 'LOOK AROUND', 'look', () => env.go('room', { chapter })), next ? mk('nextVoyage', 'NEXT VOYAGE', 'voyage', () => env.enterChapter(next), CHAPTER_NAMES[next]) : mk('endingKey', 'NEXT VOYAGE', 'voyage', () => env.go('ending')), mk('workshop', 'SKY WORKSHOP', 'workshop', () => env.go('workshop'))];
     if (compact) { const kx = w - 22 - inset.right - 232; const y0 = 85 + inset.top; keys.forEach((k, i) => place(k, [kx, y0 + i * (CKH + 8) + (i > 1 ? 24 : 0), 232, CKH])); }

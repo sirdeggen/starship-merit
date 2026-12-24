@@ -24,23 +24,23 @@ export function createView(ctx) {
   function draw() {
     el.replaceChildren(); const land = W > H && !portraitFlag; const target = st().target; const tray = st().tray; const over = total() > target;
     if (stage === 0) { // the gap between Earth and the Moon, as rows of ten: a ten-bar fills a row exactly
-      const eD = Math.min(120, W * 0.15); const mD = eD * 0.27; const availW = W - 28 - eD - 16 - mD - 20 - (land ? 200 : 8);
-      const pitch = Math.max(W < 480 ? 18 : 26, Math.min(62, Math.floor(availW / 10))); const rows = Math.max(Math.ceil(target / 10), Math.ceil(total() / 10)); const rowH = cp ? Math.max(60, pitch + 14) : pitch + 14;
+      const eD = Math.min(120, W * 0.15); const mD = eD * 0.27; const availW = W - 28 - eD - 16 - mD - 20 - (land ? (cp ? 160 : 200) : 8);
+      const pitch = Math.max(W < 480 ? 18 : 26, Math.min(62, Math.floor(availW / 10))); const rows = Math.max(Math.ceil(target / 10), Math.ceil(total() / 10)); const rowH = cp ? Math.max(60, pitch + 14) : pitch + 14; const R0 = cp ? 24 : 10;
       const gx = 28 + eD + 16; const gy = Math.max(cp ? 50 : 96, (H - rows * rowH) / 2 - (land ? 10 : 30));
-      const lane = h('div', { class: 'lane gap', 'data-rect': 'lane', style: { left: px(gx - 10), top: px(gy - 10), width: px(10 * pitch + 20), height: px(rows * rowH + 6) } }); el.append(lane);
+      const lane = h('div', { class: 'lane gap', 'data-rect': 'lane', style: { left: px(gx - 10), top: px(gy - 10), width: px(10 * pitch + 20), height: px(rows * rowH + 6 + (cp ? 14 : 0)) } }); el.append(lane);
       const earth = h('div', { class: 'earthpea', style: { left: '14px', top: px(gy + (rows * rowH - eD) / 2), width: px(eD), height: px(eD), background: `center/cover url(${planetUrl('earth', Math.round(eD), { sun: [-0.7, 0.5, 0.5], tilt: 12, spin: 0.3 })})` } });
       const moon = h('div', { class: 'moonseed', style: { left: px(gx + 10 * pitch + 14), top: px(gy + (rows * rowH - mD) / 2), width: px(mD), height: px(mD), background: `center/cover url(${planetUrl('moon', Math.round(mD), { sun: [-0.7, 0.5, 0.5] })})` } }); el.append(earth, moon);
-      for (let k = 0; k < Math.max(target, rows * 10); k++) lane.append(h('i', { class: `slot${k >= target ? ' over' : ''}`, style: { left: px(10 + (k % 10) * pitch + pitch / 2 - 5), top: px(10 + Math.floor(k / 10) * rowH + pitch / 2 - 5) } }));
+      for (let k = 0; k < Math.max(target, rows * 10); k++) lane.append(h('i', { class: `slot${k >= target ? ' over' : ''}`, style: { left: px(10 + (k % 10) * pitch + pitch / 2 - 5), top: px(R0 + Math.floor(k / 10) * rowH + pitch / 2 - 5) } }));
       let slot = 0;
       for (const t of tokens) {
         const n = t === 'U' ? 1 : t === 'T' ? 10 : 100; const row0 = Math.floor(slot / 10); const col0 = slot % 10; const inRow = Math.min(n, 10 - col0);
-        const tk = h('button', { type: 'button', class: 'btok', 'aria-label': `${NAMES[t]}, take it back`, 'data-rect': `placed:${t}`, style: { left: px(10 + col0 * pitch), top: px(10 + row0 * rowH - (cp ? (56 - pitch) / 2 : 0)), width: px(inRow * pitch), height: px(cp ? 56 : pitch), ...(cp ? { display: 'grid', placeItems: 'center' } : {}) }, html: tokenSvg(t === 'H' ? 'T' : t, pitch).replace(/width="\d+" height="\d+"/, `width="${inRow * pitch}" height="${pitch}"`) });
+        const tk = h('button', { type: 'button', class: 'btok', 'aria-label': `${NAMES[t]}, take it back`, 'data-rect': `placed:${t}`, style: { left: px(10 + col0 * pitch), top: px(R0 + row0 * rowH - (cp ? (56 - pitch) / 2 : 0)), width: px(inRow * pitch), height: px(cp ? 56 : pitch), ...(cp ? { display: 'grid', placeItems: 'center' } : {}) }, html: tokenSvg(t === 'H' ? 'T' : t, pitch).replace(/width="\d+" height="\d+"/, `width="${inRow * pitch}" height="${pitch}"`) });
         tk.addEventListener('pointerdown', (e) => { e.preventDefault(); remove(t); }); lane.append(tk);
-        if (col0 + n > 10) { const rest = n - inRow; const rows2 = Math.ceil(rest / 10); for (let q = 0; q < rows2; q++) { const cn = Math.min(10, rest - q * 10); lane.append(h('div', { class: 'btok tail', style: { left: px(10), top: px(10 + (row0 + 1 + q) * rowH), width: px(cn * pitch), height: px(pitch), pointerEvents: 'none' }, html: tokenSvg('T', pitch).replace(/width="\d+" height="\d+"/, `width="${cn * pitch}" height="${pitch}"`) })); } }
+        if (col0 + n > 10) { const rest = n - inRow; const rows2 = Math.ceil(rest / 10); for (let q = 0; q < rows2; q++) { const cn = Math.min(10, rest - q * 10); lane.append(h('div', { class: 'btok tail', style: { left: px(10), top: px(R0 + (row0 + 1 + q) * rowH), width: px(cn * pitch), height: px(pitch), pointerEvents: 'none' }, html: tokenSvg('T', pitch).replace(/width="\d+" height="\d+"/, `width="${cn * pitch}" height="${pitch}"`) })); } }
         slot += n;
       }
       el.append(h('div', { class: 'counter', 'data-rect': 'counter', style: { left: px(gx - 10), top: px(Math.max(cp ? 2 : 14, gy - (cp ? 50 : 70))) } }, h('b', {}, String(total())), ' Earths'));
-      el.append(h('div', { class: 'laneticks', style: { left: px(gx), top: px(gy + rows * rowH + 8), width: px(10 * pitch) } }, h('i', { style: { left: px(5 * pitch), fontSize: '16px' } }, 'one row = ten Earths')));
+      el.append(h('div', { class: 'laneticks', style: { left: px(gx), top: px(gy + rows * rowH + 8), width: px(10 * pitch) } }, h('i', { style: { left: px(5 * pitch), fontSize: '16px', whiteSpace: 'nowrap' } }, 'one row = ten Earths')));
     } else {
       const mw = Math.min(170, (W - (land ? 230 : 40)) / 3 - 10); const my = H * (land ? 0.3 : 0.26); const mh = land ? H * 0.58 : H * 0.34;
       el.append(h('div', { class: 'numeral', 'data-rect': 'counter', style: { left: '16px', top: px(land ? 6 : 6) } }, String(total())));
@@ -51,7 +51,7 @@ export function createView(ctx) {
       el.append(mat);
     }
     // the tray
-    const tw = land ? 190 : W - 32; const tx = land ? W - tw - 4 : 16; const ty = land ? H * 0.12 : H - 118;
+    const tw = land ? (cp ? 150 : 190) : W - 32; const tx = land ? W - tw - 4 : 16; const ty = land ? H * 0.12 : H - 118;
     const trayEl = h('div', { class: 'btray', style: { left: px(tx), top: px(ty), width: px(tw), height: land ? px(H * 0.76) : '104px', flexDirection: land ? 'column' : 'row' } });
     for (const t of ['U', 'T', 'H']) { if (!tray[t]) continue; const n = tray[t] - cnt(t);
       const b = h('button', { type: 'button', class: `bbin${n ? '' : ' empty'}${hintOn === t ? ' hint' : ''}`, 'data-rect': `tray:${t}`, 'aria-label': `${NAMES[t]}, ${n} left`, html: `<span class="bx">${tokenSvg(t, t === 'U' ? 34 : t === 'T' ? Math.min(14, (tw - 40) / 10) : 8)}</span><i class="badge">${n}</i>` });

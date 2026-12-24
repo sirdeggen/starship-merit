@@ -342,3 +342,5 @@
 .stage.compact .ebin { padding: 4px 8px; gap: 2px; } .stage.compact .ebin .bname { font-size: 18px; } .stage.compact .ebin .rows { gap: 3px; } .stage.compact .ebin .rows em { font-size: 15px; line-height: 1.1; padding: 2px 9px; }
 .bname { flex-wrap: wrap; row-gap: 4px; } .bname i { white-space: normal; }
 .stage.compact .counter { font-size: 22px; } .stage.compact .counter b { font-size: 32px; }
+.tcard.cpc { padding: 6px 8px; gap: 2px; font-size: 16px; line-height: 1.15; } .tcard.cpc b { font-size: 16px; }
+.stage.compact .bgrid .sample { min-width: 56px; min-height: 56px; padding: 2px; }
